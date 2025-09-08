@@ -1646,17 +1646,17 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
   const [formData, setFormData] = useState({
     sangria: false,
     talhao_lote_sangria: '',
-    reposicao: 0,
+    reposicao: '',
     talhao_lote_reposicao: '',
-    sangria_perdida: 0,
+    sangria_perdida: '',
     talhao_lote_sangria_perdida: '',
     fungicida: false,
     talhao_lote_fungicida: '',
     ethrel: false,
     talhao_lote_ethrel: '',
     atividade_extra: '',
-    chuva_mm: 0,
-    producao_kg: 0,
+    chuva_mm: '',
+    producao_kg: '',
     observacoes: ''
   });
   const [loading, setLoading] = useState(false);
