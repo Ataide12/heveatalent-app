@@ -2999,6 +2999,7 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
   };
 
   return (
+    <>
       {/* Calendar Views Toggle */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>
@@ -3040,6 +3041,7 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
 
       {/* Table View */}
       {calendarView === 'table' && (
+        <Card>
         <CardHeader>
           <CardTitle>Tabela Diária de Sangria - {new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</CardTitle>
           <p className="text-sm text-gray-600">Propriedade: {property.name} - {property.culture_age_years} anos de cultivo</p>
