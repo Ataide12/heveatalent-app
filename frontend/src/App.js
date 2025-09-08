@@ -608,7 +608,7 @@ const Dashboard = () => {
           </div>
           <div className="flex items-center space-x-4">
             {user.user_type === 'professional' && (
-              <SealBadge sealLevel={user.seal_level} />
+              <AchievementBadge />
             )}
             <Button variant="outline" onClick={logout}>Sair</Button>
           </div>
