@@ -1175,18 +1175,19 @@ const MarketplaceForm = ({ onUpdate }) => {
       const submitData = {
         ...formData,
         price: parseFloat(formData.price),
-        images: formData.images ? formData.images.split('\n').filter(url => url.trim()) : []
+        images: Array.isArray(formData.images) ? formData.images : 
+               (formData.images ? formData.images.split('\n').filter(url => url.trim()) : [])
       };
       await axios.post(`${API}/marketplace`, submitData);
       setFormData({
         title: "", description: "", category: "", price: "", location: "",
-        contact_info: "", condition: "novo", images: "", videos: ""
+        contact_info: "", condition: "novo", images: []
       });
-      setUploadedFiles([]);
       onUpdate();
       alert("Produto anunciado com sucesso!");
     } catch (error) {
-      alert("Erro ao criar anúncio");
+      console.error("Error creating ad:", error);
+      alert("Erro ao criar anúncio: " + (error.response?.data?.detail || error.message));
     }
     setLoading(false);
   };
