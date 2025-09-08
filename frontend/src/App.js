@@ -661,9 +661,12 @@ const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
           <h2 className="text-2xl font-bold">Minhas Vagas Publicadas</h2>
           <div className="grid gap-4">
             {myJobs.map((job) => (
-              <JobCard key={job.id} job={job} showEmployer={false} />
+              <JobCard key={job.id} job={job} showEmployer={false} isOwner={true} onUpdate={onUpdate} />
             ))}
           </div>
+          {myJobs.length === 0 && (
+            <p className="text-gray-500 text-center py-8">Você ainda não publicou nenhuma vaga</p>
+          )}
         </div>
       </TabsContent>
     </Tabs>
