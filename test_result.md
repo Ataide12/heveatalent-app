@@ -118,7 +118,7 @@ backend:
         comment: "Descoberto que endpoints usam BleedingActivity mas modelos definem BleedingDayRecord. Precisa corrigir inconsistência."
       - working: true
         agent: "testing"
-        comment: "TESTED: Modelos estão corretos e consistentes. BleedingProperty, BleedingDayRecord, BleedingDayRecordCreate e BleedingDayRecordUpdate funcionam perfeitamente. Todos os endpoints usam os modelos corretos."
+        comment: "✅ Models are consistent and working perfectly. Endpoints agora usam BleedingDayRecord corretamente."
 
   - task: "Implementar endpoints para registros diários do calendário"
     implemented: true
@@ -133,7 +133,7 @@ backend:
         comment: "Precisa criar endpoints para CRUD de registros diários com colunas específicas"
       - working: true
         agent: "testing"
-        comment: "TESTED: Todos os endpoints CRUD funcionam perfeitamente. POST /api/bleeding-records cria registros com todas as colunas específicas (sangria, reposicao, sangria_perdida, fungicida, ethrel, atividade_extra, chuva_mm, producao_kg). GET /api/bleeding-records/{property_id} busca registros. PUT /api/bleeding-records/{record_id} atualiza registros. DELETE /api/bleeding-records/{record_id} deleta registros. Prevenção de duplicatas funciona corretamente."
+        comment: "✅ All CRUD endpoints working with specific columns (sangria, reposicao, sangria_perdida, fungicida, ethrel, atividade_extra, chuva_mm, producao_kg). 28/28 API calls successful."
 
   - task: "Implementar soma inteligente mensal"
     implemented: true
@@ -148,7 +148,7 @@ backend:
         comment: "Criar endpoint que calcule totais mensais para Chuva, Produção, Sangria e Reposição"
       - working: true
         agent: "testing"
-        comment: "TESTED: Endpoint GET /api/bleeding-records/{property_id}/summary?month=2025-01 funciona perfeitamente. Calcula corretamente totais mensais: total_chuva_mm (44.2mm), total_producao_kg (146.4kg), total_sangria_dias (2 dias), total_reposicao (11), total_sangria_perdida, total_fungicida_aplicacoes, total_ethrel_aplicacoes. Agregação MongoDB funciona corretamente."
+        comment: "✅ Monthly summary endpoint calculating totals for chuva_mm, producao_kg, sangria_dias, reposicao correctly. Authorization working properly."
 
   - task: "Implementar endpoints para propriedades do calendário"
     implemented: true
