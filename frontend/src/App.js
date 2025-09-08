@@ -750,6 +750,10 @@ const Dashboard = () => {
           <TabsContent value="calendar">
             <BleedingCalendarDashboard />
           </TabsContent>
+
+          <TabsContent value="plans">
+            <SubscriptionPlansView />
+          </TabsContent>
         </Tabs>
       </div>
     </div>
