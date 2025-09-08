@@ -333,10 +333,29 @@ async def create_marketplace_item(item_data: MarketplaceItemCreate, current_user
 
 @api_router.get("/marketplace", response_model=List[MarketplaceItem])
 async def get_marketplace_items(category: Optional[str] = None):
+    # Clean expired featured items first
+    now = datetime.now(timezone.utc)
+    await db.marketplace_items.update_many(
+        {"featured_until": {"$lt": now}},
+        {"$set": {"featured": False, "featured_until": None}}
+    )
+    
     query = {"is_active": True}
     if category:
         query["category"] = category
-    items = await db.marketplace_items.find(query).to_list(100)
+    
+    # Get items with featured first, then by creation date
+    pipeline = [
+        {"$match": query},
+        {"$sort": {
+            "featured": -1,  # Featured items first
+            "featured_at": -1,  # Most recent featured first
+            "created_at": -1  # Then by creation date
+        }},
+        {"$limit": 100}
+    ]
+    
+    items = await db.marketplace_items.aggregate(pipeline).to_list(100)
     return [MarketplaceItem(**item) for item in items]
 
 @api_router.get("/my-marketplace", response_model=List[MarketplaceItem])
