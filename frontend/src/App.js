@@ -2043,11 +2043,8 @@ const BleedingCalendarDashboard = () => {
   );
 };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold flex items-center">
-          <Calendar className="w-6 h-6 mr-2" />
+// Bleeding Daily Table Component
+const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
           Calendário de Sangria - Heveicultura
         </h2>
         <Button onClick={() => setShowPropertyForm(true)}>
