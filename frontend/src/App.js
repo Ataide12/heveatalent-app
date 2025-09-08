@@ -1299,6 +1299,22 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
     }
   };
 
+  const handleFeature = async () => {
+    if (window.confirm("Destacar anúncio por 15 dias por R$ 39,90?")) {
+      try {
+        await axios.post(`${API}/marketplace/${item.id}/feature`);
+        onUpdate();
+        alert("Anúncio destacado com sucesso! 🔥");
+      } catch (error) {
+        alert(error.response?.data?.detail || "Erro ao destacar anúncio");
+      }
+    }
+  };
+
+  // Check if item is featured and not expired
+  const isFeatured = item.featured && item.featured_until && 
+    new Date(item.featured_until) > new Date();
+
   return (
     <Card className="hover:shadow-md transition-shadow">
       {/* Product Images */}
