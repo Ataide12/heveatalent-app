@@ -226,7 +226,7 @@ class MarketplaceItem(BaseModel):
     seller_id: str
     title: str
     description: str
-    category: str  # "propriedades", "ferramentas", "insumos", "defensivos", "maquinaria"
+    category: str  # "propriedades", "ferramentas", "insumos", "defensivos", "maquinaria", "outros"
     price: float
     location: str
     contact_info: str
