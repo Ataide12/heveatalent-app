@@ -309,6 +309,46 @@ class MarketplaceItemCreate(BaseModel):
     images: Optional[List[str]] = []
     videos: Optional[List[str]] = []
 
+# Bleeding Calendar Models - Heveicultura
+class BleedingProperty(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    owner_id: str
+    name: str
+    location: str
+    culture_age_years: int  # Anos da cultura da seringueira
+    total_area_hectares: Optional[float] = None
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+class BleedingPropertyCreate(BaseModel):
+    name: str
+    location: str
+    culture_age_years: int
+    total_area_hectares: Optional[float] = None
+    notes: Optional[str] = None
+
+class BleedingActivity(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    property_id: str
+    user_id: str
+    date: str  # YYYY-MM-DD format
+    activity_type: str  # "sangria", "reposicao", "fungicida", "estimulacao", "recolhimento", "atividade_extra"
+    description: Optional[str] = None
+    weight_kg: Optional[float] = None  # Para recolhimento
+    quantity: Optional[str] = None  # Para outros tipos
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BleedingActivityCreate(BaseModel):
+    property_id: str
+    date: str
+    activity_type: str
+    description: Optional[str] = None
+    weight_kg: Optional[float] = None
+    quantity: Optional[str] = None
+    notes: Optional[str] = None
+
 # Achievement System - Simple and Functional 
 @api_router.post("/rate-professional")
 async def rate_professional(professional_id: str, rating: int, current_user_id: str = Depends(get_current_user)):
