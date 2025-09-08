@@ -541,7 +541,9 @@ async def get_subscription_plans(user_type: Optional[str] = None):
                 "Calendário para 3 propriedades",
                 "20 anúncios no marketplace",
                 "2 destaques grátis/mês",
-                "Relatórios básicos"
+                "Relatórios básicos",
+                "🏆 Filtros por conquistas básicas",
+                "📊 Avaliações dos profissionais"
             ],
             "limits": {
                 "properties": 3,
