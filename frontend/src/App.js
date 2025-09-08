@@ -1569,7 +1569,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
                   className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
                   onClick={handleFeature}
                 >
-                  🔥 Destacar - R$ 39,90
+                  🔥 Destacar
                 </Button>
               )}
               <Button 
