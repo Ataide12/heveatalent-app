@@ -917,7 +917,31 @@ const WorkOfferForm = ({ onUpdate }) => {
 };
 
 // Job Card Component
-const JobCard = ({ job, showEmployer = true }) => {
+const JobCard = ({ job, showEmployer = true, isOwner = false, onUpdate }) => {
+  const handleDeleteJob = async () => {
+    if (window.confirm("Tem certeza que deseja excluir esta vaga de emprego? Esta ação não pode ser desfeita.")) {
+      try {
+        await axios.delete(`${API}/jobs/${job.id}`);
+        if (onUpdate) onUpdate();
+        alert("Vaga excluída com sucesso!");
+      } catch (error) {
+        alert("Erro ao excluir vaga: " + (error.response?.data?.detail || error.message));
+      }
+    }
+  };
+
+  const handleDeactivateJob = async () => {
+    if (window.confirm("Deseja desativar esta vaga? Ela ficará oculta mas não será excluída permanentemente.")) {
+      try {
+        await axios.put(`${API}/jobs/${job.id}/deactivate`);
+        if (onUpdate) onUpdate();
+        alert("Vaga desativada com sucesso!");
+      } catch (error) {
+        alert("Erro ao desativar vaga: " + (error.response?.data?.detail || error.message));
+      }
+    }
+  };
+
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader>
@@ -946,6 +970,26 @@ const JobCard = ({ job, showEmployer = true }) => {
           <h4 className="font-medium">Requisitos:</h4>
           <p className="text-sm text-gray-600">{job.requirements}</p>
         </div>
+        
+        {/* Owner Actions */}
+        {isOwner && (
+          <div className="mt-4 pt-4 border-t flex space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={handleDeactivateJob}
+            >
+              📴 Desativar
+            </Button>
+            <Button 
+              variant="destructive" 
+              size="sm"
+              onClick={handleDeleteJob}
+            >
+              🗑️ Excluir
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
