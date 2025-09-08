@@ -150,12 +150,11 @@ const LandingPage = () => {
       <section className="py-20 px-4">
         <div className="container mx-auto text-center">
           <h1 className="text-5xl font-bold text-gray-900 mb-6 leading-tight">
-            Conectando Talentos na
-            <span className="text-green-600 block">Heveicultura</span>
+            {t('heroTitle')}
+            <span className="text-green-600 block">{t('heroSubtitle')}</span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            A plataforma especializada que conecta proprietários rurais com profissionais qualificados 
-            do setor da heveicultura. Encontre os melhores sangradores, gerentes, fiscais e engenheiros agrônomos.
+            {t('heroDescription')}
           </p>
           
           <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12">
