@@ -1641,7 +1641,213 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
-// PIX Payment Dialogs
+// Mobile-Friendly Record Form Dialog
+const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpdate }) => {
+  const [formData, setFormData] = useState({
+    sangria: false,
+    reposicao: 0,
+    sangria_perdida: 0,
+    fungicida: false,
+    ethrel: false,
+    atividade_extra: '',
+    chuva_mm: 0,
+    producao_kg: 0,
+    observacoes: ''
+  });
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (existingRecord) {
+      setFormData({
+        sangria: existingRecord.sangria || false,
+        reposicao: existingRecord.reposicao || 0,
+        sangria_perdida: existingRecord.sangria_perdida || 0,
+        fungicida: existingRecord.fungicida || false,
+        ethrel: existingRecord.ethrel || false,
+        atividade_extra: existingRecord.atividade_extra || '',
+        chuva_mm: existingRecord.chuva_mm || 0,
+        producao_kg: existingRecord.producao_kg || 0,
+        observacoes: existingRecord.observacoes || ''
+      });
+    } else {
+      setFormData({
+        sangria: false,
+        reposicao: 0,
+        sangria_perdida: 0,
+        fungicida: false,
+        ethrel: false,
+        atividade_extra: '',
+        chuva_mm: 0,
+        producao_kg: 0,
+        observacoes: ''
+      });
+    }
+  }, [existingRecord, open]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    
+    try {
+      const submitData = { ...formData };
+      
+      if (existingRecord) {
+        // Update existing record
+        await axios.put(`${API}/bleeding-records/${existingRecord.id}`, submitData);
+        alert("Registro atualizado com sucesso!");
+      } else {
+        // Create new record
+        submitData.property_id = property.id;
+        submitData.date = date;
+        await axios.post(`${API}/bleeding-records`, submitData);
+        alert("Registro criado com sucesso!");
+      }
+      
+      onUpdate();
+      onClose();
+    } catch (error) {
+      alert("Erro ao salvar registro: " + (error.response?.data?.detail || error.message));
+    }
+    
+    setLoading(false);
+  };
+
+  if (!open) return null;
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            📝 {existingRecord ? 'Editar' : 'Novo'} Registro - Dia {new Date(date + 'T00:00:00').getDate()}
+          </DialogTitle>
+          <DialogDescription>
+            {property.name} - {new Date(date + 'T00:00:00').toLocaleDateString('pt-BR')}
+          </DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Sangria and Production */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={formData.sangria}
+                  onChange={(e) => setFormData({...formData, sangria: e.target.checked})}
+                  className="mr-2"
+                />
+                🔪 Sangria Realizada
+              </Label>
+            </div>
+            <div>
+              <Label>📦 Produção (kg)</Label>
+              <Input
+                type="number"
+                step="0.1"
+                value={formData.producao_kg}
+                onChange={(e) => setFormData({...formData, producao_kg: parseFloat(e.target.value) || 0})}
+                disabled={!formData.sangria}
+                placeholder="0.0"
+              />
+            </div>
+          </div>
+
+          {/* Reposition and Lost */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>🔄 Reposições</Label>
+              <Input
+                type="number"
+                value={formData.reposicao}
+                onChange={(e) => setFormData({...formData, reposicao: parseInt(e.target.value) || 0})}
+                placeholder="0"
+              />
+            </div>
+            <div>
+              <Label>❌ Sangria Perdida</Label>
+              <Input
+                type="number"
+                value={formData.sangria_perdida}
+                onChange={(e) => setFormData({...formData, sangria_perdida: parseInt(e.target.value) || 0})}
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          {/* Chemicals */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={formData.fungicida}
+                  onChange={(e) => setFormData({...formData, fungicida: e.target.checked})}
+                  className="mr-2"
+                />
+                🧪 Fungicida
+              </Label>
+            </div>
+            <div>
+              <Label className="flex items-center">
+                <input
+                  type="checkbox"
+                  checked={formData.ethrel}
+                  onChange={(e) => setFormData({...formData, ethrel: e.target.checked})}
+                  className="mr-2"
+                />
+                ⚡ Ethrel
+              </Label>
+            </div>
+          </div>
+
+          {/* Weather */}
+          <div>
+            <Label>🌧️ Chuva (mm)</Label>
+            <Input
+              type="number"
+              step="0.1"
+              value={formData.chuva_mm}
+              onChange={(e) => setFormData({...formData, chuva_mm: parseFloat(e.target.value) || 0})}
+              placeholder="0.0"
+            />
+          </div>
+
+          {/* Extra Activity */}
+          <div>
+            <Label>➕ Atividade Extra</Label>
+            <Input
+              type="text"
+              value={formData.atividade_extra}
+              onChange={(e) => setFormData({...formData, atividade_extra: e.target.value})}
+              placeholder="Ex: Poda, manutenção, aplicação especial..."
+            />
+          </div>
+
+          {/* Notes */}
+          <div>
+            <Label>📝 Observações</Label>
+            <Textarea
+              value={formData.observacoes}
+              onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
+              placeholder="Observações adicionais sobre este dia..."
+              rows={3}
+            />
+          </div>
+
+          <div className="flex gap-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose} className="flex-1">
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={loading} className="flex-1 bg-green-600 hover:bg-green-700">
+              {loading ? "Salvando..." : existingRecord ? "Atualizar" : "Salvar"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
 const FeatureConfirmDialog = ({ item, onConfirm, onCancel }) => {
   const [formData, setFormData] = useState({
     name: '',
