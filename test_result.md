@@ -195,22 +195,24 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.2"
-  test_sequence: 2
+  version: "1.3"
+  test_sequence: 3
   run_ui: false
-  last_backend_test: "2025-09-08T16:35:25Z"
+  last_backend_test: "2025-09-08T16:49:44Z"
   backend_test_status: "all_passed"
   user_problems_tested: true
   user_problems_status: "all_fixed"
+  expanded_talhao_system_tested: true
+  expanded_talhao_system_status: "fully_functional"
 
 test_plan:
   current_focus:
-    - "Corrigir campo talhão/lote ausente"
-    - "Corrigir impossibilidade de deletar registros"
+    - "Sistema expandido de talhões/lotes para todas as atividades"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
   user_reported_problems: "tested_and_fixed"
+  expanded_talhao_lote_system: "tested_and_working"
 
 backend:
   - task: "Corrigir campo talhão/lote ausente"
