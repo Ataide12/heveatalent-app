@@ -492,7 +492,7 @@ async def get_bleeding_records(property_id: str, month: Optional[str] = None, cu
     activities = await db.bleeding_records.find(query).to_list(1000)
     return [BleedingDayRecord(**activity) for activity in activities]
 
-@api_router.get("/bleeding-activities/{property_id}/summary")
+@api_router.get("/bleeding-records/{property_id}/summary")
 async def get_bleeding_summary(property_id: str, month: str, current_user_id: str = Depends(get_current_user)):
     # Verify property belongs to user
     property_doc = await db.bleeding_properties.find_one({"id": property_id, "owner_id": current_user_id})
