@@ -1200,6 +1200,7 @@ const MarketplaceForm = ({ onUpdate }) => {
                   <SelectItem value="insumos">Insumos</SelectItem>
                   <SelectItem value="defensivos">Defensivos Agrícolas</SelectItem>
                   <SelectItem value="maquinaria">Maquinaria</SelectItem>
+                  <SelectItem value="outros">Outros</SelectItem>
                 </SelectContent>
               </Select>
             </div>
