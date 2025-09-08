@@ -1249,6 +1249,20 @@ const MarketplaceForm = ({ onUpdate }) => {
               placeholder="Telefone, WhatsApp, email..."
             />
           </div>
+
+          <div>
+            <Label htmlFor="images">Imagens do Produto (URLs)</Label>
+            <Textarea 
+              id="images" 
+              value={formData.images || ""} 
+              onChange={(e) => setFormData({...formData, images: e.target.value})} 
+              rows={3}
+              placeholder="Cole as URLs das imagens, uma por linha:&#10;https://exemplo.com/imagem1.jpg&#10;https://exemplo.com/imagem2.jpg"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              💡 Dica: Use Google Fotos, Imgur ou similar para hospedar suas imagens gratuitamente
+            </p>
+          </div>
           
           <Button type="submit" disabled={loading}>
             {loading ? "Publicando..." : "Publicar Anúncio"}
