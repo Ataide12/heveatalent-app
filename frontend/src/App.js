@@ -2303,6 +2303,28 @@ const BleedingCalendarDashboard = () => {
         </Card>
       )}
 
+      {selectedProperty && (
+        <Card className="mb-6 bg-blue-50 border-blue-200">
+          <CardContent className="pt-6">
+            <h3 className="font-semibold text-blue-800 mb-2">📋 Como usar o Calendário de Sangria:</h3>
+            <div className="grid md:grid-cols-3 gap-2 text-sm text-blue-700">
+              <div className="flex items-center">
+                <span className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold mr-2">1</span>
+                Propriedade selecionada ✓
+              </div>
+              <div className="flex items-center">
+                <span className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center text-xs font-bold mr-2">2</span>
+                Escolher mês/ano acima ✓
+              </div>
+              <div className="flex items-center">
+                <span className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center text-xs font-bold mr-2">3</span>
+                <strong>Clicar "+" para adicionar dados diários</strong>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Daily Records Table */}
       {selectedProperty && <BleedingDailyTable property={selectedProperty} month={currentMonth} records={records} onUpdate={loadRecords} />}
 
