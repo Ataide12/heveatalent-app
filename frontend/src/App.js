@@ -2266,31 +2266,6 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
     </Card>
   );
 };
-          
-          {selectedProperty && (
-            <div className="mt-4 p-3 bg-blue-50 rounded">
-              <p className="text-sm"><strong>Propriedade:</strong> {selectedProperty.name}</p>
-              <p className="text-sm"><strong>Localização:</strong> {selectedProperty.location}</p>
-              <p className="text-sm"><strong>Idade da Cultura:</strong> {selectedProperty.culture_age_years} anos</p>
-              {selectedProperty.total_area_hectares && (
-                <p className="text-sm"><strong>Área:</strong> {selectedProperty.total_area_hectares} hectares</p>
-              )}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {selectedProperty && <BleedingCalendarView property={selectedProperty} month={currentMonth} activities={activities} onUpdate={loadActivities} />}
-      
-      {showPropertyForm && (
-        <PropertyFormDialog 
-          onClose={() => setShowPropertyForm(false)}
-          onSave={loadProperties}
-        />
-      )}
-    </div>
-  );
-};
 
 // Property Creation Dialog  
 const PropertyFormDialog = ({ onClose, onSave }) => {
