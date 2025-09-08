@@ -1645,6 +1645,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
 const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpdate }) => {
   const [formData, setFormData] = useState({
     sangria: false,
+    talhao_lote: '',
     reposicao: 0,
     sangria_perdida: 0,
     fungicida: false,
