@@ -724,10 +724,11 @@ const Dashboard = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
             <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
             <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
+            <TabsTrigger value="plans">💎 Planos</TabsTrigger>
           </TabsList>
 
           <TabsContent value="jobs">
