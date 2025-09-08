@@ -909,6 +909,12 @@ const Dashboard = () => {
           <TabsContent value="plans">
             <SubscriptionPlansView />
           </TabsContent>
+
+          {user?.user_type === 'employer' && (
+            <TabsContent value="professionals">
+              <ProfessionalsSearchView />
+            </TabsContent>
+          )}
         </Tabs>
       </div>
     </div>
