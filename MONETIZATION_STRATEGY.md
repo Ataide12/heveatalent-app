@@ -80,15 +80,41 @@ R$ 50 créditos = 1 featured listing (economia de R$ 10!)
 - Avaliações positivas: R$ 10
 - Uso contínuo (30 dias): R$ 15
 
-### **3. 📈 Comissões Baixas (5%)**
-```
-Venda de R$ 1.000 → Comissão HeveaTalent: R$ 50
-```
+## 🛡️ **MODELO SEGURO: CLASSIFICADOS PREMIUM**
 
-**Estratégia:**
-- **5% apenas** (vs 10-15% concorrentes)
-- Foco em **volume**, não margem
-- **Transparência total** para vendedores
+### **📋 Eliminação do Sistema de Comissões**
+❌ **REMOVIDO:** Comissões de 5% sobre vendas (alto risco legal)
+✅ **IMPLEMENTADO:** Modelo de classificados com taxas fixas
+
+### **💰 NOVA ESTRUTURA DE RECEITA:**
+
+#### **1. 🎯 Featured Listings (Principal)**
+- **R$ 39,90** por 15 dias de destaque
+- **Sem risco legal** (apenas publicidade)
+- **Alta margem** (100% receita)
+- **Escalável** facilmente
+
+#### **2. 📊 Boost de Visibilidade**
+- **R$ 19,90** - Aparecer no topo por 7 dias
+- **R$ 9,90** - Badge "URGENTE" por 3 dias
+- **R$ 4,90** - Refresh automático diário
+
+#### **3. 💎 Anúncios Premium**
+- **R$ 14,90** - Múltiplas fotos (até 10)
+- **R$ 9,90** - Vídeo no anúncio
+- **R$ 7,90** - Contato direto por WhatsApp
+
+#### **4. 📈 Pacotes de Créditos**
+- **R$ 50** = R$ 60 em créditos (20% bonus)
+- **R$ 100** = R$ 130 em créditos (30% bonus)
+- **R$ 200** = R$ 280 em créditos (40% bonus)
+
+### **🔒 VANTAGENS DO MODELO SEGURO:**
+- ✅ **Zero responsabilidade** sobre transações
+- ✅ **Sem disputas** de compra/venda
+- ✅ **Simplicidade tributária** (apenas publicidade)
+- ✅ **Foco no produto** (não em disputas)
+- ✅ **Margem 100%** (sem custos de intermediação)
 
 ### **4. 🔄 Upgrade Natural**
 ```
