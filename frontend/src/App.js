@@ -1823,7 +1823,7 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 placeholder="0"
                 min="0"
               />
-              {formData.sangria_perdida > 0 && (
+              {formData.sangria_perdida && parseInt(formData.sangria_perdida) > 0 && (
                 <div>
                   <Label className="text-sm">📍 Talhão/Lote das Perdas</Label>
                   <Input
