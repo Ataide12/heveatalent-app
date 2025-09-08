@@ -1140,12 +1140,13 @@ const MarketplaceForm = ({ onUpdate }) => {
     try {
       const submitData = {
         ...formData,
-        price: parseFloat(formData.price)
+        price: parseFloat(formData.price),
+        images: formData.images ? formData.images.split('\n').filter(url => url.trim()) : []
       };
       await axios.post(`${API}/marketplace`, submitData);
       setFormData({
         title: "", description: "", category: "", price: "", location: "",
-        contact_info: "", condition: "novo"
+        contact_info: "", condition: "novo", images: ""
       });
       onUpdate();
       alert("Produto anunciado com sucesso!");
