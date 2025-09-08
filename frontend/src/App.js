@@ -2293,8 +2293,8 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
   );
 };
 
-// Property Creation Dialog
-const PropertyFormDialog = ({ open, onClose, onUpdate }) => {
+// Property Creation Dialog  
+const PropertyFormDialog = ({ onClose, onSave }) => {
   const [formData, setFormData] = useState({
     name: '', location: '', culture_age_years: '', total_area_hectares: '', notes: ''
   });
@@ -2310,7 +2310,7 @@ const PropertyFormDialog = ({ open, onClose, onUpdate }) => {
         total_area_hectares: formData.total_area_hectares ? parseFloat(formData.total_area_hectares) : null
       };
       await axios.post(`${API}/bleeding-properties`, submitData);
-      onUpdate();
+      onSave();
       onClose();
       setFormData({name: '', location: '', culture_age_years: '', total_area_hectares: '', notes: ''});
       alert("Propriedade criada com sucesso!");
@@ -2321,66 +2321,68 @@ const PropertyFormDialog = ({ open, onClose, onUpdate }) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={true} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nova Propriedade - Heveicultura</DialogTitle>
+          <DialogTitle>Nova Propriedade</DialogTitle>
+          <DialogDescription>
+            Cadastre uma nova propriedade para o calendário de sangria
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label>Nome da Propriedade *</Label>
-            <Input 
-              value={formData.name} 
-              onChange={(e) => setFormData({...formData, name: e.target.value})} 
-              required 
-              placeholder="Ex: Fazenda São José"
+            <Label htmlFor="name">Nome da Propriedade *</Label>
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+              required
             />
           </div>
           <div>
-            <Label>Localização *</Label>
-            <Input 
-              value={formData.location} 
-              onChange={(e) => setFormData({...formData, location: e.target.value})} 
-              required 
-              placeholder="Ex: Acre, AC - Zona Rural"
+            <Label htmlFor="location">Localização *</Label>
+            <Input
+              id="location"
+              value={formData.location}
+              onChange={(e) => setFormData({...formData, location: e.target.value})}
+              placeholder="Ex: Acre, Brasil - Região Amazônica"
+              required
             />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Idade da Cultura (anos) *</Label>
-              <Input 
-                type="number" 
-                value={formData.culture_age_years} 
-                onChange={(e) => setFormData({...formData, culture_age_years: e.target.value})} 
-                required 
-                placeholder="Ex: 15"
-              />
-            </div>
-            <div>
-              <Label>Área Total (hectares)</Label>
-              <Input 
-                type="number" 
-                step="0.1"
-                value={formData.total_area_hectares} 
-                onChange={(e) => setFormData({...formData, total_area_hectares: e.target.value})} 
-                placeholder="Ex: 300.5"
-              />
-            </div>
           </div>
           <div>
-            <Label>Observações</Label>
-            <Textarea 
-              value={formData.notes} 
-              onChange={(e) => setFormData({...formData, notes: e.target.value})} 
-              placeholder="Informações adicionais sobre a propriedade..."
-              rows={2}
+            <Label htmlFor="culture_age_years">Anos de Cultivo da Seringueira *</Label>
+            <Input
+              id="culture_age_years"
+              type="number"
+              value={formData.culture_age_years}
+              onChange={(e) => setFormData({...formData, culture_age_years: e.target.value})}
+              required
             />
           </div>
-          <div className="flex space-x-2">
-            <Button type="submit" disabled={loading} className="flex-1">
-              {loading ? "Criando..." : "Criar Propriedade"}
-            </Button>
+          <div>
+            <Label htmlFor="total_area_hectares">Área Total (hectares)</Label>
+            <Input
+              id="total_area_hectares"
+              type="number"
+              step="0.1"
+              value={formData.total_area_hectares}
+              onChange={(e) => setFormData({...formData, total_area_hectares: e.target.value})}
+            />
+          </div>
+          <div>
+            <Label htmlFor="notes">Observações</Label>
+            <Textarea
+              id="notes"
+              value={formData.notes}
+              onChange={(e) => setFormData({...formData, notes: e.target.value})}
+              placeholder="Informações adicionais sobre a propriedade"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? "Salvando..." : "Salvar"}
+            </Button>
           </div>
         </form>
       </DialogContent>
