@@ -1196,13 +1196,33 @@ async def rate_professional(professional_id: str, rating: int, current_user_id: 
         achievements = professional_doc.get('achievements', ['welcome'])
         new_achievements = set(achievements)
         
-        # Simple achievement logic
+        # Enhanced achievement logic for heveicultura
+        current_avg = avg_rating[0]['avg'] if avg_rating else 0
+        
+        # Basic achievements
         if ratings_count >= 1 and 'first_rating' not in achievements:
             new_achievements.add('first_rating')
         if ratings_count >= 5 and 'active_professional' not in achievements:
             new_achievements.add('active_professional')
-        if avg_rating and avg_rating[0]['avg'] >= 4.5 and 'high_rated' not in achievements:
+        if current_avg >= 4.5 and 'high_rated' not in achievements:
             new_achievements.add('high_rated')
+            
+        # Premium achievements (for filtering)
+        if ratings_count >= 10 and current_avg >= 4.0 and 'experienced_pro' not in achievements:
+            new_achievements.add('experienced_pro')
+        if ratings_count >= 20 and current_avg >= 4.5 and 'top_professional' not in achievements:
+            new_achievements.add('top_professional')
+        if ratings_count >= 50 and current_avg >= 4.7 and 'master_sangrador' not in achievements:
+            new_achievements.add('master_sangrador')
+            
+        # Specialized achievements
+        specialization = professional_doc.get('specialization', '')
+        if specialization == 'sangrador' and current_avg >= 4.5 and ratings_count >= 10 and 'expert_sangrador' not in achievements:
+            new_achievements.add('expert_sangrador')
+        if specialization == 'gerente' and current_avg >= 4.3 and ratings_count >= 5 and 'farm_manager' not in achievements:
+            new_achievements.add('farm_manager')
+        if specialization == 'agronomo' and current_avg >= 4.2 and ratings_count >= 3 and 'certified_agronomist' not in achievements:
+            new_achievements.add('certified_agronomist')
         
         # Update stats (for employer analytics)
         stats = {
