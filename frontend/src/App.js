@@ -612,9 +612,10 @@ const Dashboard = () => {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="jobs" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
             <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+            <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
           </TabsList>
 
           <TabsContent value="jobs">
@@ -631,6 +632,10 @@ const Dashboard = () => {
               myItems={myMarketplaceItems} 
               onUpdate={fetchData} 
             />
+          </TabsContent>
+
+          <TabsContent value="calendar">
+            <BleedingCalendarDashboard />
           </TabsContent>
         </Tabs>
       </div>
