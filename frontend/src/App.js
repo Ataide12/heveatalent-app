@@ -2045,59 +2045,227 @@ const BleedingCalendarDashboard = () => {
 
 // Bleeding Daily Table Component
 const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
-          Calendário de Sangria - Heveicultura
-        </h2>
-        <Button onClick={() => setShowPropertyForm(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nova Propriedade
-        </Button>
-      </div>
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [formData, setFormData] = useState({});
 
-      {/* Property Selection */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Seleção de Propriedade</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid md:grid-cols-3 gap-4">
-            <div>
-              <Label>Propriedade</Label>
-              <Select value={selectedProperty?.id || ""} onValueChange={(value) => {
-                const property = properties.find(p => p.id === value);
-                setSelectedProperty(property);
-              }}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma propriedade" />
-                </SelectTrigger>
-                <SelectContent>
-                  {properties.map(property => (
-                    <SelectItem key={property.id} value={property.id}>
-                      {property.name} - {property.culture_age_years} anos
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Mês/Ano</Label>
-              <Input 
-                type="month" 
-                value={currentMonth}
-                onChange={(e) => setCurrentMonth(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Resumo do Mês</Label>
-              <div className="p-2 bg-green-50 rounded border">
-                <p className="text-sm font-medium">
-                  📊 Total Recolhido: <span className="text-green-600">{summary?.total_weight_kg || 0} kg</span>
-                </p>
-                <p className="text-xs text-gray-600">
-                  {summary?.total_collections || 0} coletas realizadas
-                </p>
-              </div>
-            </div>
-          </div>
+  // Generate all days in the month
+  const generateMonthDays = () => {
+    const year = parseInt(month.split('-')[0]);
+    const monthIndex = parseInt(month.split('-')[1]) - 1;
+    const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+    const days = [];
+
+    for (let day = 1; day <= lastDay; day++) {
+      const date = `${month}-${day.toString().padStart(2, '0')}`;
+      const record = records.find(r => r.date === date);
+      days.push({ date, day, record });
+    }
+    return days;
+  };
+
+  const monthDays = generateMonthDays();
+
+  const handleEdit = (record) => {
+    setEditingRecord(record.id);
+    setFormData({
+      sangria: record.sangria || false,
+      reposicao: record.reposicao || 0,
+      sangria_perdida: record.sangria_perdida || 0,
+      fungicida: record.fungicida || false,
+      ethrel: record.ethrel || false,
+      atividade_extra: record.atividade_extra || '',
+      chuva_mm: record.chuva_mm || 0,
+      producao_kg: record.producao_kg || 0,
+      observacoes: record.observacoes || ''
+    });
+  };
+
+  const handleCreate = (date) => {
+    setEditingRecord('new');
+    setFormData({
+      date,
+      property_id: property.id,
+      sangria: false,
+      reposicao: 0,
+      sangria_perdida: 0,
+      fungicida: false,
+      ethrel: false,
+      atividade_extra: '',
+      chuva_mm: 0,
+      producao_kg: 0,
+      observacoes: ''
+    });
+  };
+
+  const handleSave = async () => {
+    try {
+      if (editingRecord === 'new') {
+        await axios.post(`${API}/bleeding-records`, formData);
+      } else {
+        await axios.put(`${API}/bleeding-records/${editingRecord}`, formData);
+      }
+      setEditingRecord(null);
+      setFormData({});
+      onUpdate();
+    } catch (error) {
+      console.error("Error saving record:", error);
+      alert("Erro ao salvar registro!");
+    }
+  };
+
+  const handleDelete = async (recordId) => {
+    if (window.confirm("Tem certeza que deseja deletar este registro?")) {
+      try {
+        await axios.delete(`${API}/bleeding-records/${recordId}`);
+        onUpdate();
+      } catch (error) {
+        console.error("Error deleting record:", error);
+        alert("Erro ao deletar registro!");
+      }
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Tabela Diária de Sangria - {new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</CardTitle>
+        <p className="text-sm text-gray-600">Propriedade: {property.name} - {property.culture_age_years} anos de cultivo</p>
+      </CardHeader>
+      <CardContent>
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse border border-gray-300">
+            <thead>
+              <tr className="bg-gray-50">
+                <th className="border border-gray-300 p-2 text-left">Dia</th>
+                <th className="border border-gray-300 p-2 text-center">Sangria</th>
+                <th className="border border-gray-300 p-2 text-center">Reposição</th>
+                <th className="border border-gray-300 p-2 text-center">Sangria Perdida</th>
+                <th className="border border-gray-300 p-2 text-center">Fungicida</th>
+                <th className="border border-gray-300 p-2 text-center">Ethrel</th>
+                <th className="border border-gray-300 p-2 text-center">Atividade Extra</th>
+                <th className="border border-gray-300 p-2 text-center">Chuva (mm)</th>
+                <th className="border border-gray-300 p-2 text-center">Produção (kg)</th>
+                <th className="border border-gray-300 p-2 text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthDays.map(({ date, day, record }) => (
+                <tr key={date} className="hover:bg-gray-50">
+                  <td className="border border-gray-300 p-2 font-medium">{day}</td>
+                  {editingRecord === record?.id ? (
+                    // Editing mode
+                    <>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="checkbox" 
+                          checked={formData.sangria} 
+                          onChange={(e) => setFormData({...formData, sangria: e.target.checked})}
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="number" 
+                          value={formData.reposicao} 
+                          onChange={(e) => setFormData({...formData, reposicao: parseInt(e.target.value) || 0})}
+                          className="w-16 p-1 border rounded"
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="number" 
+                          value={formData.sangria_perdida} 
+                          onChange={(e) => setFormData({...formData, sangria_perdida: parseInt(e.target.value) || 0})}
+                          className="w-16 p-1 border rounded"
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="checkbox" 
+                          checked={formData.fungicida} 
+                          onChange={(e) => setFormData({...formData, fungicida: e.target.checked})}
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="checkbox" 
+                          checked={formData.ethrel} 
+                          onChange={(e) => setFormData({...formData, ethrel: e.target.checked})}
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="text" 
+                          value={formData.atividade_extra} 
+                          onChange={(e) => setFormData({...formData, atividade_extra: e.target.value})}
+                          className="w-32 p-1 border rounded"
+                          placeholder="Descreva a atividade"
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="number" 
+                          step="0.1"
+                          value={formData.chuva_mm} 
+                          onChange={(e) => setFormData({...formData, chuva_mm: parseFloat(e.target.value) || 0})}
+                          className="w-20 p-1 border rounded"
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <input 
+                          type="number" 
+                          step="0.1"
+                          value={formData.producao_kg} 
+                          onChange={(e) => setFormData({...formData, producao_kg: parseFloat(e.target.value) || 0})}
+                          className="w-20 p-1 border rounded"
+                        />
+                      </td>
+                      <td className="border border-gray-300 p-2">
+                        <div className="flex gap-1">
+                          <Button size="sm" onClick={handleSave}>✓</Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditingRecord(null)}>✗</Button>
+                        </div>
+                      </td>
+                    </>
+                  ) : (
+                    // Display mode
+                    <>
+                      <td className="border border-gray-300 p-2 text-center">{record?.sangria ? '✓' : '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.reposicao || '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.sangria_perdida || '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.fungicida ? '✓' : '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.ethrel ? '✓' : '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">
+                        {record?.atividade_extra ? (
+                          <span className="text-xs bg-gray-100 px-2 py-1 rounded" title={record.atividade_extra}>
+                            {record.atividade_extra.length > 20 ? record.atividade_extra.substring(0, 20) + '...' : record.atividade_extra}
+                          </span>
+                        ) : '—'}
+                      </td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.chuva_mm || '—'}</td>
+                      <td className="border border-gray-300 p-2 text-center">{record?.producao_kg || '—'}</td>
+                      <td className="border border-gray-300 p-2">
+                        <div className="flex gap-1">
+                          {record ? (
+                            <>
+                              <Button size="sm" variant="outline" onClick={() => handleEdit(record)}>✏️</Button>
+                              <Button size="sm" variant="outline" onClick={() => handleDelete(record.id)}>🗑️</Button>
+                            </>
+                          ) : (
+                            <Button size="sm" onClick={() => handleCreate(date)}>+</Button>
+                          )}
+                        </div>
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
           
           {selectedProperty && (
             <div className="mt-4 p-3 bg-blue-50 rounded">
