@@ -1654,6 +1654,152 @@ const SimpleRating = ({ professionalId, onRated }) => {
   );
 };
 
+// Edit Product Dialog
+const EditProductDialog = ({ item, onUpdate }) => {
+  const [open, setOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    title: item.title || '',
+    description: item.description || '',
+    price: item.price || '',
+    location: item.location || '',
+    contact_info: item.contact_info || '',
+    condition: item.condition || 'novo',
+    images: item.images || []
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const submitData = {
+        ...formData,
+        price: parseFloat(formData.price)
+      };
+      
+      // In a real app, this would be PUT /api/marketplace/{item.id}
+      // For now, let's simulate by deleting and recreating
+      await axios.delete(`${API}/marketplace/${item.id}`);
+      await axios.post(`${API}/marketplace`, submitData);
+      
+      setOpen(false);
+      onUpdate();
+      alert("Produto atualizado com sucesso!");
+    } catch (error) {
+      console.error("Error updating product:", error);
+      alert("Erro ao atualizar produto: " + (error.response?.data?.detail || error.message));
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline">
+          ✏️ Editar
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Editar Produto</DialogTitle>
+          <DialogDescription>Modifique as informações do seu produto</DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="edit-title">Título do Produto *</Label>
+              <Input 
+                id="edit-title" 
+                value={formData.title} 
+                onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                required 
+              />
+            </div>
+            <div>
+              <Label htmlFor="edit-price">Preço (R$) *</Label>
+              <Input 
+                id="edit-price" 
+                type="number" 
+                step="0.01"
+                value={formData.price} 
+                onChange={(e) => setFormData({...formData, price: e.target.value})} 
+                required 
+              />
+            </div>
+          </div>
+
+          <div>
+            <Label htmlFor="edit-location">Localização Completa *</Label>
+            <Input 
+              id="edit-location" 
+              value={formData.location} 
+              onChange={(e) => setFormData({...formData, location: e.target.value})} 
+              required 
+              placeholder="Ex: Fazenda Santa Rita, Km 15, Zona Rural, Acre, AC, CEP 69900-000"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="edit-description">Descrição do Produto *</Label>
+            <Textarea 
+              id="edit-description" 
+              value={formData.description} 
+              onChange={(e) => setFormData({...formData, description: e.target.value})} 
+              required 
+              rows={3}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="edit-contact">Informações de Contato *</Label>
+            <Input 
+              id="edit-contact" 
+              value={formData.contact_info} 
+              onChange={(e) => setFormData({...formData, contact_info: e.target.value})} 
+              required 
+              placeholder="Telefone, WhatsApp, email..."
+            />
+          </div>
+
+          <div>
+            <Label>Fotos e Vídeos</Label>
+            <ImageManager
+              images={formData.images}
+              onImagesChange={(images) => {
+                setFormData({...formData, images: images});
+              }}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="edit-condition">Condição *</Label>
+            <Select value={formData.condition} onValueChange={(value) => setFormData({...formData, condition: value})}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="novo">Novo</SelectItem>
+                <SelectItem value="seminovo">Seminovo</SelectItem>
+                <SelectItem value="usado">Usado</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex space-x-2 pt-4">
+            <Button type="submit" disabled={loading} className="flex-1">
+              {loading ? "Salvando..." : "Salvar Alterações"}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
