@@ -333,6 +333,15 @@ const LandingPage = () => {
                 <CardDescription className="text-xs">Tratores e implementos</CardDescription>
               </CardHeader>
             </Card>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <MoreHorizontal className="w-6 h-6 text-gray-600" />
+                </div>
+                <CardTitle className="text-sm">Outros</CardTitle>
+                <CardDescription className="text-xs">Diversos produtos</CardDescription>
+              </CardHeader>
+            </Card>
           </div>
         </div>
       </section>
