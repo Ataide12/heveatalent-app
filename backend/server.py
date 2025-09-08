@@ -249,6 +249,35 @@ async def get_my_offers(current_user_id: str = Depends(get_current_user)):
     offers = await db.work_offers.find({"professional_id": current_user_id}).to_list(100)
     return [WorkOffer(**offer) for offer in offers]
 
+@api_router.delete("/work-offers/{offer_id}")
+async def delete_work_offer(offer_id: str, current_user_id: str = Depends(get_current_user)):
+    # Only professional who created the offer can delete it
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'professional':
+        raise HTTPException(status_code=403, detail="Only professionals can delete work offers")
+    
+    result = await db.work_offers.delete_one({"id": offer_id, "professional_id": current_user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Work offer not found or not authorized")
+    
+    return {"message": "Work offer deleted successfully"}
+
+@api_router.put("/work-offers/{offer_id}/deactivate")
+async def deactivate_work_offer(offer_id: str, current_user_id: str = Depends(get_current_user)):
+    # Alternative to deletion - just deactivate
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'professional':
+        raise HTTPException(status_code=403, detail="Only professionals can deactivate work offers")
+    
+    result = await db.work_offers.update_one(
+        {"id": offer_id, "professional_id": current_user_id},
+        {"$set": {"is_active": False}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Work offer not found or not authorized")
+    
+    return {"message": "Work offer deactivated successfully"}
+
 # Marketplace Models
 class MarketplaceItem(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
