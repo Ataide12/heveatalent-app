@@ -424,6 +424,74 @@ async def get_professional_stats(professional_id: str, current_user_id: str = De
         "specialization": professional_doc.get('specialization')
     }
 
+# Bleeding Calendar Endpoints
+@api_router.post("/bleeding-properties", response_model=BleedingProperty)
+async def create_bleeding_property(property_data: BleedingPropertyCreate, current_user_id: str = Depends(get_current_user)):
+    property_obj = BleedingProperty(**property_data.dict(), owner_id=current_user_id)
+    await db.bleeding_properties.insert_one(property_obj.dict())
+    return property_obj
+
+@api_router.get("/bleeding-properties", response_model=List[BleedingProperty])
+async def get_bleeding_properties(current_user_id: str = Depends(get_current_user)):
+    properties = await db.bleeding_properties.find({"owner_id": current_user_id, "is_active": True}).to_list(100)
+    return [BleedingProperty(**prop) for prop in properties]
+
+@api_router.post("/bleeding-activities", response_model=BleedingActivity)
+async def create_bleeding_activity(activity_data: BleedingActivityCreate, current_user_id: str = Depends(get_current_user)):
+    # Verify property belongs to user
+    property_doc = await db.bleeding_properties.find_one({"id": activity_data.property_id, "owner_id": current_user_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found or not authorized")
+    
+    activity = BleedingActivity(**activity_data.dict(), user_id=current_user_id)
+    await db.bleeding_activities.insert_one(activity.dict())
+    return activity
+
+@api_router.get("/bleeding-activities/{property_id}")
+async def get_bleeding_activities(property_id: str, month: Optional[str] = None, current_user_id: str = Depends(get_current_user)):
+    # Verify property belongs to user
+    property_doc = await db.bleeding_properties.find_one({"id": property_id, "owner_id": current_user_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found or not authorized")
+    
+    query = {"property_id": property_id}
+    if month:  # Format: YYYY-MM
+        query["date"] = {"$regex": f"^{month}"}
+    
+    activities = await db.bleeding_activities.find(query).to_list(1000)
+    return [BleedingActivity(**activity) for activity in activities]
+
+@api_router.get("/bleeding-activities/{property_id}/summary")
+async def get_bleeding_summary(property_id: str, month: str, current_user_id: str = Depends(get_current_user)):
+    # Verify property belongs to user
+    property_doc = await db.bleeding_properties.find_one({"id": property_id, "owner_id": current_user_id})
+    if not property_doc:
+        raise HTTPException(status_code=404, detail="Property not found or not authorized")
+    
+    # Calculate total weight for recolhimento in the month
+    pipeline = [
+        {"$match": {"property_id": property_id, "activity_type": "recolhimento", "date": {"$regex": f"^{month}"}}},
+        {"$group": {"_id": None, "total_weight": {"$sum": "$weight_kg"}, "count": {"$sum": 1}}}
+    ]
+    
+    result = await db.bleeding_activities.aggregate(pipeline).to_list(1)
+    total_weight = result[0]["total_weight"] if result else 0
+    total_collections = result[0]["count"] if result else 0
+    
+    return {
+        "month": month,
+        "total_weight_kg": total_weight,
+        "total_collections": total_collections,
+        "property": BleedingProperty(**property_doc)
+    }
+
+@api_router.delete("/bleeding-activities/{activity_id}")
+async def delete_bleeding_activity(activity_id: str, current_user_id: str = Depends(get_current_user)):
+    result = await db.bleeding_activities.delete_one({"id": activity_id, "user_id": current_user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Activity not found or not authorized")
+    return {"message": "Activity deleted successfully"}
+
 # Marketplace Routes
 @api_router.post("/marketplace", response_model=MarketplaceItem)
 async def create_marketplace_item(item_data: MarketplaceItemCreate, current_user_id: str = Depends(get_current_user)):
