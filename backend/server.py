@@ -478,6 +478,26 @@ async def create_bleeding_record(record_data: BleedingDayRecordCreate, current_u
     await db.bleeding_records.insert_one(record.dict())
     return record
 
+@api_router.put("/bleeding-records/{record_id}", response_model=BleedingDayRecord)
+async def update_bleeding_record(record_id: str, record_data: BleedingDayRecordUpdate, current_user_id: str = Depends(get_current_user)):
+    # Find existing record
+    existing_record = await db.bleeding_records.find_one({"id": record_id, "user_id": current_user_id})
+    if not existing_record:
+        raise HTTPException(status_code=404, detail="Record not found or not authorized")
+    
+    # Update record data
+    update_data = record_data.dict(exclude_unset=True)
+    update_data["updated_at"] = datetime.now(timezone.utc)
+    
+    await db.bleeding_records.update_one(
+        {"id": record_id},
+        {"$set": update_data}
+    )
+    
+    # Return updated record
+    updated_record = await db.bleeding_records.find_one({"id": record_id})
+    return BleedingDayRecord(**updated_record)
+
 @api_router.get("/bleeding-records/{property_id}")
 async def get_bleeding_records(property_id: str, month: Optional[str] = None, current_user_id: str = Depends(get_current_user)):
     # Verify property belongs to user
