@@ -1753,6 +1753,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
 // Monthly Calendar Visual Component
 const MonthlyCalendarView = ({ property, month, records, onUpdate }) => {
   const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedRecord, setSelectedRecord] = useState(null);
   const [showRecordForm, setShowRecordForm] = useState(false);
 
   // Generate calendar grid
