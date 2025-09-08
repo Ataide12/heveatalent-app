@@ -452,78 +452,174 @@ class UserCredits(BaseModel):
     last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 # Subscription System Endpoints
 @api_router.get("/subscription-plans")
-async def get_subscription_plans():
-    """Get available subscription plans"""
-    # Default plans for heveicultura
-    plans = [
+async def get_subscription_plans(user_type: Optional[str] = None):
+    """Get available subscription plans based on user type"""
+    
+    # Planos para PROFISSIONAIS (Trabalhadores) - Mais acessíveis
+    professional_plans = [
         {
-            "id": "plan_basic",
-            "name": "Básico",
+            "id": "prof_free",
+            "name": "Gratuito",
+            "user_type": "professional",
             "price_monthly": 0.0,
             "price_yearly": 0.0,
             "features": [
-                "1 propriedade",
-                "Calendário básico de sangria",
-                "5 anúncios no marketplace",
+                "Acesso completo ao calendário de sangria",
+                "Busca ilimitada de trabalhos",
+                "Perfil profissional básico",
                 "Suporte por email"
             ],
             "limits": {
-                "properties": 1,
-                "featured_listings": 0,
-                "marketplace_items": 5,
-                "api_calls_day": 100
+                "properties": -1,  # ilimitado para trabalhadores
+                "job_applications": -1,
+                "calendar_access": True,
+                "profile_basic": True
             },
             "active": True,
-            "recommended": False
+            "recommended": True,
+            "description": "Ideal para profissionais iniciantes"
         },
         {
-            "id": "plan_professional", 
-            "name": "Profissional",
-            "price_monthly": 29.90,
-            "price_yearly": 299.90,  # 2 meses grátis
+            "id": "prof_premium",
+            "name": "Premium Trabalhador",
+            "user_type": "professional", 
+            "price_monthly": 9.90,
+            "price_yearly": 99.90,  # 2 meses grátis
             "features": [
-                "5 propriedades",
-                "Calendário completo + relatórios",
-                "20 anúncios no marketplace",
-                "2 destaques grátis/mês",
-                "Análises de produtividade",
+                "Tudo do plano gratuito",
+                "Notificações prioritárias",
+                "Estatísticas avançadas de trabalho",
+                "Badge de profissional premium",
                 "Suporte prioritário"
             ],
             "limits": {
-                "properties": 5,
-                "featured_listings": 2,
-                "marketplace_items": 20,
-                "api_calls_day": 500
+                "properties": -1,
+                "job_applications": -1,
+                "calendar_access": True,
+                "priority_notifications": True,
+                "advanced_stats": True
             },
             "active": True,
-            "recommended": True
-        },
-        {
-            "id": "plan_premium",
-            "name": "Premium", 
-            "price_monthly": 59.90,
-            "price_yearly": 599.90,  # 2 meses grátis
-            "features": [
-                "Propriedades ilimitadas",
-                "Relatórios avançados + IA",
-                "Anúncios ilimitados",
-                "5 destaques grátis/mês", 
-                "API para integração",
-                "Consultoria especializada",
-                "Suporte 24/7"
-            ],
-            "limits": {
-                "properties": -1,  # ilimitado
-                "featured_listings": 5,
-                "marketplace_items": -1,
-                "api_calls_day": 2000
-            },
-            "active": True,
-            "recommended": False
+            "recommended": False,
+            "description": "Para profissionais que querem se destacar"
         }
     ]
     
-    return plans
+    # Planos para PROPRIETÁRIOS - Melhores recursos
+    employer_plans = [
+        {
+            "id": "emp_basic",
+            "name": "Básico Gratuito",
+            "user_type": "employer",
+            "price_monthly": 0.0,
+            "price_yearly": 0.0,
+            "features": [
+                "2 vagas por mês",
+                "Perfil básico da empresa",
+                "Calendário para 1 propriedade",
+                "5 anúncios no marketplace"
+            ],
+            "limits": {
+                "properties": 1,
+                "job_postings_month": 2,
+                "featured_listings": 0,
+                "marketplace_items": 5
+            },
+            "active": True,
+            "recommended": False,
+            "description": "Teste gratuito para proprietários"
+        },
+        {
+            "id": "emp_professional",
+            "name": "Profissional",
+            "user_type": "employer",
+            "price_monthly": 29.90,
+            "price_yearly": 299.90,  # economia de 16%
+            "features": [
+                "10 vagas por mês",
+                "Marketplace básico",
+                "Calendário para 3 propriedades",
+                "20 anúncios no marketplace",
+                "2 destaques grátis/mês",
+                "Relatórios básicos"
+            ],
+            "limits": {
+                "properties": 3,
+                "job_postings_month": 10,
+                "featured_listings": 2,
+                "marketplace_items": 20
+            },
+            "active": True,
+            "recommended": True,
+            "description": "Para proprietários pequenos e médios"
+        },
+        {
+            "id": "emp_premium",
+            "name": "Premium",
+            "user_type": "employer",
+            "price_monthly": 59.90,
+            "price_yearly": 599.90,  # economia de 16%
+            "features": [
+                "Vagas ilimitadas",
+                "Marketplace premium",
+                "Propriedades ilimitadas",
+                "Anúncios ilimitados",
+                "5 destaques grátis/mês",
+                "Relatórios com IA",
+                "Suporte prioritário"
+            ],
+            "limits": {
+                "properties": -1,
+                "job_postings_month": -1,
+                "featured_listings": 5,
+                "marketplace_items": -1,
+                "ai_reports": True
+            },
+            "active": True,
+            "recommended": False,
+            "description": "Para grandes proprietários e empresas"
+        },
+        {
+            "id": "emp_enterprise",
+            "name": "Empresarial",
+            "user_type": "employer",
+            "price_monthly": 149.90,
+            "price_yearly": 1499.90,  # economia de 16%
+            "features": [
+                "Tudo do plano Premium",
+                "Multi-usuário (até 10 usuários)",
+                "Dashboard administrativo",
+                "API personalizada",
+                "Suporte 24/7",
+                "Consultoria especializada",
+                "Treinamentos personalizados"
+            ],
+            "limits": {
+                "properties": -1,
+                "job_postings_month": -1,
+                "featured_listings": 10,
+                "marketplace_items": -1,
+                "multi_user": 10,
+                "admin_dashboard": True,
+                "api_access": True
+            },
+            "active": True,
+            "recommended": False,
+            "description": "Para grandes empresas do agronegócio"
+        }
+    ]
+    
+    # Return plans based on user type
+    if user_type == "professional":
+        return professional_plans
+    elif user_type == "employer":
+        return employer_plans
+    else:
+        # Return all plans if no user type specified
+        return {
+            "professional_plans": professional_plans,
+            "employer_plans": employer_plans
+        }
 
 @api_router.post("/subscribe/{plan_id}")
 async def create_subscription(plan_id: str, current_user_id: str = Depends(get_current_user)):
