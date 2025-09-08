@@ -1482,16 +1482,9 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
       console.error("Erro ao verificar status do pagamento:", error);
     }
   };
-        alert("Anúncio destacado com sucesso! 🔥");
-      } catch (error) {
-        alert(error.response?.data?.detail || "Erro ao destacar anúncio");
-      }
-    }
-  };
 
-  // Check if item is featured and not expired
-  const isFeatured = item.featured && item.featured_until && 
-    new Date(item.featured_until) > new Date();
+  // Calculate if item is featured and active
+  const isFeatured = item.featured && item.featured_until && new Date(item.featured_until) > new Date();
 
   return (
     <Card className={`hover:shadow-md transition-shadow ${isFeatured ? 'ring-2 ring-orange-400 bg-gradient-to-br from-orange-50 to-yellow-50' : ''}`}>
