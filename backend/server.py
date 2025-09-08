@@ -1257,6 +1257,169 @@ async def get_professional_stats(professional_id: str, current_user_id: str = De
         "specialization": professional_doc.get('specialization')
     }
 
+@api_router.get("/professionals")
+async def search_professionals(
+    specialization: Optional[str] = None,
+    min_rating: Optional[float] = None,
+    achievement_filter: Optional[str] = None,
+    current_user_id: str = Depends(get_current_user)
+):
+    """Search professionals with advanced filters (premium feature)"""
+    # Check user plan for filtering access
+    user_subscription = await get_user_subscription(current_user_id)
+    plan_id = user_subscription.get("plan_id", "emp_basic")
+    
+    # Build query
+    query = {"user_type": "professional"}
+    
+    if specialization:
+        query["specialization"] = specialization
+    
+    # Get all professionals first
+    professionals = await db.users.find(query).to_list(100)
+    
+    # Filter by achievements and rating (premium feature)
+    filtered_professionals = []
+    
+    for prof in professionals:
+        prof_stats = prof.get('stats', {})
+        prof_achievements = prof.get('achievements', [])
+        avg_rating = prof_stats.get('average_rating', 0)
+        
+        # Apply rating filter
+        if min_rating and avg_rating < min_rating:
+            continue
+            
+        # Apply achievement filter (premium feature)
+        if achievement_filter:
+            # Check if user has premium access to filters
+            if plan_id in ['emp_basic'] and achievement_filter != 'all':
+                # Basic users can only see all professionals
+                pass
+            elif plan_id in ['emp_professional'] and achievement_filter in ['top_professional', 'master_sangrador']:
+                # Professional plan can't access top tier filters
+                continue
+            elif achievement_filter != 'all' and achievement_filter not in prof_achievements:
+                continue
+        
+        # Prepare response data
+        professional_data = {
+            "id": prof["id"],
+            "name": prof["name"],
+            "specialization": prof.get("specialization", ""),
+            "experience_years": prof.get("experience_years", 0),
+            "achievements": prof_achievements,
+            "stats": prof_stats,
+            "phone": prof.get("phone", ""),
+            "created_at": prof.get("created_at")
+        }
+        
+        # Add premium data based on plan
+        if plan_id in ['emp_premium', 'emp_enterprise']:
+            # Premium users get full access to ratings and detailed stats
+            professional_data["average_rating"] = avg_rating
+            professional_data["total_ratings"] = prof_stats.get('total_ratings', 0)
+        elif plan_id == 'emp_professional':
+            # Professional users get basic ratings
+            professional_data["average_rating"] = avg_rating if avg_rating > 0 else None
+        
+        filtered_professionals.append(professional_data)
+    
+    # Sort by rating (premium feature)
+    if plan_id in ['emp_premium', 'emp_enterprise'] and min_rating:
+        filtered_professionals.sort(key=lambda x: x.get('average_rating', 0), reverse=True)
+    
+    return {
+        "professionals": filtered_professionals,
+        "total": len(filtered_professionals),
+        "filters_available": {
+            "rating_filter": plan_id in ['emp_professional', 'emp_premium', 'emp_enterprise'],
+            "achievement_filter": plan_id in ['emp_premium', 'emp_enterprise'],
+            "detailed_stats": plan_id in ['emp_premium', 'emp_enterprise']
+        },
+        "plan_info": {
+            "current_plan": plan_id,
+            "upgrade_message": "Upgrade para Premium para acesso completo ao Banco de Talentos" if plan_id == 'emp_basic' else None
+        }
+    }
+
+@api_router.get("/achievements/definitions")
+async def get_achievement_definitions():
+    """Get all available achievements and their meanings"""
+    return {
+        "achievements": {
+            "welcome": {
+                "name": "Bem-vindo",
+                "description": "Cadastrou-se na plataforma",
+                "icon": "🤝",
+                "tier": "basic"
+            },
+            "first_rating": {
+                "name": "Primeira Avaliação",
+                "description": "Recebeu sua primeira avaliação",
+                "icon": "⭐",
+                "tier": "basic"
+            },
+            "active_professional": {
+                "name": "Profissional Ativo",
+                "description": "5+ avaliações recebidas",
+                "icon": "🏆",
+                "tier": "bronze"
+            },
+            "high_rated": {
+                "name": "Bem Avaliado",
+                "description": "Média de 4.5+ estrelas",
+                "icon": "🌟",
+                "tier": "silver"
+            },
+            "experienced_pro": {
+                "name": "Profissional Experiente",
+                "description": "10+ avaliações com média 4.0+",
+                "icon": "💼",
+                "tier": "gold"
+            },
+            "top_professional": {
+                "name": "Profissional Destaque",
+                "description": "20+ avaliações com média 4.5+",
+                "icon": "👑",
+                "tier": "platinum"
+            },
+            "master_sangrador": {
+                "name": "Mestre Sangrador",
+                "description": "50+ avaliações com média 4.7+",
+                "icon": "🔥",
+                "tier": "diamond"
+            },
+            "expert_sangrador": {
+                "name": "Sangrador Especialista",
+                "description": "Especialista em sangria com alta avaliação",
+                "icon": "🔪",
+                "tier": "specialist"
+            },
+            "farm_manager": {
+                "name": "Gerente de Campo",
+                "description": "Gerente experiente com boas avaliações",
+                "icon": "📋",
+                "tier": "specialist"
+            },
+            "certified_agronomist": {
+                "name": "Agrônomo Certificado",
+                "description": "Engenheiro Agrônomo com comprovação",
+                "icon": "🎓",
+                "tier": "specialist"
+            }
+        },
+        "tiers": {
+            "basic": {"color": "#6B7280", "level": 1},
+            "bronze": {"color": "#CD7F32", "level": 2},
+            "silver": {"color": "#C0C0C0", "level": 3},
+            "gold": {"color": "#FFD700", "level": 4},
+            "platinum": {"color": "#E5E4E2", "level": 5},
+            "diamond": {"color": "#B9F2FF", "level": 6},
+            "specialist": {"color": "#8B5CF6", "level": 7}
+        }
+    }
+
 # Bleeding Calendar Endpoints
 @api_router.post("/bleeding-properties", response_model=BleedingProperty)
 async def create_bleeding_property(property_data: BleedingPropertyCreate, current_user_id: str = Depends(get_current_user)):
