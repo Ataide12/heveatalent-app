@@ -326,6 +326,319 @@ class HeveaTalentAPITester:
         
         return success1 and success2
 
+    # ========== BLEEDING CALENDAR TESTS ==========
+    
+    def test_create_bleeding_property(self):
+        """Test creating a bleeding property for heveicultura"""
+        property_data = {
+            "name": "Fazenda Seringueira São Paulo",
+            "location": "Acre, Brasil - Região Amazônica",
+            "culture_age_years": 12,
+            "total_area_hectares": 150.5,
+            "notes": "Propriedade com seringueiras em plena produção, solo adequado para heveicultura"
+        }
+        
+        success, response = self.run_test(
+            "Create Bleeding Property",
+            "POST",
+            "bleeding-properties",
+            200,
+            data=property_data,
+            token=self.employer_token
+        )
+        
+        if success and 'id' in response:
+            self.created_property_id = response['id']
+            print(f"   Created Property ID: {self.created_property_id}")
+            return True
+        return False
+
+    def test_get_bleeding_properties(self):
+        """Test getting user's bleeding properties"""
+        success, response = self.run_test(
+            "Get Bleeding Properties",
+            "GET",
+            "bleeding-properties",
+            200,
+            token=self.employer_token
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} bleeding properties")
+            return True
+        return False
+
+    def test_create_bleeding_record(self):
+        """Test creating a daily bleeding record with specific columns"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        record_data = {
+            "property_id": self.created_property_id,
+            "date": "2025-01-15",
+            "sangria": True,
+            "reposicao": 3,
+            "sangria_perdida": 1,
+            "fungicida": True,
+            "ethrel": False,
+            "atividade_extra": "Limpeza das tigelas e manutenção dos canais de sangria",
+            "chuva_mm": 12.5,
+            "producao_kg": 45.8,
+            "observacoes": "Dia produtivo, boa qualidade do látex coletado"
+        }
+        
+        success, response = self.run_test(
+            "Create Bleeding Record",
+            "POST",
+            "bleeding-records",
+            200,
+            data=record_data,
+            token=self.employer_token
+        )
+        
+        if success and 'id' in response:
+            self.created_record_id = response['id']
+            print(f"   Created Record ID: {self.created_record_id}")
+            return True
+        return False
+
+    def test_create_multiple_bleeding_records(self):
+        """Test creating multiple bleeding records for monthly summary testing"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        records_data = [
+            {
+                "property_id": self.created_property_id,
+                "date": "2025-01-16",
+                "sangria": True,
+                "reposicao": 2,
+                "sangria_perdida": 0,
+                "fungicida": False,
+                "ethrel": True,
+                "atividade_extra": "Aplicação de ethrel para estimular produção",
+                "chuva_mm": 8.2,
+                "producao_kg": 52.3,
+                "observacoes": "Aplicação de ethrel realizada conforme cronograma"
+            },
+            {
+                "property_id": self.created_property_id,
+                "date": "2025-01-17",
+                "sangria": True,
+                "reposicao": 4,
+                "sangria_perdida": 2,
+                "fungicida": True,
+                "ethrel": False,
+                "atividade_extra": "Tratamento preventivo contra fungos",
+                "chuva_mm": 15.7,
+                "producao_kg": 38.9,
+                "observacoes": "Chuva intensa no período da tarde"
+            },
+            {
+                "property_id": self.created_property_id,
+                "date": "2025-01-18",
+                "sangria": False,
+                "reposicao": 0,
+                "sangria_perdida": 0,
+                "fungicida": False,
+                "ethrel": False,
+                "atividade_extra": "Dia de descanso das árvores",
+                "chuva_mm": 0.0,
+                "producao_kg": 0.0,
+                "observacoes": "Dia de descanso programado para recuperação das árvores"
+            }
+        ]
+        
+        success_count = 0
+        for i, record_data in enumerate(records_data):
+            success, response = self.run_test(
+                f"Create Bleeding Record {i+2}",
+                "POST",
+                "bleeding-records",
+                200,
+                data=record_data,
+                token=self.employer_token
+            )
+            if success:
+                success_count += 1
+        
+        return success_count == len(records_data)
+
+    def test_get_bleeding_records(self):
+        """Test getting bleeding records for a property"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        success, response = self.run_test(
+            "Get Bleeding Records",
+            "GET",
+            f"bleeding-records/{self.created_property_id}",
+            200,
+            token=self.employer_token
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} bleeding records")
+            return True
+        return False
+
+    def test_get_bleeding_records_by_month(self):
+        """Test getting bleeding records filtered by month"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        success, response = self.run_test(
+            "Get Bleeding Records by Month",
+            "GET",
+            f"bleeding-records/{self.created_property_id}?month=2025-01",
+            200,
+            token=self.employer_token
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} records for January 2025")
+            return True
+        return False
+
+    def test_update_bleeding_record(self):
+        """Test updating an existing bleeding record"""
+        if not hasattr(self, 'created_record_id'):
+            print("   Skipping - No record created")
+            return False
+            
+        update_data = {
+            "sangria": False,
+            "reposicao": 5,
+            "sangria_perdida": 0,
+            "chuva_mm": 20.3,
+            "producao_kg": 55.2,
+            "observacoes": "Registro atualizado - chuva mais intensa que o previsto"
+        }
+        
+        success, response = self.run_test(
+            "Update Bleeding Record",
+            "PUT",
+            f"bleeding-records/{self.created_record_id}",
+            200,
+            data=update_data,
+            token=self.employer_token
+        )
+        
+        return success
+
+    def test_monthly_summary(self):
+        """Test intelligent monthly summary calculation"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        success, response = self.run_test(
+            "Monthly Summary Calculation",
+            "GET",
+            f"bleeding-records/{self.created_property_id}/summary?month=2025-01",
+            200,
+            token=self.employer_token
+        )
+        
+        if success and 'summary' in response:
+            summary = response['summary']
+            print(f"   Monthly Summary:")
+            print(f"     Total Chuva: {summary.get('total_chuva_mm', 0)} mm")
+            print(f"     Total Produção: {summary.get('total_producao_kg', 0)} kg")
+            print(f"     Dias de Sangria: {summary.get('total_sangria_dias', 0)}")
+            print(f"     Total Reposições: {summary.get('total_reposicao', 0)}")
+            print(f"     Total Records: {summary.get('total_records', 0)}")
+            
+            # Verify that the summary contains expected fields
+            expected_fields = ['total_chuva_mm', 'total_producao_kg', 'total_sangria_dias', 'total_reposicao']
+            has_all_fields = all(field in summary for field in expected_fields)
+            
+            return has_all_fields
+        return False
+
+    def test_bleeding_authorization(self):
+        """Test that users can only access their own properties and records"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        # Try to access employer's property with professional token
+        success1, response1 = self.run_test(
+            "Unauthorized Property Access",
+            "GET",
+            f"bleeding-records/{self.created_property_id}",
+            404,  # Should fail with 404 (not found for this user)
+            token=self.professional_token
+        )
+        
+        # Try to create record for employer's property with professional token
+        record_data = {
+            "property_id": self.created_property_id,
+            "date": "2025-01-20",
+            "sangria": True,
+            "reposicao": 1,
+            "chuva_mm": 5.0,
+            "producao_kg": 30.0
+        }
+        
+        success2, response2 = self.run_test(
+            "Unauthorized Record Creation",
+            "POST",
+            "bleeding-records",
+            404,  # Should fail with 404 (property not found for this user)
+            data=record_data,
+            token=self.professional_token
+        )
+        
+        return success1 and success2
+
+    def test_delete_bleeding_record(self):
+        """Test deleting a bleeding record"""
+        if not hasattr(self, 'created_record_id'):
+            print("   Skipping - No record created")
+            return False
+            
+        success, response = self.run_test(
+            "Delete Bleeding Record",
+            "DELETE",
+            f"bleeding-records/{self.created_record_id}",
+            200,
+            token=self.employer_token
+        )
+        
+        return success
+
+    def test_duplicate_record_prevention(self):
+        """Test that duplicate records for the same date are prevented"""
+        if not hasattr(self, 'created_property_id'):
+            print("   Skipping - No property created")
+            return False
+            
+        # Try to create a record for a date that already exists
+        duplicate_record_data = {
+            "property_id": self.created_property_id,
+            "date": "2025-01-16",  # This date should already exist
+            "sangria": True,
+            "reposicao": 1,
+            "chuva_mm": 5.0,
+            "producao_kg": 25.0
+        }
+        
+        success, response = self.run_test(
+            "Duplicate Record Prevention",
+            "POST",
+            "bleeding-records",
+            400,  # Should fail with 400 (bad request)
+            data=duplicate_record_data,
+            token=self.employer_token
+        )
+        
+        return success
+
 def main():
     print("🚀 Starting HeveaTalent API Testing...")
     print("=" * 60)
