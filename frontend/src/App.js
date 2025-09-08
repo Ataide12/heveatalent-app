@@ -1620,6 +1620,23 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
           )}
         </div>
       </CardContent>
+
+      {/* PIX Payment Dialogs */}
+      {showFeatureDialog && (
+        <FeatureConfirmDialog 
+          item={item}
+          onConfirm={handleConfirmFeature}
+          onCancel={() => setShowFeatureDialog(false)}
+        />
+      )}
+
+      {showPaymentDialog && pixPayment && (
+        <PixPaymentDialog 
+          payment={pixPayment}
+          status={paymentStatus}
+          onClose={() => setShowPaymentDialog(false)}
+        />
+      )}
     </Card>
   );
 };
