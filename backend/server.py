@@ -382,7 +382,9 @@ class BleedingDayRecordUpdate(BaseModel):
     sangria_perdida: Optional[int] = None
     talhao_lote_sangria_perdida: Optional[str] = None
     fungicida: Optional[bool] = None
+    talhao_lote_fungicida: Optional[str] = None
     ethrel: Optional[bool] = None
+    talhao_lote_ethrel: Optional[str] = None
     atividade_extra: Optional[str] = None
     chuva_mm: Optional[float] = None
     producao_kg: Optional[float] = None
