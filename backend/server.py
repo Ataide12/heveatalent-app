@@ -370,6 +370,70 @@ async def delete_marketplace_item(item_id: str, current_user_id: str = Depends(g
         raise HTTPException(status_code=404, detail="Item not found or not authorized")
     return {"message": "Item deleted successfully"}
 
+# Featured Listings - SIMPLE & SECURE
+@api_router.post("/marketplace/{item_id}/feature")
+async def feature_marketplace_item(item_id: str, current_user_id: str = Depends(get_current_user)):
+    # Check if item belongs to user
+    item = await db.marketplace_items.find_one({"id": item_id, "seller_id": current_user_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found or not authorized")
+    
+    # Check if already featured
+    if item.get('featured') and item.get('featured_until'):
+        featured_until = item['featured_until']
+        if isinstance(featured_until, str):
+            featured_until = datetime.fromisoformat(featured_until.replace('Z', '+00:00'))
+        if featured_until > datetime.now(timezone.utc):
+            raise HTTPException(status_code=400, detail="Item is already featured")
+    
+    # For now, simulate payment success (in real app, integrate with PIX gateway)
+    # In production: generate PIX code, wait for payment confirmation
+    
+    # Feature for 15 days
+    featured_until = datetime.now(timezone.utc) + timedelta(days=15)
+    
+    await db.marketplace_items.update_one(
+        {"id": item_id},
+        {"$set": {
+            "featured": True,
+            "featured_until": featured_until,
+            "featured_at": datetime.now(timezone.utc)
+        }}
+    )
+    
+    return {
+        "message": "Item featured successfully!",
+        "featured_until": featured_until,
+        "price": 39.90,
+        "duration_days": 15
+    }
+
+@api_router.get("/marketplace/{item_id}/feature-info")
+async def get_feature_info(item_id: str, current_user_id: str = Depends(get_current_user)):
+    item = await db.marketplace_items.find_one({"id": item_id, "seller_id": current_user_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found or not authorized")
+    
+    is_featured = item.get('featured', False)
+    featured_until = None
+    
+    if is_featured and item.get('featured_until'):
+        featured_until = item['featured_until']
+        if isinstance(featured_until, str):
+            featured_until = datetime.fromisoformat(featured_until.replace('Z', '+00:00'))
+        
+        # Check if expired
+        if featured_until <= datetime.now(timezone.utc):
+            is_featured = False
+            featured_until = None
+    
+    return {
+        "is_featured": is_featured,
+        "featured_until": featured_until,
+        "price": 39.90,
+        "duration_days": 15
+    }
+
 # Include the router in the main app
 app.include_router(api_router)
 
