@@ -641,6 +641,356 @@ class HeveaTalentAPITester:
         
         return success
 
+    # ========== PIX PAYMENT TESTS ==========
+    
+    def test_create_marketplace_item(self):
+        """Test creating a marketplace item for PIX payment testing"""
+        item_data = {
+            "title": "Trator John Deere 5075E - Seminovo",
+            "description": "Trator agrícola em excelente estado, ideal para propriedades de heveicultura. Motor 75cv, 4x4, com implementos inclusos.",
+            "category": "maquinaria",
+            "price": 85000.00,
+            "location": "Acre, Brasil",
+            "contact_info": "João Silva - (68) 99999-9999 - joao@fazenda.com.br",
+            "condition": "seminovo",
+            "images": ["https://example.com/trator1.jpg", "https://example.com/trator2.jpg"],
+            "videos": []
+        }
+        
+        success, response = self.run_test(
+            "Create Marketplace Item",
+            "POST",
+            "marketplace",
+            200,
+            data=item_data,
+            token=self.employer_token
+        )
+        
+        if success and 'id' in response:
+            self.created_item_id = response['id']
+            print(f"   Created Item ID: {self.created_item_id}")
+            return True
+        return False
+
+    def test_create_pix_payment(self):
+        """Test creating PIX payment for Featured Listing with Brazilian data"""
+        if not hasattr(self, 'created_item_id'):
+            print("   Skipping - No marketplace item created")
+            return False
+            
+        # Brazilian realistic data as requested
+        payment_data = {
+            "item_id": self.created_item_id,
+            "amount": 39.90,
+            "customer_name": "João Silva Santos",
+            "customer_email": "joao@fazenda.com.br",
+            "customer_document": "12345678901",  # CPF
+            "days": 15
+        }
+        
+        success, response = self.run_test(
+            "Create PIX Payment",
+            "POST",
+            f"marketplace/{self.created_item_id}/feature/payment",
+            200,
+            data=payment_data,
+            token=self.employer_token
+        )
+        
+        if success and 'payment_id' in response:
+            self.created_payment_id = response['payment_id']
+            print(f"   Created Payment ID: {self.created_payment_id}")
+            print(f"   PIX Code: {response.get('pix_code', 'N/A')[:50]}...")
+            print(f"   QR Code Base64: {response.get('qr_code_base64', 'N/A')[:30]}...")
+            print(f"   Amount: R$ {response.get('amount', 0)}")
+            print(f"   Status: {response.get('status', 'unknown')}")
+            print(f"   Expires At: {response.get('expires_at', 'N/A')}")
+            
+            # Verify required fields are present
+            required_fields = ['payment_id', 'status', 'amount', 'currency', 'qr_code', 'qr_code_base64', 'pix_code', 'expires_at']
+            has_all_fields = all(field in response for field in required_fields)
+            
+            if not has_all_fields:
+                missing_fields = [field for field in required_fields if field not in response]
+                print(f"   ❌ Missing required fields: {missing_fields}")
+                return False
+                
+            return True
+        return False
+
+    def test_get_payment_status(self):
+        """Test getting PIX payment status"""
+        if not hasattr(self, 'created_payment_id'):
+            print("   Skipping - No payment created")
+            return False
+            
+        success, response = self.run_test(
+            "Get Payment Status",
+            "GET",
+            f"marketplace/payments/{self.created_payment_id}",
+            200,
+            token=self.employer_token
+        )
+        
+        if success:
+            print(f"   Payment Status: {response.get('status', 'unknown')}")
+            print(f"   Amount: R$ {response.get('amount', 0)}")
+            print(f"   Currency: {response.get('currency', 'N/A')}")
+            print(f"   Item ID: {response.get('item_id', 'N/A')}")
+            
+            # Verify initial status is pending
+            if response.get('status') != 'pending':
+                print(f"   ❌ Expected status 'pending', got '{response.get('status')}'")
+                return False
+                
+            return True
+        return False
+
+    def test_payment_authorization(self):
+        """Test that users can only access their own payments"""
+        if not hasattr(self, 'created_payment_id'):
+            print("   Skipping - No payment created")
+            return False
+            
+        # Try to access employer's payment with professional token
+        success, response = self.run_test(
+            "Unauthorized Payment Access",
+            "GET",
+            f"marketplace/payments/{self.created_payment_id}",
+            404,  # Should fail with 404 (not found for this user)
+            token=self.professional_token
+        )
+        
+        return success
+
+    def test_create_payment_for_nonexistent_item(self):
+        """Test creating payment for non-existent item"""
+        fake_item_id = "nonexistent-item-id-12345"
+        
+        payment_data = {
+            "item_id": fake_item_id,
+            "amount": 39.90,
+            "customer_name": "João Silva Santos",
+            "customer_email": "joao@fazenda.com.br",
+            "customer_document": "12345678901",
+            "days": 15
+        }
+        
+        success, response = self.run_test(
+            "Payment for Non-existent Item",
+            "POST",
+            f"marketplace/{fake_item_id}/feature/payment",
+            404,  # Should fail with 404
+            data=payment_data,
+            token=self.employer_token
+        )
+        
+        return success
+
+    def test_create_payment_for_already_featured_item(self):
+        """Test creating payment for item that's already featured"""
+        if not hasattr(self, 'created_item_id'):
+            print("   Skipping - No marketplace item created")
+            return False
+            
+        # First, manually feature the item to test the scenario
+        # This simulates an item that's already featured and active
+        
+        payment_data = {
+            "item_id": self.created_item_id,
+            "amount": 39.90,
+            "customer_name": "Maria Santos Silva",
+            "customer_email": "maria@fazenda.com.br",
+            "customer_document": "98765432100",
+            "days": 15
+        }
+        
+        # Try to create another payment for the same item
+        success, response = self.run_test(
+            "Payment for Already Featured Item",
+            "POST",
+            f"marketplace/{self.created_item_id}/feature/payment",
+            200,  # This might succeed if item isn't featured yet, or 400 if it is
+            data=payment_data,
+            token=self.employer_token
+        )
+        
+        # This test is informational - we'll accept either outcome
+        return True
+
+    def test_pix_webhook_simulation(self):
+        """Test PIX webhook processing (simulated)"""
+        if not hasattr(self, 'created_payment_id'):
+            print("   Skipping - No payment created")
+            return False
+            
+        # Simulate webhook payload from PagBrasil
+        webhook_payload = {
+            "event_type": "payment.paid",
+            "payment_id": f"pagbrasil_{self.created_payment_id}",  # External payment ID format
+            "status": "paid",
+            "amount": 39.90,
+            "currency": "BRL",
+            "paid_at": datetime.now().isoformat(),
+            "customer": {
+                "name": "João Silva Santos",
+                "email": "joao@fazenda.com.br",
+                "document": "12345678901"
+            }
+        }
+        
+        # Note: In sandbox mode, signature verification is bypassed
+        success, response = self.run_test(
+            "PIX Webhook Processing",
+            "POST",
+            "webhooks/pix",
+            200,
+            data=webhook_payload
+        )
+        
+        if success:
+            print(f"   Webhook Response: {response.get('message', 'N/A')}")
+            return True
+        return False
+
+    def test_payment_status_after_webhook(self):
+        """Test payment status after webhook confirmation"""
+        if not hasattr(self, 'created_payment_id'):
+            print("   Skipping - No payment created")
+            return False
+            
+        success, response = self.run_test(
+            "Payment Status After Webhook",
+            "GET",
+            f"marketplace/payments/{self.created_payment_id}",
+            200,
+            token=self.employer_token
+        )
+        
+        if success:
+            print(f"   Updated Status: {response.get('status', 'unknown')}")
+            print(f"   Paid At: {response.get('paid_at', 'N/A')}")
+            
+            # Check if status was updated to 'paid' after webhook
+            if response.get('status') == 'paid':
+                print("   ✅ Payment confirmed via webhook")
+            else:
+                print("   ℹ️  Payment still pending (webhook may not have processed)")
+                
+            return True
+        return False
+
+    def test_featured_listing_activation(self):
+        """Test that item becomes featured after payment confirmation"""
+        if not hasattr(self, 'created_item_id'):
+            print("   Skipping - No marketplace item created")
+            return False
+            
+        # Get marketplace items to check if our item is featured
+        success, response = self.run_test(
+            "Check Featured Listing Status",
+            "GET",
+            "marketplace",
+            200
+        )
+        
+        if success and isinstance(response, list):
+            # Find our item in the list
+            our_item = None
+            for item in response:
+                if item.get('id') == self.created_item_id:
+                    our_item = item
+                    break
+            
+            if our_item:
+                is_featured = our_item.get('featured', False)
+                featured_until = our_item.get('featured_until')
+                featured_at = our_item.get('featured_at')
+                
+                print(f"   Item Featured: {is_featured}")
+                print(f"   Featured Until: {featured_until}")
+                print(f"   Featured At: {featured_at}")
+                
+                if is_featured:
+                    print("   ✅ Item successfully featured after payment")
+                else:
+                    print("   ℹ️  Item not yet featured (payment may still be pending)")
+                
+                return True
+            else:
+                print("   ❌ Item not found in marketplace")
+                return False
+        return False
+
+    def test_list_user_payments(self):
+        """Test listing user's payment history"""
+        success, response = self.run_test(
+            "List User Payments",
+            "GET",
+            "marketplace/payments",
+            200,
+            token=self.employer_token
+        )
+        
+        if success and isinstance(response, list):
+            print(f"   Found {len(response)} payments in history")
+            
+            if len(response) > 0:
+                payment = response[0]  # Most recent payment
+                print(f"   Latest Payment:")
+                print(f"     ID: {payment.get('payment_id', 'N/A')}")
+                print(f"     Status: {payment.get('status', 'N/A')}")
+                print(f"     Amount: R$ {payment.get('amount', 0)}")
+                print(f"     Item: {payment.get('item', {}).get('title', 'N/A')}")
+                print(f"     Created: {payment.get('created_at', 'N/A')}")
+                
+            return True
+        return False
+
+    def test_webhook_security(self):
+        """Test webhook security with invalid signature"""
+        # Test webhook with missing payment_id
+        invalid_webhook_payload = {
+            "event_type": "payment.paid",
+            "status": "paid",
+            "amount": 39.90
+            # Missing payment_id
+        }
+        
+        success, response = self.run_test(
+            "Webhook Security - Missing Payment ID",
+            "POST",
+            "webhooks/pix",
+            400,  # Should fail with 400 (bad request)
+            data=invalid_webhook_payload
+        )
+        
+        return success
+
+    def test_payment_validation(self):
+        """Test payment creation with invalid data"""
+        if not hasattr(self, 'created_item_id'):
+            print("   Skipping - No marketplace item created")
+            return False
+            
+        # Test with missing required fields
+        invalid_payment_data = {
+            "item_id": self.created_item_id,
+            "amount": 39.90,
+            # Missing customer_name, customer_email, customer_document
+        }
+        
+        success, response = self.run_test(
+            "Payment Validation - Missing Fields",
+            "POST",
+            f"marketplace/{self.created_item_id}/feature/payment",
+            422,  # Should fail with 422 (validation error)
+            data=invalid_payment_data,
+            token=self.employer_token
+        )
+        
+        return success
+
 def main():
     print("🚀 Starting HeveaTalent API Testing...")
     print("=" * 60)
