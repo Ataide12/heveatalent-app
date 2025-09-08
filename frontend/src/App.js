@@ -187,9 +187,9 @@ const LandingPage = () => {
                 <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
                   <ShoppingCart className="w-6 h-6 text-orange-600" />
                 </div>
-                <CardTitle className="text-green-800">Marketplace Agrícola</CardTitle>
+                <CardTitle className="text-green-800">{t('agriculturalMarketplace')}</CardTitle>
                 <CardDescription>
-                  Compre e venda propriedades, ferramentas, insumos e maquinaria
+                  {t('buyAndSell')}
                 </CardDescription>
               </CardHeader>
             </Card>
