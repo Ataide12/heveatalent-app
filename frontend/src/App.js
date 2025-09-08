@@ -3195,6 +3195,10 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
           )}
         </CardContent>
       </Card>
+      )}
+
+      {/* Monthly Charts */}
+      <MonthlyChartsView summary={null} month={month} />
 
       {/* Record Form Dialog */}
       <RecordFormDialog
