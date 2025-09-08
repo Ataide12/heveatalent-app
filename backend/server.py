@@ -234,6 +234,10 @@ class MarketplaceItem(BaseModel):
     condition: str  # "novo", "usado", "seminovo"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_active: bool = True
+    # Featured system - SIMPLE
+    featured: bool = False
+    featured_until: Optional[datetime] = None
+    featured_at: Optional[datetime] = None
 
 class MarketplaceItemCreate(BaseModel):
     title: str
