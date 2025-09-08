@@ -2492,7 +2492,8 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                           type="number" 
                           value={formData.sangria_perdida} 
                           onChange={(e) => setFormData({...formData, sangria_perdida: parseInt(e.target.value) || 0})}
-                          className="w-16 p-1 border rounded"
+                          className="w-full max-w-16 p-1 border rounded text-sm"
+                          min="0"
                         />
                       </td>
                       <td className="border border-gray-300 p-2">
