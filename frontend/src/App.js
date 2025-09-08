@@ -92,33 +92,188 @@ const LanguageSelector = () => {
 };
 
 // Seal level component
-// Achievement Badge Component - Simple and Positive
-const AchievementBadge = ({ type = "active", className = "" }) => {
+// Achievement Badge Component - Enhanced
+const AchievementBadge = ({ achievement, size = "sm", className = "" }) => {
+  const [definitions, setDefinitions] = useState({});
+
+  useEffect(() => {
+    fetchAchievementDefinitions();
+  }, []);
+
+  const fetchAchievementDefinitions = async () => {
+    try {
+      const response = await axios.get(`${API}/achievements/definitions`);
+      setDefinitions(response.data.achievements);
+    } catch (error) {
+      console.error("Error fetching achievement definitions:", error);
+    }
+  };
+
+  if (!achievement || !definitions[achievement]) {
+    return null;
+  }
+
+  const def = definitions[achievement];
+  const tier = definitions[achievement]?.tier || 'basic';
+  const tierColors = {
+    basic: 'bg-gray-100 text-gray-700 border-gray-200',
+    bronze: 'bg-orange-100 text-orange-700 border-orange-200',
+    silver: 'bg-slate-100 text-slate-700 border-slate-200',
+    gold: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+    platinum: 'bg-purple-100 text-purple-700 border-purple-200',
+    diamond: 'bg-cyan-100 text-cyan-700 border-cyan-200',
+    specialist: 'bg-indigo-100 text-indigo-700 border-indigo-200'
+  };
+
+  const sizeClasses = size === 'lg' ? 'px-4 py-2 text-base' : 'px-2 py-1 text-xs';
+
   return (
-    <Badge className={`bg-green-100 text-green-700 border border-green-200 ${className}`}>
-      <Star className="w-3 h-3 mr-1" />
-      Profissional Ativo
+    <Badge 
+      className={`${tierColors[tier]} ${sizeClasses} ${className}`}
+      title={def.description}
+    >
+      <span className="mr-1">{def.icon}</span>
+      {def.name}
     </Badge>
   );
 };
 
-// Achievement List Component
-const AchievementsList = ({ achievements = [] }) => {
-  const defaultAchievements = [
-    { icon: "📝", text: "Perfil Completo" },
-    { icon: "🤝", text: "Bem-vindo à Plataforma" }
-  ];
+// Professional Achievement List Component
+const ProfessionalAchievements = ({ achievements = [], size = "sm", maxShow = 3 }) => {
+  const [showAll, setShowAll] = useState(false);
+  
+  if (!achievements || achievements.length === 0) {
+    return (
+      <div className="text-sm text-gray-500 italic">
+        Nenhuma conquista ainda
+      </div>
+    );
+  }
 
-  const allAchievements = achievements.length > 0 ? achievements : defaultAchievements;
+  const displayAchievements = showAll ? achievements : achievements.slice(0, maxShow);
+  const hasMore = achievements.length > maxShow;
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {allAchievements.map((achievement, index) => (
-        <div key={index} className="flex items-center bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-xs">
-          <span className="mr-1">{achievement.icon}</span>
-          {achievement.text}
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-1">
+        {displayAchievements.map((achievement, index) => (
+          <AchievementBadge 
+            key={index} 
+            achievement={achievement} 
+            size={size}
+          />
+        ))}
+        {hasMore && !showAll && (
+          <button
+            onClick={() => setShowAll(true)}
+            className="px-2 py-1 text-xs bg-blue-50 text-blue-600 border border-blue-200 rounded-full hover:bg-blue-100"
+          >
+            +{achievements.length - maxShow} mais
+          </button>
+        )}
+      </div>
+      {showAll && hasMore && (
+        <button
+          onClick={() => setShowAll(false)}
+          className="text-xs text-blue-600 hover:text-blue-800"
+        >
+          Mostrar menos
+        </button>
+      )}
+    </div>
+  );
+};
+
+// Professional Rating Component
+const ProfessionalRating = ({ professionalId, currentRating, totalRatings, showRateButton = false }) => {
+  const [isRating, setIsRating] = useState(false);
+  const [selectedRating, setSelectedRating] = useState(0);
+  const { user } = useAuth();
+
+  const handleRate = async () => {
+    if (selectedRating === 0) {
+      alert("Por favor, selecione uma avaliação de 1 a 5 estrelas");
+      return;
+    }
+
+    try {
+      await axios.post(`${API}/rate-professional`, {
+        professional_id: professionalId,
+        rating: selectedRating
+      });
+      
+      alert("Avaliação enviada com sucesso!");
+      setIsRating(false);
+      setSelectedRating(0);
+      // Refresh page or update data
+      window.location.reload();
+    } catch (error) {
+      alert("Erro ao enviar avaliação: " + (error.response?.data?.detail || error.message));
+    }
+  };
+
+  const renderStars = (rating, interactive = false) => {
+    return [...Array(5)].map((_, i) => (
+      <button
+        key={i}
+        className={`text-lg ${interactive ? 'cursor-pointer hover:scale-110' : 'cursor-default'} 
+          ${i < rating ? 'text-yellow-400' : 'text-gray-300'}`}
+        onClick={interactive ? () => setSelectedRating(i + 1) : undefined}
+        disabled={!interactive}
+      >
+        ⭐
+      </button>
+    ));
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center space-x-2">
+        <div className="flex">
+          {renderStars(Math.round(currentRating || 0))}
         </div>
-      ))}
+        <span className="text-sm text-gray-600">
+          {currentRating ? `${currentRating.toFixed(1)} (${totalRatings} avaliações)` : 'Sem avaliações'}
+        </span>
+      </div>
+
+      {showRateButton && user?.user_type === 'employer' && (
+        <div>
+          {!isRating ? (
+            <Button 
+              onClick={() => setIsRating(true)}
+              size="sm"
+              variant="outline"
+            >
+              Avaliar Profissional
+            </Button>
+          ) : (
+            <Card className="p-4">
+              <div className="space-y-3">
+                <h4 className="font-semibold">Avaliar este profissional:</h4>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm">Sua avaliação:</span>
+                  <div className="flex">
+                    {renderStars(selectedRating, true)}
+                  </div>
+                </div>
+                <div className="flex space-x-2">
+                  <Button onClick={handleRate} size="sm">
+                    Enviar Avaliação
+                  </Button>
+                  <Button 
+                    onClick={() => {setIsRating(false); setSelectedRating(0);}} 
+                    variant="outline" 
+                    size="sm"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          )}
+        </div>
+      )}
     </div>
   );
 };
