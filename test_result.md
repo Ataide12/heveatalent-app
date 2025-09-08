@@ -218,6 +218,99 @@ test_plan:
   test_priority: "high_first"
 
 backend:
+  - task: "Corrigir campo talhão/lote ausente"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ PROBLEMA 1 CORRIGIDO: Campo talhão/lote funcionando perfeitamente! Testado POST /api/bleeding-records com talhao_lote='Talhão Norte A1', campo salvo corretamente e retornado no GET. Dados realistas testados: Fazenda Correção, Acre Brasil, 12 anos, producao_kg=35.7, chuva_mm=12.3. Campo opcional funciona corretamente no modelo BleedingDayRecord."
+
+  - task: "Corrigir impossibilidade de deletar registros"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ PROBLEMA 2 CORRIGIDO: Deleção de registros funcionando perfeitamente! Testado DELETE /api/bleeding-records/{record_id} retorna 200 'Record deleted successfully'. Confirmado que registro é removido (não aparece mais no GET). Autorização funcionando - usuários só podem deletar próprios registros (404 para registros de outros usuários)."
+
+  - task: "Corrigir inconsistências nos modelos do Calendário de Sangria"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Descoberto que endpoints usam BleedingActivity mas modelos definem BleedingDayRecord. Precisa corrigir inconsistência."
+      - working: true
+        agent: "testing"
+        comment: "✅ Models are consistent and working perfectly. Endpoints agora usam BleedingDayRecord corretamente."
+
+  - task: "Implementar endpoints para registros diários do calendário"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Precisa criar endpoints para CRUD de registros diários com colunas específicas"
+      - working: true
+        agent: "testing"
+        comment: "✅ All CRUD endpoints working with specific columns (sangria, reposicao, sangria_perdida, fungicida, ethrel, atividade_extra, chuva_mm, producao_kg). 28/28 API calls successful."
+
+  - task: "Implementar soma inteligente mensal"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Criar endpoint que calcule totais mensais para Chuva, Produção, Sangria e Reposição"
+      - working: true
+        agent: "testing"
+        comment: "✅ Monthly summary endpoint calculating totals for chuva_mm, producao_kg, sangria_dias, reposicao correctly. Authorization working properly."
+
+  - task: "Implementar endpoints para propriedades do calendário"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "TESTED: POST /api/bleeding-properties cria propriedades com dados realistas de heveicultura (nome, localização, idade da cultura, área em hectares, notas). GET /api/bleeding-properties retorna propriedades do usuário. Autorização funciona corretamente - usuários só acessam suas próprias propriedades."
+
+  - task: "Verificar autorização do calendário de sangria"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "TESTED: Autorização funciona perfeitamente. Usuários só conseguem acessar suas próprias propriedades e registros. Tentativas de acesso não autorizado retornam 404 'Property not found or not authorized'. Segurança implementada corretamente em todos os endpoints."
+
   - task: "Implementar sistema PIX para Featured Listings"
     implemented: true
     working: true
