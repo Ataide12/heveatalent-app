@@ -429,3 +429,30 @@ agent_communication:
     message: "🎯 TESTE ESPECÍFICO PROBLEMAS MARKETPLACE IMAGENS/VÍDEOS CONCLUÍDO: Testados especificamente os problemas reportados pelo usuário sobre sistema de imagens/vídeos no marketplace e ações rápidas do dashboard. RESULTADO: AMBOS OS PROBLEMAS FUNCIONANDO PERFEITAMENTE! ✅ PROBLEMA 1 - Sistema de Imagens/Vídeos: Testado POST /api/marketplace para TODAS as 6 categorias (propriedades, insumos, maquinaria, ferramentas, defensivos, outros) com múltiplas imagens e vídeos. Todas as categorias salvam e retornam imagens/vídeos corretamente no GET. Testado com 5-10 URLs de diferentes tipos (JPG, PNG, MP4, YouTube, etc.). Total verificado: 22 itens no marketplace, 61 imagens, 22 vídeos distribuídos em todas as categorias. ✅ PROBLEMA 2 - Ações Rápidas Dashboard: Testados endpoints GET /api/marketplace (22 itens), GET /api/jobs (7 vagas), GET /api/work-offers (6 ofertas) - todos funcionando sem problemas de CORS ou redirecionamento. Taxa de sucesso: 100% (19/19 API calls). CONCLUSÃO: Sistema de imagens/vídeos funciona perfeitamente para TODAS as categorias do marketplace e ações rápidas do dashboard estão operacionais."
   - agent: "testing"
     message: "🚀 TESTE COMPLETO SISTEMA DE ASSINATURAS REESTRUTURADO CONCLUÍDO: Testado especificamente o novo sistema de monetização conforme solicitação do usuário. RESULTADO: SISTEMA COMPLETAMENTE FUNCIONAL! ✅ ESTRUTURA DE PLANOS: Profissionais (prof_free gratuito + prof_premium R$ 9,90/mês), Proprietários (emp_basic gratuito + 3 planos pagos escalonados) ✅ ENDPOINTS FUNCIONANDO: GET /api/subscription-plans (todos), GET com ?user_type=professional/employer (filtrados), POST /api/subscribe/{plan_id} (ativação/pagamento), GET /api/my-subscription (baseado no user_type) ✅ VALIDAÇÃO DE LIMITES: GET /api/check-plan-limits/{action} funcionando para create_property, create_job, create_marketplace_item ✅ ECONOMIA ANUAL: 16.4-16.6% (melhor que prometido 16%) ✅ DIFERENCIAÇÃO POR USUÁRIO: Profissionais têm recursos ilimitados, proprietários têm limites escalonados ✅ DADOS BRASILEIROS: Preços em reais, mensagens em português, estrutura adequada ao mercado nacional. Taxa de sucesso: 93.8% (15/16 testes). Sistema de monetização reestruturado pronto para produção com foco na realidade brasileira de heveicultura!"
+  - agent: "main"
+    message: "✅ FRONTEND SISTEMA DE PLANOS IMPLEMENTADO: Criado componente SubscriptionPlansView com exibição diferenciada para profissionais e proprietários, CurrentPlanBanner mostrando plano atual, aba 'Planos' no dashboard. Integrada validação de limites antes da criação de vagas, propriedades e anúncios marketplace com mensagens explicativas para upgrade. Pronto para testes de frontend."
+
+frontend:
+  - task: "Implementar interface de planos de assinatura"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Implementado componentes SubscriptionPlansView e CurrentPlanBanner com exibição diferenciada por tipo de usuário (profissional vs proprietário). Nova aba 'Planos' no dashboard."
+
+  - task: "Integrar validação de limites no frontend"
+    implemented: true
+    working: false
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Adicionado validação de limites antes da criação de vagas, propriedades e anúncios marketplace com mensagens explicativas para upgrade"
