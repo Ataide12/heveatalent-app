@@ -696,9 +696,12 @@ const ProfessionalDashboard = ({ workOffers, myOffers, onUpdate }) => {
           <h2 className="text-2xl font-bold">Minhas Ofertas de Trabalho</h2>
           <div className="grid gap-4">
             {myOffers.map((offer) => (
-              <WorkOfferCard key={offer.id} offer={offer} />
+              <WorkOfferCard key={offer.id} offer={offer} isOwner={true} onUpdate={onUpdate} />
             ))}
           </div>
+          {myOffers.length === 0 && (
+            <p className="text-gray-500 text-center py-8">Você ainda não criou nenhuma oferta de trabalho</p>
+          )}
         </div>
       </TabsContent>
     </Tabs>
