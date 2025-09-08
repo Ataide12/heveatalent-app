@@ -420,6 +420,107 @@ class PixWebhookEvent(BaseModel):
     external_payment_id: str
     paid_at: Optional[datetime] = None
     amount: Optional[float] = None 
+
+# PIX Payment Provider (PagBrasil simulation for development)
+class PixPaymentProvider:
+    def __init__(self):
+        self.api_key = os.environ.get('PAGBRASIL_API_KEY', 'sandbox_test_key')
+        self.secret_key = os.environ.get('PAGBRASIL_SECRET_KEY', 'sandbox_secret_key')
+        self.webhook_secret = os.environ.get('PAGBRASIL_WEBHOOK_SECRET', 'webhook_secret')
+        self.sandbox_mode = os.environ.get('PIX_SANDBOX_MODE', 'true').lower() == 'true'
+        self.base_url = "https://sandbox.pagbrasil.com/api/v1" if self.sandbox_mode else "https://api.pagbrasil.com/v1"
+    
+    def create_payment(self, payment_data: PixPaymentCreate, user_id: str) -> dict:
+        """Create PIX payment - simulated for development"""
+        if self.sandbox_mode:
+            # Simulate PagBrasil response for development
+            payment_id = str(uuid.uuid4())
+            
+            # Generate realistic PIX QR code content
+            pix_code = f"00020126580014br.gov.bcb.pix0136{payment_id}52040000530398654{payment_data.amount:.2f}5802BR5915HEVEA TALENT6009SAO PAULO62070503***6304"
+            
+            # Simulate base64 QR code image
+            import base64
+            qr_code_base64 = base64.b64encode(f"QR_CODE_IMAGE_DATA_{payment_id}".encode()).decode()
+            
+            return {
+                "success": True,
+                "payment_id": payment_id,
+                "external_payment_id": f"pagbrasil_{payment_id}",
+                "status": "pending",
+                "amount": payment_data.amount,
+                "currency": "BRL",
+                "pix_code": pix_code,
+                "qr_code": pix_code,
+                "qr_code_base64": qr_code_base64,
+                "expires_at": datetime.now(timezone.utc) + timedelta(minutes=30),
+                "payment_url": f"https://checkout.pagbrasil.com/pix/{payment_id}"
+            }
+        else:
+            # Real PagBrasil API integration would go here
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json"
+            }
+            
+            payload = {
+                "amount": payment_data.amount,
+                "currency": "BRL",
+                "payment_method": "pix",
+                "customer": {
+                    "name": payment_data.customer_name,
+                    "email": payment_data.customer_email,
+                    "document": payment_data.customer_document
+                },
+                "order": {
+                    "reference": payment_data.item_id,
+                    "description": f"Featured Listing - {payment_data.days} days"
+                }
+            }
+            
+            try:
+                response = requests.post(f"{self.base_url}/payments", 
+                                       json=payload, headers=headers, timeout=10)
+                return response.json()
+            except Exception as e:
+                return {"success": False, "error": str(e)}
+    
+    def verify_webhook_signature(self, payload: str, signature: str, timestamp: str) -> bool:
+        """Verify webhook signature for security"""
+        if self.sandbox_mode:
+            # In sandbox mode, accept any signature for development
+            return True
+        
+        # Real signature verification for production
+        expected_signature = hmac.new(
+            self.webhook_secret.encode(),
+            f"{timestamp}.{payload}".encode(),
+            hashlib.sha256
+        ).hexdigest()
+        
+        return hmac.compare_digest(f"sha256={expected_signature}", signature)
+    
+    def get_payment_status(self, external_payment_id: str) -> dict:
+        """Get payment status from provider"""
+        if self.sandbox_mode:
+            # Simulate payment status check
+            return {
+                "success": True,
+                "status": "pending",
+                "external_payment_id": external_payment_id
+            }
+        
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+        try:
+            response = requests.get(f"{self.base_url}/payments/{external_payment_id}", 
+                                  headers=headers, timeout=10)
+            return response.json()
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+# Initialize PIX provider
+pix_provider = PixPaymentProvider()
+
 @api_router.post("/rate-professional")
 async def rate_professional(professional_id: str, rating: int, current_user_id: str = Depends(get_current_user)):
     # Only employers can rate
