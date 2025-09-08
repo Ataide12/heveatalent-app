@@ -622,16 +622,55 @@ async def get_subscription_plans(user_type: Optional[str] = None):
         }
 
 @api_router.post("/subscribe/{plan_id}")
-async def create_subscription(plan_id: str, current_user_id: str = Depends(get_current_user)):
+async def create_subscription(plan_id: str, billing_cycle: str = "monthly", current_user_id: str = Depends(get_current_user)):
     """Create subscription for user"""
-    # Get plan details
-    plans = await get_subscription_plans()
+    # Get user info to determine user type
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user_type = user_doc.get("user_type")
+    
+    # Get plan details based on user type
+    all_plans = await get_subscription_plans()
+    
+    if user_type == "professional":
+        plans = all_plans if isinstance(all_plans, list) else all_plans.get("professional_plans", [])
+    elif user_type == "employer":
+        plans = all_plans if isinstance(all_plans, list) else all_plans.get("employer_plans", [])
+    else:
+        # Fallback - get all plans and search
+        if isinstance(all_plans, dict):
+            plans = all_plans.get("professional_plans", []) + all_plans.get("employer_plans", [])
+        else:
+            plans = all_plans
+    
     plan = next((p for p in plans if p["id"] == plan_id), None)
     
     if not plan:
         raise HTTPException(status_code=404, detail="Plan not found")
     
-    if plan["price_monthly"] == 0:
+    # Check if plan is for correct user type
+    if plan.get("user_type") and plan["user_type"] != user_type:
+        raise HTTPException(status_code=403, detail=f"This plan is only available for {plan['user_type']}s")
+    
+    # Deactivate any existing subscription
+    await db.user_subscriptions.update_many(
+        {"user_id": current_user_id, "status": "active"},
+        {"$set": {"status": "replaced", "auto_renew": False}}
+    )
+    
+    # Calculate price based on billing cycle
+    if billing_cycle == "yearly" and plan["price_yearly"] > 0:
+        price = plan["price_yearly"]
+        duration_days = 365
+        discount_message = f"Economia anual: R$ {(plan['price_monthly'] * 12 - plan['price_yearly']):.2f}"
+    else:
+        price = plan["price_monthly"]
+        duration_days = 30
+        discount_message = None
+    
+    if price == 0:
         # Free plan - activate immediately
         subscription = UserSubscription(
             user_id=current_user_id,
@@ -644,22 +683,24 @@ async def create_subscription(plan_id: str, current_user_id: str = Depends(get_c
         )
         
         await db.user_subscriptions.insert_one(subscription.dict())
-        return {"message": "Plano gratuito ativado", "subscription": subscription}
+        return {
+            "message": "Plano gratuito ativado com sucesso!",
+            "subscription": subscription,
+            "plan": plan
+        }
     
     else:
-        # Paid plan - create PIX payment
-        payment_data = PixPaymentCreate(
-            item_id=f"subscription_{plan_id}",
-            amount=plan["price_monthly"],
-            customer_name="",  # Will be filled from request
-            customer_email="",
-            customer_document="",
-            days=30  # 30 days subscription
-        )
-        
-        # Create payment (similar to featured listings)
-        # Implementation would continue here...
-        return {"message": "PIX payment created for subscription", "plan": plan}
+        # Paid plan - return information for PIX payment creation
+        return {
+            "message": "Plano selecionado - prossiga para pagamento",
+            "plan": plan,
+            "price": price,
+            "billing_cycle": billing_cycle,
+            "duration_days": duration_days,
+            "discount_message": discount_message,
+            "requires_payment": True,
+            "payment_amount": price
+        }
 
 @api_router.get("/my-subscription")
 async def get_user_subscription(current_user_id: str = Depends(get_current_user)):
