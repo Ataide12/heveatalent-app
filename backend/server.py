@@ -390,7 +390,59 @@ class BleedingDayRecordUpdate(BaseModel):
     producao_kg: Optional[float] = None
     observacoes: Optional[str] = None
 
-# PIX Payment Models
+# Subscription Plans Models
+class SubscriptionPlan(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str  # "Básico", "Profissional", "Premium"
+    price_monthly: float
+    price_yearly: float  # Desconto anual
+    features: List[str]
+    limits: dict  # {"properties": 1, "featured_listings": 0, "api_calls": 100}
+    active: bool = True
+    
+class UserSubscription(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    plan_id: str
+    status: str  # "active", "canceled", "expired", "trial"
+    started_at: datetime
+    expires_at: datetime
+    auto_renew: bool = True
+    payment_method: str = "pix"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Commission System Models
+class MarketplaceTransaction(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    item_id: str
+    buyer_contact: str  # Email/phone do comprador
+    seller_id: str
+    transaction_value: float
+    commission_rate: float = 0.05  # 5% padrão
+    commission_amount: float
+    status: str = "pending"  # pending, completed, disputed
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    completed_at: Optional[datetime] = None
+
+# Referral System Models  
+class ReferralCode(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    code: str  # Código único
+    uses: int = 0
+    max_uses: int = 100
+    reward_type: str = "credits"  # credits, discount, premium_days
+    reward_amount: float = 50.0  # R$ 50 de crédito
+    active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class UserCredits(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    balance: float = 0.0
+    earned_total: float = 0.0
+    spent_total: float = 0.0
+    last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 class PixPaymentCreate(BaseModel):
     item_id: str
     amount: float = 39.90  # Fixed price for featured listing
