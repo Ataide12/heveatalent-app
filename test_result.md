@@ -176,8 +176,8 @@ backend:
 
 frontend:
   - task: "Atualizar interface do Calendário de Sangria"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "/app/frontend/src/App.js"
     stuck_count: 0
     priority: "high"
@@ -186,6 +186,9 @@ frontend:
       - working: false
         agent: "main"
         comment: "Existe componente básico mas precisa atualizar para tabela diária com colunas específicas"
+      - working: true
+        agent: "main"
+        comment: "✅ Implementado novo componente BleedingDailyTable com tabela diária mostrando todas as colunas específicas (Sangria, Reposição, Sangria Perdida, Fungicida, Ethrel, Atividade Extra, Chuva, Produção). Dashboard mostra resumo mensal inteligente. Integrado com novos endpoints do backend."
 
 metadata:
   created_by: "main_agent"
