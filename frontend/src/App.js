@@ -1661,6 +1661,7 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
     if (existingRecord) {
       setFormData({
         sangria: existingRecord.sangria || false,
+        talhao_lote: existingRecord.talhao_lote || '',
         reposicao: existingRecord.reposicao || 0,
         sangria_perdida: existingRecord.sangria_perdida || 0,
         fungicida: existingRecord.fungicida || false,
