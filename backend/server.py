@@ -598,7 +598,10 @@ async def get_subscription_plans(user_type: Optional[str] = None):
                 "API personalizada",
                 "Suporte 24/7",
                 "Consultoria especializada",
-                "Treinamentos personalizados"
+                "Treinamentos personalizados",
+                "🤖 IA de Seleção de Profissionais",
+                "📊 Histórico completo de performance",
+                "🎯 Matching automático por especialização"
             ],
             "limits": {
                 "properties": -1,
