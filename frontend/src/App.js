@@ -1782,8 +1782,9 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                     type="number"
                     step="0.1"
                     value={formData.producao_kg}
-                    onChange={(e) => setFormData({...formData, producao_kg: parseFloat(e.target.value) || 0})}
+                    onChange={(e) => setFormData({...formData, producao_kg: e.target.value})}
                     placeholder="0.0"
+                    min="0"
                   />
                 </div>
               </div>
