@@ -641,6 +641,373 @@ class HeveaTalentAPITester:
         
         return success
 
+    # ========== SPECIFIC TESTS FOR USER REPORTED PROBLEMS ==========
+    
+    def test_talhao_lote_field_functionality(self):
+        """Test the talhão/lote field functionality as reported by user"""
+        print("\n🔍 TESTING TALHÃO/LOTE FIELD FUNCTIONALITY")
+        print("=" * 60)
+        
+        # Step 1: Create test property
+        timestamp = datetime.now().strftime('%H%M%S')
+        test_user_data = {
+            "email": f"fazenda{timestamp}@correção.com",
+            "password": "teste123",
+            "name": "Fazenda Correção",
+            "user_type": "employer",
+            "phone": "(68) 99999-9999",
+            "company": "Fazenda Correção Ltda"
+        }
+        
+        success, response = self.run_test(
+            "Create Test User for Talhão/Lote",
+            "POST",
+            "register",
+            200,
+            data=test_user_data
+        )
+        
+        if not success or 'token' not in response:
+            print("❌ Failed to create test user")
+            return False
+            
+        test_token = response['token']
+        print(f"✅ Test User Created: {response['user']['id']}")
+        
+        # Step 2: Create test property as specified in review request
+        property_data = {
+            "name": "Fazenda Correção",
+            "location": "Acre, Brasil",
+            "culture_age_years": 12,
+            "total_area_hectares": 100.0,
+            "notes": "Propriedade para teste do campo talhão/lote"
+        }
+        
+        success, response = self.run_test(
+            "Create Test Property",
+            "POST",
+            "bleeding-properties",
+            200,
+            data=property_data,
+            token=test_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create test property")
+            return False
+            
+        test_property_id = response['id']
+        print(f"✅ Test Property Created: {test_property_id}")
+        
+        # Step 3: Test POST /api/bleeding-records with talhao_lote field
+        record_data = {
+            "property_id": test_property_id,
+            "date": "2025-01-15",
+            "sangria": True,
+            "talhao_lote": "Talhão Norte A1",  # SPECIFIC FIELD BEING TESTED
+            "producao_kg": 35.7,
+            "chuva_mm": 12.3,
+            "reposicao": 2,
+            "sangria_perdida": 1,
+            "fungicida": True,
+            "ethrel": False,
+            "atividade_extra": "Sangria no talhão norte com boa produtividade",
+            "observacoes": "Teste do campo talhão/lote conforme solicitado pelo usuário"
+        }
+        
+        success, response = self.run_test(
+            "Create Record with Talhão/Lote Field",
+            "POST",
+            "bleeding-records",
+            200,
+            data=record_data,
+            token=test_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create record with talhão/lote")
+            return False
+            
+        test_record_id = response['id']
+        print(f"✅ Record Created with Talhão/Lote: {test_record_id}")
+        
+        # Verify talhao_lote field was saved correctly
+        if response.get('talhao_lote') != "Talhão Norte A1":
+            print(f"❌ Talhão/Lote field not saved correctly: expected 'Talhão Norte A1', got '{response.get('talhao_lote')}'")
+            return False
+            
+        print(f"✅ Talhão/Lote field saved correctly: {response.get('talhao_lote')}")
+        
+        # Step 4: GET to confirm talhao_lote appears in return
+        success, response = self.run_test(
+            "Get Records to Verify Talhão/Lote Field",
+            "GET",
+            f"bleeding-records/{test_property_id}",
+            200,
+            token=test_token
+        )
+        
+        if not success or not isinstance(response, list) or len(response) == 0:
+            print("❌ Failed to get records or no records found")
+            return False
+            
+        # Find our record and verify talhao_lote field
+        found_record = None
+        for record in response:
+            if record.get('id') == test_record_id:
+                found_record = record
+                break
+                
+        if not found_record:
+            print("❌ Created record not found in GET response")
+            return False
+            
+        if found_record.get('talhao_lote') != "Talhão Norte A1":
+            print(f"❌ Talhão/Lote field not returned correctly: expected 'Talhão Norte A1', got '{found_record.get('talhao_lote')}'")
+            return False
+            
+        print(f"✅ Talhão/Lote field returned correctly in GET: {found_record.get('talhao_lote')}")
+        
+        # Store for deletion test
+        self.test_record_id = test_record_id
+        self.test_token = test_token
+        self.test_property_id = test_property_id
+        
+        return True
+    
+    def test_record_deletion_functionality(self):
+        """Test record deletion functionality as reported by user"""
+        print("\n🔍 TESTING RECORD DELETION FUNCTIONALITY")
+        print("=" * 60)
+        
+        if not hasattr(self, 'test_record_id') or not hasattr(self, 'test_token'):
+            print("❌ No test record available for deletion test")
+            return False
+            
+        # Step 1: Create additional test record for deletion
+        additional_record_data = {
+            "property_id": self.test_property_id,
+            "date": "2025-01-16",
+            "sangria": True,
+            "talhao_lote": "Talhão Sul B2",
+            "producao_kg": 28.5,
+            "chuva_mm": 8.7,
+            "reposicao": 1,
+            "sangria_perdida": 0,
+            "fungicida": False,
+            "ethrel": True,
+            "observacoes": "Registro adicional para teste de deleção"
+        }
+        
+        success, response = self.run_test(
+            "Create Additional Record for Deletion Test",
+            "POST",
+            "bleeding-records",
+            200,
+            data=additional_record_data,
+            token=self.test_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create additional record for deletion test")
+            return False
+            
+        additional_record_id = response['id']
+        print(f"✅ Additional Record Created: {additional_record_id}")
+        
+        # Step 2: Test DELETE /api/bleeding-records/{record_id}
+        success, response = self.run_test(
+            "Delete Bleeding Record",
+            "DELETE",
+            f"bleeding-records/{additional_record_id}",
+            200,
+            token=self.test_token
+        )
+        
+        if not success:
+            print("❌ Failed to delete record")
+            return False
+            
+        print(f"✅ Record deleted successfully: {response.get('message', 'No message')}")
+        
+        # Step 3: Confirm record was removed (GET should not return it)
+        success, response = self.run_test(
+            "Verify Record Deletion",
+            "GET",
+            f"bleeding-records/{self.test_property_id}",
+            200,
+            token=self.test_token
+        )
+        
+        if not success:
+            print("❌ Failed to get records after deletion")
+            return False
+            
+        # Check that deleted record is not in the list
+        deleted_record_found = False
+        for record in response:
+            if record.get('id') == additional_record_id:
+                deleted_record_found = True
+                break
+                
+        if deleted_record_found:
+            print("❌ Deleted record still appears in GET response")
+            return False
+            
+        print(f"✅ Record deletion confirmed - record no longer appears in GET response")
+        print(f"   Records remaining: {len(response)}")
+        
+        return True
+    
+    def test_edit_with_talhao_lote_field(self):
+        """Test editing records with talhão/lote field"""
+        print("\n🔍 TESTING EDIT WITH TALHÃO/LOTE FIELD")
+        print("=" * 60)
+        
+        if not hasattr(self, 'test_record_id') or not hasattr(self, 'test_token'):
+            print("❌ No test record available for edit test")
+            return False
+            
+        # Step 1: Create initial record
+        initial_record_data = {
+            "property_id": self.test_property_id,
+            "date": "2025-01-17",
+            "sangria": True,
+            "talhao_lote": "Talhão Inicial",
+            "producao_kg": 30.0,
+            "chuva_mm": 5.0,
+            "reposicao": 1
+        }
+        
+        success, response = self.run_test(
+            "Create Record for Edit Test",
+            "POST",
+            "bleeding-records",
+            200,
+            data=initial_record_data,
+            token=self.test_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create record for edit test")
+            return False
+            
+        edit_record_id = response['id']
+        print(f"✅ Record Created for Edit: {edit_record_id}")
+        print(f"   Initial Talhão/Lote: {response.get('talhao_lote')}")
+        
+        # Step 2: PUT to update only the talhao_lote field
+        update_data = {
+            "talhao_lote": "Talhão Atualizado A3"
+        }
+        
+        success, response = self.run_test(
+            "Update Talhão/Lote Field Only",
+            "PUT",
+            f"bleeding-records/{edit_record_id}",
+            200,
+            data=update_data,
+            token=self.test_token
+        )
+        
+        if not success:
+            print("❌ Failed to update talhão/lote field")
+            return False
+            
+        # Verify update worked correctly
+        if response.get('talhao_lote') != "Talhão Atualizado A3":
+            print(f"❌ Talhão/Lote update failed: expected 'Talhão Atualizado A3', got '{response.get('talhao_lote')}'")
+            return False
+            
+        print(f"✅ Talhão/Lote field updated successfully: {response.get('talhao_lote')}")
+        
+        # Verify other fields remained unchanged
+        if response.get('producao_kg') != 30.0 or response.get('sangria') != True:
+            print(f"❌ Other fields were unexpectedly changed during talhão/lote update")
+            return False
+            
+        print("✅ Other fields remained unchanged during talhão/lote update")
+        
+        return True
+    
+    def test_deletion_authorization(self):
+        """Test that users cannot delete records from other users"""
+        print("\n🔍 TESTING DELETION AUTHORIZATION")
+        print("=" * 60)
+        
+        if not hasattr(self, 'test_record_id'):
+            print("❌ No test record available for authorization test")
+            return False
+            
+        # Create another user to test unauthorized deletion
+        timestamp = datetime.now().strftime('%H%M%S')
+        other_user_data = {
+            "email": f"outro{timestamp}@fazenda.com",
+            "password": "teste123",
+            "name": "Outro Usuário",
+            "user_type": "employer",
+            "phone": "(68) 88888-8888",
+            "company": "Outra Fazenda Ltda"
+        }
+        
+        success, response = self.run_test(
+            "Create Other User for Authorization Test",
+            "POST",
+            "register",
+            200,
+            data=other_user_data
+        )
+        
+        if not success or 'token' not in response:
+            print("❌ Failed to create other user")
+            return False
+            
+        other_token = response['token']
+        print(f"✅ Other User Created: {response['user']['id']}")
+        
+        # Try to delete the first user's record with the second user's token
+        success, response = self.run_test(
+            "Unauthorized Record Deletion",
+            "DELETE",
+            f"bleeding-records/{self.test_record_id}",
+            404,  # Should return 404 (not found/not authorized)
+            token=other_token
+        )
+        
+        if not success:
+            print("❌ Authorization test failed - deletion should have been blocked")
+            return False
+            
+        print("✅ Unauthorized deletion properly blocked with 404 response")
+        
+        # Verify original record still exists
+        success, response = self.run_test(
+            "Verify Original Record Still Exists",
+            "GET",
+            f"bleeding-records/{self.test_property_id}",
+            200,
+            token=self.test_token
+        )
+        
+        if not success:
+            print("❌ Failed to verify original record existence")
+            return False
+            
+        # Check that original record is still there
+        original_record_found = False
+        for record in response:
+            if record.get('id') == self.test_record_id:
+                original_record_found = True
+                break
+                
+        if not original_record_found:
+            print("❌ Original record was unexpectedly deleted")
+            return False
+            
+        print("✅ Original record still exists after unauthorized deletion attempt")
+        
+        return True
+
     # ========== PIX PAYMENT TESTS ==========
     
     def test_create_marketplace_item(self):
