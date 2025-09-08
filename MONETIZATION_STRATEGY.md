@@ -158,30 +158,56 @@ Usuário cresce → Precisa de mais funcionalidades → Upgrade natural
 
 ---
 
-## 🎯 **PROJEÇÕES FINANCEIRAS**
+## 🎯 **PROJEÇÕES FINANCEIRAS (MODELO SEGURO)**
 
 ### **Cenário Conservador (Ano 1):**
 ```
-👥 1.000 usuários totais
-├── 700 Básico (gratuito) - R$ 0
-├── 250 Profissional (R$ 29,90) - R$ 89.700/ano
-└── 50 Premium (R$ 59,90) - R$ 35.940/ano
+👥 2.000 usuários totais
 
-💰 Receita Assinaturas: R$ 125.640/ano
-💰 Featured Listings: R$ 50.000/ano (estimado)
-💰 Comissões (5%): R$ 30.000/ano (estimado)
+📊 ASSINATURAS:
+├── 1.400 Básico (gratuito) - R$ 0
+├── 500 Profissional (R$ 29,90) - R$ 179.400/ano
+└── 100 Premium (R$ 59,90) - R$ 71.880/ano
 
-🎯 Total Ano 1: R$ 205.640
+🎯 FEATURED LISTINGS:
+├── 100 featured/mês × R$ 39,90 × 12 = R$ 47.880/ano
+
+🚀 BOOST SERVICES:
+├── 200 boosts/mês × R$ 15 médio × 12 = R$ 36.000/ano
+
+💰 RECEITA TOTAL ANO 1: R$ 335.160
+💡 Margem: 90% (R$ 301.644 lucro líquido)
+⚖️ Risco Legal: ZERO
 ```
 
 ### **Cenário Otimista (Ano 2):**
 ```
-👥 5.000 usuários totais
-├── 3.000 Básico (gratuito)
-├── 1.500 Profissional - R$ 537.300/ano  
-└── 500 Premium - R$ 359.400/ano
+👥 8.000 usuários totais
 
-🎯 Total Ano 2: R$ 1.200.000+
+📊 ASSINATURAS:
+├── 5.600 Básico (gratuito)
+├── 2.000 Profissional - R$ 717.600/ano  
+└── 400 Premium - R$ 287.520/ano
+
+🎯 FEATURED LISTINGS:
+├── 800 featured/mês × R$ 39,90 × 12 = R$ 383.040/ano
+
+🚀 BOOST SERVICES:
+├── 1.500 boosts/mês × R$ 18 médio × 12 = R$ 324.000/ano
+
+💰 RECEITA TOTAL ANO 2: R$ 1.712.160
+💡 Margem: 88% (R$ 1.506.701 lucro líquido)
+⚖️ Risco Legal: ZERO
+```
+
+### **Cenário Agressivo (Ano 3):**
+```
+👥 15.000 usuários (líder do setor)
+
+💰 RECEITA TOTAL ANO 3: R$ 3.500.000+
+🏆 Posição: Plataforma dominante em heveicultura
+⚖️ Risco Legal: ZERO
+💎 Valor da empresa: R$ 10M+ (múltiplo 3x receita)
 ```
 
 ---
