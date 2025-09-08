@@ -2435,22 +2435,35 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
         <p className="text-sm text-gray-600">Propriedade: {property.name} - {property.culture_age_years} anos de cultivo</p>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse border border-gray-300">
-            <thead>
-              <tr className="bg-gray-50">
-                <th className="border border-gray-300 p-2 text-left">Dia</th>
-                <th className="border border-gray-300 p-2 text-center">Sangria</th>
-                <th className="border border-gray-300 p-2 text-center">Reposição</th>
-                <th className="border border-gray-300 p-2 text-center">Sangria Perdida</th>
-                <th className="border border-gray-300 p-2 text-center">Fungicida</th>
-                <th className="border border-gray-300 p-2 text-center">Ethrel</th>
-                <th className="border border-gray-300 p-2 text-center">Atividade Extra</th>
-                <th className="border border-gray-300 p-2 text-center">Chuva (mm)</th>
-                <th className="border border-gray-300 p-2 text-center">Produção (kg)</th>
-                <th className="border border-gray-300 p-2 text-center">Ações</th>
-              </tr>
-            </thead>
+        {monthDays.length === 0 ? (
+          <div className="text-center py-8 bg-gray-50 rounded-lg">
+            <div className="text-4xl mb-4">📅</div>
+            <p className="text-gray-600">Selecione um mês válido para visualizar os dias</p>
+          </div>
+        ) : (
+          <>
+            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-sm text-green-800">
+                💡 <strong>Dica:</strong> Clique no botão <strong>"+ Adicionar"</strong> em qualquer dia para inserir os dados de sangria.
+                Use <strong>"✏️ Editar"</strong> para modificar registros existentes.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse border border-gray-300">
+                <thead>
+                  <tr className="bg-gray-50">
+                    <th className="border border-gray-300 p-2 text-left">Dia</th>
+                    <th className="border border-gray-300 p-2 text-center">Sangria</th>
+                    <th className="border border-gray-300 p-2 text-center">Reposição</th>
+                    <th className="border border-gray-300 p-2 text-center">Sangria Perdida</th>
+                    <th className="border border-gray-300 p-2 text-center">Fungicida</th>
+                    <th className="border border-gray-300 p-2 text-center">Ethrel</th>
+                    <th className="border border-gray-300 p-2 text-center">Atividade Extra</th>
+                    <th className="border border-gray-300 p-2 text-center">Chuva (mm)</th>
+                    <th className="border border-gray-300 p-2 text-center">Produção (kg)</th>
+                    <th className="border border-gray-300 p-2 text-center">Ações</th>
+                  </tr>
+                </thead>
             <tbody>
               {monthDays.map(({ date, day, record }) => (
                 <tr key={date} className="hover:bg-gray-50">
