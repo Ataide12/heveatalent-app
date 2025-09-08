@@ -489,8 +489,8 @@ async def get_bleeding_activities(property_id: str, month: Optional[str] = None,
     if month:  # Format: YYYY-MM
         query["date"] = {"$regex": f"^{month}"}
     
-    activities = await db.bleeding_activities.find(query).to_list(1000)
-    return [BleedingActivity(**activity) for activity in activities]
+    activities = await db.bleeding_records.find(query).to_list(1000)
+    return [BleedingDayRecord(**activity) for activity in activities]
 
 @api_router.get("/bleeding-activities/{property_id}/summary")
 async def get_bleeding_summary(property_id: str, month: str, current_user_id: str = Depends(get_current_user)):
