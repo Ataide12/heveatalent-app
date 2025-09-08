@@ -715,6 +715,203 @@ async def delete_bleeding_record(record_id: str, current_user_id: str = Depends(
         raise HTTPException(status_code=404, detail="Record not found or not authorized")
     return {"message": "Record deleted successfully"}
 
+# PIX Payment Endpoints
+@api_router.post("/marketplace/{item_id}/feature/payment", response_model=PixPaymentResponse)
+async def create_feature_payment(
+    item_id: str, 
+    payment_data: PixPaymentCreate, 
+    current_user_id: str = Depends(get_current_user)
+):
+    # Verify item exists and belongs to user
+    item = await db.marketplace_items.find_one({"id": item_id, "seller_id": current_user_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found or not authorized")
+    
+    # Check if item is already featured and active
+    if item.get('featured', False) and item.get('featured_until'):
+        featured_until = item['featured_until']
+        if isinstance(featured_until, str):
+            featured_until = datetime.fromisoformat(featured_until.replace('Z', '+00:00'))
+        
+        if featured_until > datetime.now(timezone.utc):
+            raise HTTPException(status_code=400, detail="Item is already featured")
+    
+    try:
+        # Create payment with PIX provider
+        provider_response = pix_provider.create_payment(payment_data, current_user_id)
+        
+        if not provider_response.get("success"):
+            raise HTTPException(status_code=400, detail=f"Payment creation failed: {provider_response.get('error', 'Unknown error')}")
+        
+        # Save payment record
+        payment = PixPayment(
+            user_id=current_user_id,
+            item_id=item_id,
+            amount=payment_data.amount,
+            status="pending",
+            pix_qr_code=provider_response.get("pix_code"),
+            pix_qr_code_base64=provider_response.get("qr_code_base64"),
+            pix_code=provider_response.get("pix_code"),
+            external_payment_id=provider_response.get("external_payment_id"),
+            expires_at=provider_response.get("expires_at"),
+            customer_info={
+                "name": payment_data.customer_name,
+                "email": payment_data.customer_email,
+                "document": payment_data.customer_document,
+                "days": payment_data.days
+            }
+        )
+        
+        await db.pix_payments.insert_one(payment.dict())
+        
+        return PixPaymentResponse(
+            payment_id=payment.id,
+            status=payment.status,
+            amount=payment.amount,
+            currency=payment.currency,
+            qr_code=payment.pix_qr_code,
+            qr_code_base64=payment.pix_qr_code_base64,
+            pix_code=payment.pix_code,
+            expires_at=payment.expires_at,
+            payment_url=provider_response.get("payment_url")
+        )
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+
+@api_router.get("/marketplace/payments/{payment_id}")
+async def get_payment_status(payment_id: str, current_user_id: str = Depends(get_current_user)):
+    # Find payment record
+    payment = await db.pix_payments.find_one({"id": payment_id, "user_id": current_user_id})
+    if not payment:
+        raise HTTPException(status_code=404, detail="Payment not found")
+    
+    # Check payment status with provider if still pending
+    if payment.get("status") == "pending" and payment.get("external_payment_id"):
+        provider_status = pix_provider.get_payment_status(payment["external_payment_id"])
+        
+        if provider_status.get("success") and provider_status.get("status") != payment.get("status"):
+            # Update payment status
+            await db.pix_payments.update_one(
+                {"id": payment_id},
+                {"$set": {"status": provider_status.get("status")}}
+            )
+            payment["status"] = provider_status.get("status")
+    
+    return {
+        "payment_id": payment["id"],
+        "status": payment["status"],
+        "amount": payment["amount"],
+        "currency": payment["currency"],
+        "expires_at": payment["expires_at"],
+        "paid_at": payment.get("paid_at"),
+        "item_id": payment["item_id"]
+    }
+
+@api_router.post("/webhooks/pix")
+async def pix_webhook(request: Request):
+    """Handle PIX payment webhooks from PagBrasil"""
+    try:
+        # Get raw body and headers
+        body = await request.body()
+        payload = body.decode('utf-8')
+        
+        signature = request.headers.get('x-pagbrasil-signature', '')
+        timestamp = request.headers.get('x-pagbrasil-timestamp', str(int(datetime.now().timestamp())))
+        
+        # Verify webhook signature for security
+        if not pix_provider.verify_webhook_signature(payload, signature, timestamp):
+            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+        
+        # Parse webhook data
+        webhook_data = json.loads(payload)
+        
+        # Extract payment information
+        external_payment_id = webhook_data.get('payment_id')
+        status = webhook_data.get('status', 'unknown')
+        
+        if not external_payment_id:
+            raise HTTPException(status_code=400, detail="Missing payment_id in webhook")
+        
+        # Find payment record
+        payment = await db.pix_payments.find_one({"external_payment_id": external_payment_id})
+        if not payment:
+            # Log unknown payment but return success to avoid retries
+            print(f"Webhook received for unknown payment: {external_payment_id}")
+            return {"status": "ok", "message": "Payment not found"}
+        
+        # Update payment status
+        update_data = {
+            "status": status,
+            "$push": {
+                "webhook_events": {
+                    "timestamp": datetime.now(timezone.utc),
+                    "event_type": webhook_data.get('event_type', 'payment_update'),
+                    "status": status,
+                    "raw_data": webhook_data
+                }
+            }
+        }
+        
+        # If payment is confirmed, set paid timestamp and activate featured listing
+        if status == "paid":
+            update_data["paid_at"] = datetime.now(timezone.utc)
+            
+            # Activate featured listing
+            item_id = payment["item_id"]
+            days = payment.get("customer_info", {}).get("days", 15)
+            featured_until = datetime.now(timezone.utc) + timedelta(days=days)
+            
+            await db.marketplace_items.update_one(
+                {"id": item_id},
+                {"$set": {
+                    "featured": True,
+                    "featured_until": featured_until,
+                    "featured_at": datetime.now(timezone.utc)
+                }}
+            )
+        
+        # Update payment record
+        await db.pix_payments.update_one(
+            {"id": payment["id"]},
+            update_data
+        )
+        
+        return {"status": "ok", "message": "Webhook processed successfully"}
+        
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON in webhook payload")
+    except Exception as e:
+        print(f"Webhook processing error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal webhook processing error")
+
+@api_router.get("/marketplace/payments")
+async def list_user_payments(current_user_id: str = Depends(get_current_user)):
+    # Get user's payment history
+    payments = await db.pix_payments.find({"user_id": current_user_id}).sort("created_at", -1).to_list(50)
+    
+    payment_list = []
+    for payment in payments:
+        # Get associated item info
+        item = await db.marketplace_items.find_one({"id": payment["item_id"]})
+        
+        payment_list.append({
+            "payment_id": payment["id"],
+            "status": payment["status"],
+            "amount": payment["amount"],
+            "currency": payment["currency"],
+            "created_at": payment["created_at"],
+            "paid_at": payment.get("paid_at"),
+            "expires_at": payment["expires_at"],
+            "item": {
+                "id": payment["item_id"],
+                "title": item.get("title", "Unknown") if item else "Deleted Item",
+                "category": item.get("category", "") if item else ""
+            }
+        })
+    
+    return payment_list
+
 # Marketplace Routes
 @api_router.post("/marketplace", response_model=MarketplaceItem)
 async def create_marketplace_item(item_data: MarketplaceItemCreate, current_user_id: str = Depends(get_current_user)):
