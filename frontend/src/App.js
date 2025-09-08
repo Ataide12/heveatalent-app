@@ -393,8 +393,8 @@ const RegisterDialog = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="specialization">Especialização</Label>
-                <Select value={formData.specialization} onValueChange={(value) => setFormData({...formData, specialization: value})}>
+                <Label htmlFor="specialization">Especialização *</Label>
+                <Select value={formData.specialization || ""} onValueChange={(value) => setFormData({...formData, specialization: value})}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecione a especialização" />
                   </SelectTrigger>
