@@ -198,6 +198,35 @@ async def get_my_jobs(current_user_id: str = Depends(get_current_user)):
     jobs = await db.job_postings.find({"employer_id": current_user_id}).to_list(100)
     return [JobPosting(**job) for job in jobs]
 
+@api_router.delete("/jobs/{job_id}")
+async def delete_job_posting(job_id: str, current_user_id: str = Depends(get_current_user)):
+    # Only employer who created the job can delete it
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'employer':
+        raise HTTPException(status_code=403, detail="Only employers can delete job postings")
+    
+    result = await db.job_postings.delete_one({"id": job_id, "employer_id": current_user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Job posting not found or not authorized")
+    
+    return {"message": "Job posting deleted successfully"}
+
+@api_router.put("/jobs/{job_id}/deactivate")
+async def deactivate_job_posting(job_id: str, current_user_id: str = Depends(get_current_user)):
+    # Alternative to deletion - just deactivate
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'employer':
+        raise HTTPException(status_code=403, detail="Only employers can deactivate job postings")
+    
+    result = await db.job_postings.update_one(
+        {"id": job_id, "employer_id": current_user_id},
+        {"$set": {"is_active": False}}
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Job posting not found or not authorized")
+    
+    return {"message": "Job posting deactivated successfully"}
+
 # Work Offer Routes (for professionals)
 @api_router.post("/work-offers", response_model=WorkOffer)
 async def create_work_offer(offer_data: WorkOfferCreate, current_user_id: str = Depends(get_current_user)):
