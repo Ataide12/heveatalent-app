@@ -2730,13 +2730,28 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                       </div>
                     </div>
                     {record && (
-                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                        <div>Sangria: {record.sangria ? '✓' : '—'}</div>
-                        <div>Produção: {record.producao_kg || '—'} kg</div>
-                        <div>Chuva: {record.chuva_mm || '—'} mm</div>
-                        <div>Reposição: {record.reposicao || '—'}</div>
-                        {record.talhao_lote && (
-                          <div className="col-span-2 text-blue-600">📍 {record.talhao_lote}</div>
+                      <div className="space-y-1 text-xs text-gray-600">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>Sangria: {record.sangria ? '✓' : '—'}</div>
+                          <div>Produção: {record.producao_kg || '—'} kg</div>
+                          <div>Chuva: {record.chuva_mm || '—'} mm</div>
+                          <div>Reposição: {record.reposicao || '—'}</div>
+                        </div>
+                        {/* Talhões/Lotes */}
+                        {record.talhao_lote_sangria && (
+                          <div className="text-green-600 font-medium">🔪 Sangria: {record.talhao_lote_sangria}</div>
+                        )}
+                        {record.talhao_lote_reposicao && (
+                          <div className="text-blue-600 font-medium">🔄 Reposição: {record.talhao_lote_reposicao}</div>
+                        )}
+                        {record.talhao_lote_sangria_perdida && (
+                          <div className="text-red-600 font-medium">❌ Perdas: {record.talhao_lote_sangria_perdida}</div>
+                        )}
+                        {record.talhao_lote_fungicida && (
+                          <div className="text-purple-600 font-medium">🧪 Fungicida: {record.talhao_lote_fungicida}</div>
+                        )}
+                        {record.talhao_lote_ethrel && (
+                          <div className="text-orange-600 font-medium">⚡ Ethrel: {record.talhao_lote_ethrel}</div>
                         )}
                       </div>
                     )}
