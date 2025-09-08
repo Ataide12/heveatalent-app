@@ -1819,8 +1819,9 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
               <Input
                 type="number"
                 value={formData.sangria_perdida}
-                onChange={(e) => setFormData({...formData, sangria_perdida: parseInt(e.target.value) || 0})}
+                onChange={(e) => setFormData({...formData, sangria_perdida: e.target.value})}
                 placeholder="0"
+                min="0"
               />
               {formData.sangria_perdida > 0 && (
                 <div>
