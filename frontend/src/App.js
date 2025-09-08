@@ -1053,15 +1053,17 @@ const ProfessionalsList = () => {
 // Main App
 function App() {  
   return (
-    <AuthProvider>
-      <div className="App">
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<MainRoute />} />
-          </Routes>
-        </BrowserRouter>
-      </div>
-    </AuthProvider>
+    <TranslationProvider>
+      <AuthProvider>
+        <div className="App">
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<MainRoute />} />
+            </Routes>
+          </BrowserRouter>
+        </div>
+      </AuthProvider>
+    </TranslationProvider>
   );
 }
 
