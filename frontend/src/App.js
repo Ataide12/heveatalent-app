@@ -1251,13 +1251,17 @@ const MarketplaceForm = ({ onUpdate }) => {
               </Select>
             </div>
             <div>
-              <Label htmlFor="location">Localização *</Label>
+              <Label htmlFor="location">Localização Completa *</Label>
               <Input 
                 id="location" 
                 value={formData.location} 
                 onChange={(e) => setFormData({...formData, location: e.target.value})} 
                 required 
+                placeholder="Ex: Fazenda Santa Rita, Km 15, Zona Rural, Acre, AC, CEP 69900-000"
               />
+              <p className="text-xs text-gray-500 mt-1">
+                💡 Seja específico: Cidade, Estado, CEP, referências (facilita encontrar)
+              </p>
             </div>
           </div>
           
