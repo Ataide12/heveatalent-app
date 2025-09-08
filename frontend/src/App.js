@@ -1052,7 +1052,7 @@ const MarketplaceBrowser = ({ items }) => {
     { value: "propriedades", label: "Propriedades", icon: Home },
     { value: "ferramentas", label: "Ferramentas", icon: Wrench },
     { value: "insumos", label: "Insumos", icon: Package },
-    { value: "defensivos", label: "Defensivos", icon: Spray },
+    { value: "defensivos", label: "Defensivos", icon: Zap },
     { value: "maquinaria", label: "Maquinaria", icon: Truck }
   ];
 
