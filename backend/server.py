@@ -506,13 +506,13 @@ async def get_bleeding_summary(property_id: str, month: str, current_user_id: st
     ]
     
     result = await db.bleeding_records.aggregate(pipeline).to_list(1)
-    total_weight = result[0]["total_weight"] if result else 0
-    total_collections = result[0]["count"] if result else 0
+    total_production = result[0]["total_production"] if result else 0
+    total_records = result[0]["count"] if result else 0
     
     return {
         "month": month,
-        "total_weight_kg": total_weight,
-        "total_collections": total_collections,
+        "total_production_kg": total_production,
+        "total_records": total_records,
         "property": BleedingProperty(**property_doc)
     }
 
