@@ -1291,29 +1291,13 @@ const MarketplaceForm = ({ onUpdate }) => {
           </div>
 
           <div>
-            <Label htmlFor="media">Fotos e Vídeos do Produto</Label>
-            <MediaUploader
-              onFilesChange={(urls) => {
-                setFormData({...formData, images: urls});
+            <Label>Fotos e Vídeos do Produto</Label>
+            <ImageManager
+              images={formData.images || []}
+              onImagesChange={(images) => {
+                setFormData({...formData, images: images});
               }}
             />
-            <p className="text-xs text-gray-500 mt-1">
-              📸 Adicione fotos e vídeos do seu produto para atrair mais compradores
-            </p>
-          </div>
-
-          <div>
-            <Label htmlFor="images_urls">Ou Cole URLs de Imagens (Opcional)</Label>
-            <Textarea 
-              id="images_urls" 
-              value={formData.images || ""} 
-              onChange={(e) => setFormData({...formData, images: e.target.value})} 
-              rows={2}
-              placeholder="https://exemplo.com/imagem1.jpg&#10;https://exemplo.com/imagem2.jpg"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              🔗 Alternativa: Cole URLs de imagens já hospedadas online
-            </p>
           </div>
           
           <Button type="submit" disabled={loading}>
