@@ -235,6 +235,66 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Marketplace Section */}
+      <section className="py-16 bg-gradient-to-br from-orange-50 to-yellow-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Marketplace Agrícola</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Compre e venda produtos especializados para heveicultura e agronegócio
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-5 gap-6 max-w-5xl mx-auto">
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Home className="w-6 h-6 text-blue-600" />
+                </div>
+                <CardTitle className="text-sm">Propriedades</CardTitle>
+                <CardDescription className="text-xs">Fazendas e terrenos</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Wrench className="w-6 h-6 text-green-600" />
+                </div>
+                <CardTitle className="text-sm">Ferramentas</CardTitle>
+                <CardDescription className="text-xs">Equipamentos agrícolas</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Package className="w-6 h-6 text-purple-600" />
+                </div>
+                <CardTitle className="text-sm">Insumos</CardTitle>
+                <CardDescription className="text-xs">Sementes e fertilizantes</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Spray className="w-6 h-6 text-red-600" />
+                </div>
+                <CardTitle className="text-sm">Defensivos</CardTitle>
+                <CardDescription className="text-xs">Produtos fitossanitários</CardDescription>
+              </CardHeader>
+            </Card>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                  <Truck className="w-6 h-6 text-yellow-600" />
+                </div>
+                <CardTitle className="text-sm">Maquinaria</CardTitle>
+                <CardDescription className="text-xs">Tratores e implementos</CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
