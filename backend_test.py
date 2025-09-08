@@ -824,10 +824,27 @@ class HeveaTalentAPITester:
             print("   Skipping - No payment created")
             return False
             
+        # First, get the external payment ID from our created payment
+        success, payment_response = self.run_test(
+            "Get Payment for Webhook Test",
+            "GET",
+            f"marketplace/payments/{self.created_payment_id}",
+            200,
+            token=self.employer_token
+        )
+        
+        if not success:
+            print("   Could not get payment details for webhook test")
+            return False
+            
+        # Get the external payment ID - it should be in format pagbrasil_{uuid}
+        # We need to construct it based on how the payment was created
+        external_payment_id = f"pagbrasil_{self.created_payment_id}"
+        
         # Simulate webhook payload from PagBrasil
         webhook_payload = {
             "event_type": "payment.paid",
-            "payment_id": f"pagbrasil_{self.created_payment_id}",  # External payment ID format
+            "payment_id": external_payment_id,
             "status": "paid",
             "amount": 39.90,
             "currency": "BRL",
