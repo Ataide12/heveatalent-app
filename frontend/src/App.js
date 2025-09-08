@@ -287,7 +287,7 @@ const LandingPage = () => {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-5 gap-6 max-w-5xl mx-auto">
+          <div className="grid md:grid-cols-6 gap-4 max-w-6xl mx-auto">
             <Card className="text-center hover:shadow-lg transition-all duration-300">
               <CardHeader>
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
