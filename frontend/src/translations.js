@@ -308,7 +308,7 @@ export const translations = {
 };
 
 // Translation hook
-import { useState, useContext, createContext } from 'react';
+import React, { useState, useContext, createContext, useEffect } from 'react';
 
 const TranslationContext = createContext();
 
@@ -327,7 +327,7 @@ export const TranslationProvider = ({ children }) => {
   };
   
   // Load saved language on init
-  React.useEffect(() => {
+  useEffect(() => {
     const savedLang = localStorage.getItem('language');
     if (savedLang && translations[savedLang]) {
       setCurrentLanguage(savedLang);
