@@ -375,13 +375,34 @@ backend:
         agent: "testing"
         comment: "🚀 AÇÕES RÁPIDAS DO DASHBOARD TESTADAS COMPLETAMENTE: Testados especificamente os endpoints relacionados às ações rápidas do dashboard conforme problema reportado pelo usuário. RESULTADO: TODOS OS ENDPOINTS FUNCIONANDO PERFEITAMENTE! ✅ TESTE 1 - GET /api/marketplace: 22 itens retornados sem problemas de CORS ou redirecionamento. ✅ TESTE 2 - GET /api/jobs: 7 vagas retornadas corretamente. ✅ TESTE 3 - GET /api/work-offers: 6 ofertas retornadas corretamente. ✅ TESTE 4 - GET /api/bleeding-properties: Endpoints de calendário funcionando para ações rápidas. ✅ TESTE 5 - GET /api/my-marketplace: Itens do usuário retornados corretamente. ✅ TESTE 6 - Verificação CORS: Testado com headers Origin e Referer - sem problemas de CORS detectados. ✅ TESTE 7 - Verificação redirecionamento: Todos os endpoints retornam status 200 diretamente sem redirecionamentos problemáticos. Taxa de sucesso: 100% (7/7 testes). CONCLUSÃO: Não há problemas técnicos nas ações rápidas do dashboard - todos os endpoints estão funcionando corretamente sem issues de CORS ou redirecionamento."
 
+backend:
+  - task: "Reestruturar planos de assinatura por tipo de usuário"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Implementando nova estrutura de planos: PROFISSIONAIS (Gratuito permanente + Premium R$ 9,90) e PROPRIETÁRIOS (4 planos escalonados com economia anual de 16%)"
+
+  - task: "Implementar validação de limites por plano"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Criado endpoint /check-plan-limits para validar ações baseadas nos limites do plano do usuário (propriedades, vagas, anúncios marketplace)"
+
 agent_communication:
   - agent: "main"
-    message: "Iniciando implementação do Calendário de Sangria. Identificadas inconsistências no backend que precisam ser corrigidas primeiro antes de prosseguir com frontend."
-  - agent: "main"  
-    message: "✅ FASE 1 CONCLUÍDA: Calendário de Sangria implementado com sucesso! Backend: Todos os endpoints funcionando (28/28 API calls successful). Frontend: Nova interface com tabela diária e resumo mensal inteligente implementados. Pronto para testes do usuário."
-  - agent: "main"
-    message: "🎉 FASE 2 CONCLUÍDA: Sistema PIX implementado com sucesso! Backend: PagBrasil integrado (97.5% taxa de sucesso), webhooks seguros, pagamentos R$ 39,90. Frontend: Diálogos PIX, QR codes, verificação automática. Integração completa - items ficam featured automaticamente após confirmação de pagamento."
+    message: "🔄 INICIANDO REESTRUTURAÇÃO MONETIZAÇÃO: Implementando nova estratégia de planos diferenciados - PROFISSIONAIS (planos mais acessíveis) e PROPRIETÁRIOS (planos robustos com ciclos mensais/anuais). Estrutura de preços otimizada para realidade de cada grupo de usuários."
   - agent: "testing"
     message: "BACKEND TESTING COMPLETO: Todos os endpoints do Calendário de Sangria estão funcionando perfeitamente! Testados com dados realistas de heveicultura. Propriedades, registros diários, soma inteligente mensal e autorização - tudo funcionando. Taxa de sucesso: 100% (28/28 testes). Backend está pronto para integração com frontend."
   - agent: "testing"
