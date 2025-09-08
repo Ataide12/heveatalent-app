@@ -588,24 +588,27 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-4">
-            <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
-              <Users className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-green-50">
+      {/* Header HeveaTalent */}
+      <header className="hevea-header border-b border-green-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 rounded-lg">
+                🌳
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-white">HeveaTalent</h1>
+                <p className="text-xs text-green-100">Heveicultura Profissional</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">HeveaTalent</h1>
-              <p className="text-sm text-gray-600">Bem-vindo, {user.name}</p>
+            
+            <div className="flex items-center space-x-4">
+              {user.user_type === 'professional' && (
+                <AchievementBadge />
+              )}
+              <Button variant="outline" onClick={logout}>Sair</Button>
             </div>
-          </div>
-          <div className="flex items-center space-x-4">
-            {user.user_type === 'professional' && (
-              <AchievementBadge />
-            )}
-            <Button variant="outline" onClick={logout}>Sair</Button>
           </div>
         </div>
       </header>
