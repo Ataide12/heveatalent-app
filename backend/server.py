@@ -519,21 +519,44 @@ async def get_bleeding_summary(property_id: str, month: str, current_user_id: st
     if not property_doc:
         raise HTTPException(status_code=404, detail="Property not found or not authorized")
     
-    # Calculate total production for the month
+    # Calculate intelligent monthly summations
     pipeline = [
         {"$match": {"property_id": property_id, "date": {"$regex": f"^{month}"}}},
-        {"$group": {"_id": None, "total_production": {"$sum": "$producao_kg"}, "count": {"$sum": 1}}}
+        {"$group": {
+            "_id": None,
+            "total_chuva_mm": {"$sum": "$chuva_mm"},
+            "total_producao_kg": {"$sum": "$producao_kg"},
+            "total_sangria_dias": {"$sum": {"$cond": ["$sangria", 1, 0]}},
+            "total_reposicao": {"$sum": "$reposicao"},
+            "total_sangria_perdida": {"$sum": "$sangria_perdida"},
+            "total_fungicida_aplicacoes": {"$sum": {"$cond": ["$fungicida", 1, 0]}},
+            "total_ethrel_aplicacoes": {"$sum": {"$cond": ["$ethrel", 1, 0]}},
+            "total_records": {"$sum": 1}
+        }}
     ]
     
     result = await db.bleeding_records.aggregate(pipeline).to_list(1)
-    total_production = result[0]["total_production"] if result else 0
-    total_records = result[0]["count"] if result else 0
+    
+    if result:
+        summary_data = result[0]
+        # Remove the MongoDB _id field
+        summary_data.pop("_id", None)
+    else:
+        summary_data = {
+            "total_chuva_mm": 0,
+            "total_producao_kg": 0,
+            "total_sangria_dias": 0,
+            "total_reposicao": 0,
+            "total_sangria_perdida": 0,
+            "total_fungicida_aplicacoes": 0,
+            "total_ethrel_aplicacoes": 0,
+            "total_records": 0
+        }
     
     return {
         "month": month,
-        "total_production_kg": total_production,
-        "total_records": total_records,
-        "property": BleedingProperty(**property_doc)
+        "property": BleedingProperty(**property_doc),
+        "summary": summary_data
     }
 
 @api_router.delete("/bleeding-records/{record_id}")
