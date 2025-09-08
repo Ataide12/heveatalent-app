@@ -2998,8 +2998,47 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
   };
 
   return (
-    <>
-      <Card>
+      {/* Calendar Views Toggle */}
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>
+          📅 {new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+        </h2>
+        <div className="flex bg-white rounded-lg border border-green-200 p-1">
+          <button
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              calendarView === 'calendar' 
+                ? 'bg-green-600 text-white' 
+                : 'text-gray-600 hover:text-green-600'
+            }`}
+            onClick={() => setCalendarView('calendar')}
+          >
+            📅 Calendário
+          </button>
+          <button
+            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+              calendarView === 'table' 
+                ? 'bg-green-600 text-white' 
+                : 'text-gray-600 hover:text-green-600'
+            }`}
+            onClick={() => setCalendarView('table')}
+          >
+            📋 Tabela
+          </button>
+        </div>
+      </div>
+
+      {/* Calendar View */}
+      {calendarView === 'calendar' && (
+        <MonthlyCalendarView 
+          property={property} 
+          month={month} 
+          records={records} 
+          onUpdate={onUpdate} 
+        />
+      )}
+
+      {/* Table View */}
+      {calendarView === 'table' && (
         <CardHeader>
           <CardTitle>Tabela Diária de Sangria - {new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</CardTitle>
           <p className="text-sm text-gray-600">Propriedade: {property.name} - {property.culture_age_years} anos de cultivo</p>
