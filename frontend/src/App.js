@@ -482,11 +482,28 @@ const Dashboard = () => {
       </header>
 
       <div className="container mx-auto px-4 py-8">
-        {user.user_type === 'employer' ? (
-          <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
-        ) : (
-          <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
-        )}
+        <Tabs defaultValue="jobs" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
+            <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="jobs">
+            {user.user_type === 'employer' ? (
+              <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
+            ) : (
+              <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
+            )}
+          </TabsContent>
+
+          <TabsContent value="marketplace">
+            <MarketplaceDashboard 
+              items={marketplaceItems} 
+              myItems={myMarketplaceItems} 
+              onUpdate={fetchData} 
+            />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
