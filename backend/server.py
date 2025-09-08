@@ -219,6 +219,31 @@ async def get_my_offers(current_user_id: str = Depends(get_current_user)):
     offers = await db.work_offers.find({"professional_id": current_user_id}).to_list(100)
     return [WorkOffer(**offer) for offer in offers]
 
+# Marketplace Models
+class MarketplaceItem(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    seller_id: str
+    title: str
+    description: str
+    category: str  # "propriedades", "ferramentas", "insumos", "defensivos", "maquinaria"
+    price: float
+    location: str
+    contact_info: str
+    images: Optional[List[str]] = []
+    condition: str  # "novo", "usado", "seminovo"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+class MarketplaceItemCreate(BaseModel):
+    title: str
+    description: str
+    category: str
+    price: float
+    location: str
+    contact_info: str
+    condition: str
+    images: Optional[List[str]] = []
+
 # Seal/Rating system
 @api_router.put("/update-seal/{professional_id}")
 async def update_professional_seal(professional_id: str, seal_level: str, current_user_id: str = Depends(get_current_user)):
@@ -240,6 +265,33 @@ async def update_professional_seal(professional_id: str, seal_level: str, curren
         raise HTTPException(status_code=404, detail="Professional not found")
     
     return {"message": "Seal updated successfully"}
+
+# Marketplace Routes
+@api_router.post("/marketplace", response_model=MarketplaceItem)
+async def create_marketplace_item(item_data: MarketplaceItemCreate, current_user_id: str = Depends(get_current_user)):
+    item = MarketplaceItem(**item_data.dict(), seller_id=current_user_id)
+    await db.marketplace_items.insert_one(item.dict())
+    return item
+
+@api_router.get("/marketplace", response_model=List[MarketplaceItem])
+async def get_marketplace_items(category: Optional[str] = None):
+    query = {"is_active": True}
+    if category:
+        query["category"] = category
+    items = await db.marketplace_items.find(query).to_list(100)
+    return [MarketplaceItem(**item) for item in items]
+
+@api_router.get("/my-marketplace", response_model=List[MarketplaceItem])
+async def get_my_marketplace_items(current_user_id: str = Depends(get_current_user)):
+    items = await db.marketplace_items.find({"seller_id": current_user_id}).to_list(100)
+    return [MarketplaceItem(**item) for item in items]
+
+@api_router.delete("/marketplace/{item_id}")
+async def delete_marketplace_item(item_id: str, current_user_id: str = Depends(get_current_user)):
+    result = await db.marketplace_items.delete_one({"id": item_id, "seller_id": current_user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Item not found or not authorized")
+    return {"message": "Item deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)
