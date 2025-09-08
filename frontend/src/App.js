@@ -2515,7 +2515,7 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                           type="text" 
                           value={formData.atividade_extra} 
                           onChange={(e) => setFormData({...formData, atividade_extra: e.target.value})}
-                          className="w-32 p-1 border rounded"
+                          className="w-full max-w-32 p-1 border rounded text-sm"
                           placeholder="Descreva a atividade"
                         />
                       </td>
