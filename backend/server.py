@@ -356,6 +356,7 @@ class BleedingDayRecordCreate(BaseModel):
     property_id: str
     date: str
     sangria: bool = False
+    talhao_lote: Optional[str] = None
     reposicao: int = 0
     sangria_perdida: int = 0
     fungicida: bool = False
