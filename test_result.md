@@ -211,8 +211,7 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Sistema de imagens/vídeos no marketplace para todas as categorias"
-    - "Ações rápidas do dashboard - endpoints funcionando"
+    - "Sistema de selos/conquistas frontend - CONCLUÍDO"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
@@ -220,6 +219,7 @@ test_plan:
   expanded_talhao_lote_system: "tested_and_working"
   marketplace_images_videos: "tested_and_working"
   dashboard_quick_actions: "tested_and_working"
+  achievements_system_frontend: "tested_and_working"
 
 backend:
   - task: "Corrigir campo talhão/lote ausente"
