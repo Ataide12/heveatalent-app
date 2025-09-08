@@ -1293,11 +1293,9 @@ const MarketplaceForm = ({ onUpdate }) => {
           <div>
             <Label htmlFor="media">Fotos e Vídeos do Produto</Label>
             <MediaUploader
-              onFilesChange={(urls, files) => {
-                setUploadedFiles(files);
-                setFormData({...formData, images: urls.join('\n')});
+              onFilesChange={(urls) => {
+                setFormData({...formData, images: urls});
               }}
-              currentFiles={uploadedFiles}
             />
             <p className="text-xs text-gray-500 mt-1">
               📸 Adicione fotos e vídeos do seu produto para atrair mais compradores
