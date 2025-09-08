@@ -63,22 +63,34 @@ function AuthProvider({ children }) {
 const useAuth = () => React.useContext(AuthContext);
 
 // Seal level component
-const SealBadge = ({ sealLevel, className = "" }) => {
-  const sealConfig = {
-    black: { label: "Novo na Plataforma", color: "bg-slate-600 text-white", description: "Bem-vindo! Complete seu perfil para avaliações" },
-    white: { label: "Em Desenvolvimento", color: "bg-blue-100 text-blue-700 border border-blue-200", description: "Profissional em crescimento" },
-    orange: { label: "Qualificado", color: "bg-orange-500 text-white", description: "Profissional experiente" },
-    red: { label: "Em Capacitação", color: "bg-amber-500 text-white", description: "Aprimorando habilidades" },
-    green: { label: "Especialista Certificado", color: "bg-green-500 text-white", description: "Profissional de excelência" }
-  };
-
-  const config = sealConfig[sealLevel] || sealConfig.black;
-  
+// Achievement Badge Component - Simple and Positive
+const AchievementBadge = ({ type = "active", className = "" }) => {
   return (
-    <Badge className={`${config.color} ${className}`}>
-      <Award className="w-3 h-3 mr-1" />
-      {config.label}
+    <Badge className={`bg-green-100 text-green-700 border border-green-200 ${className}`}>
+      <Star className="w-3 h-3 mr-1" />
+      Profissional Ativo
     </Badge>
+  );
+};
+
+// Achievement List Component
+const AchievementsList = ({ achievements = [] }) => {
+  const defaultAchievements = [
+    { icon: "📝", text: "Perfil Completo" },
+    { icon: "🤝", text: "Bem-vindo à Plataforma" }
+  ];
+
+  const allAchievements = achievements.length > 0 ? achievements : defaultAchievements;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {allAchievements.map((achievement, index) => (
+        <div key={index} className="flex items-center bg-blue-50 text-blue-700 px-2 py-1 rounded-full text-xs">
+          <span className="mr-1">{achievement.icon}</span>
+          {achievement.text}
+        </div>
+      ))}
+    </div>
   );
 };
 
