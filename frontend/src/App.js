@@ -761,7 +761,7 @@ const Dashboard = () => {
             
             <div className="flex items-center space-x-4">
               {user.user_type === 'professional' && (
-                <AchievementBadge />
+                <ProfessionalAchievements achievements={user?.achievements || []} />
               )}
               <Button variant="outline" onClick={logout}>Sair</Button>
             </div>
