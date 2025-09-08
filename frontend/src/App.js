@@ -277,7 +277,7 @@ const LandingPage = () => {
             <Card className="text-center hover:shadow-lg transition-all duration-300">
               <CardHeader>
                 <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <Spray className="w-6 h-6 text-red-600" />
+                  <Zap className="w-6 h-6 text-red-600" />
                 </div>
                 <CardTitle className="text-sm">Defensivos</CardTitle>
                 <CardDescription className="text-xs">Produtos fitossanitários</CardDescription>
