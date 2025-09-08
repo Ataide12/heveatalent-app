@@ -1505,41 +1505,23 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
-// Media Upload Component
-const MediaUploader = ({ onFilesChange, currentFiles = [] }) => {
-  const [dragActive, setDragActive] = useState(false);
-  const [files, setFiles] = useState(currentFiles);
+// Simple Media Upload Component
+const MediaUploader = ({ onFilesChange }) => {
+  const [files, setFiles] = useState([]);
 
-  const handleFiles = (newFiles) => {
-    const fileList = Array.from(newFiles);
-    const validFiles = fileList.filter(file => {
+  const handleFileSelect = (e) => {
+    const selectedFiles = Array.from(e.target.files);
+    const validFiles = selectedFiles.filter(file => {
       const isImage = file.type.startsWith('image/');
       const isVideo = file.type.startsWith('video/');
-      const isValidSize = file.size <= 50 * 1024 * 1024; // 50MB max
-      return (isImage || isVideo) && isValidSize;
+      return isImage || isVideo;
     });
 
-    const updatedFiles = [...files, ...validFiles].slice(0, 10); // Max 10 files
-    setFiles(updatedFiles);
-    
-    // Convert to URLs for preview (in real app, upload to cloud storage)
-    const fileUrls = updatedFiles.map(file => URL.createObjectURL(file));
-    onFilesChange(fileUrls, updatedFiles);
-  };
-
-  const handleDrop = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFiles(e.dataTransfer.files);
-    }
-  };
-
-  const handleChange = (e) => {
-    e.preventDefault();
-    if (e.target.files && e.target.files[0]) {
-      handleFiles(e.target.files);
+    if (validFiles.length > 0) {
+      setFiles(validFiles);
+      // Convert to data URLs for preview
+      const fileUrls = validFiles.map(file => URL.createObjectURL(file));
+      onFilesChange(fileUrls);
     }
   };
 
@@ -1547,44 +1529,35 @@ const MediaUploader = ({ onFilesChange, currentFiles = [] }) => {
     const updatedFiles = files.filter((_, i) => i !== index);
     setFiles(updatedFiles);
     const fileUrls = updatedFiles.map(file => URL.createObjectURL(file));
-    onFilesChange(fileUrls, updatedFiles);
+    onFilesChange(fileUrls);
   };
 
   return (
     <div className="space-y-4">
-      <div
-        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-          dragActive ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-gray-400'
-        }`}
-        onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(true); }}
-        onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(false); }}
-        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(true); }}
-        onDrop={handleDrop}
-      >
+      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400">
         <input
           type="file"
           multiple
           accept="image/*,video/*"
-          onChange={handleChange}
+          onChange={handleFileSelect}
           className="hidden"
-          id="file-upload"
+          id="media-upload"
         />
-        <label htmlFor="file-upload" className="cursor-pointer">
+        <label htmlFor="media-upload" className="cursor-pointer">
           <div className="flex flex-col items-center space-y-2">
-            <Package className="w-8 h-8 text-gray-400" />
+            <ShoppingCart className="w-8 h-8 text-gray-400" />
             <div className="text-sm text-gray-600">
-              <span className="font-medium text-green-600">Clique para selecionar</span> ou arraste arquivos aqui
+              <span className="font-medium text-green-600">Clique para adicionar fotos/vídeos</span>
             </div>
             <p className="text-xs text-gray-500">
-              Fotos e vídeos (máx. 50MB cada, até 10 arquivos)
+              Suporte: JPG, PNG, MP4, MOV (até 10 arquivos)
             </p>
           </div>
         </label>
       </div>
 
-      {/* File Preview */}
       {files.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {files.map((file, index) => (
             <div key={index} className="relative group">
               <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
@@ -1595,21 +1568,21 @@ const MediaUploader = ({ onFilesChange, currentFiles = [] }) => {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <div className="text-center">
-                      <Package className="w-8 h-8 text-gray-400 mx-auto mb-1" />
-                      <p className="text-xs text-gray-500">Vídeo</p>
+                  <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                    <div className="text-white text-xs text-center">
+                      <p>📹</p>
+                      <p>Vídeo</p>
                     </div>
                   </div>
                 )}
               </div>
               <button
+                type="button"
                 onClick={() => removeFile(index)}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
               >
                 ×
               </button>
-              <p className="text-xs text-gray-500 mt-1 truncate">{file.name}</p>
             </div>
           ))}
         </div>
