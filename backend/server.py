@@ -339,11 +339,15 @@ class BleedingDayRecord(BaseModel):
     date: str  # YYYY-MM-DD format
     # Atividades diárias específicas
     sangria: bool = False  # Se houve sangria
-    talhao_lote: Optional[str] = None  # Especificar talhão ou lote trabalhado
+    talhao_lote_sangria: Optional[str] = None  # Talhão/lote da sangria
     reposicao: int = 0  # Número de reposições feitas
+    talhao_lote_reposicao: Optional[str] = None  # Talhão/lote das reposições
     sangria_perdida: int = 0  # Número de sangrias perdidas
+    talhao_lote_sangria_perdida: Optional[str] = None  # Talhão/lote das sangrias perdidas
     fungicida: bool = False  # Se aplicou fungicida
+    talhao_lote_fungicida: Optional[str] = None  # Talhão/lote da aplicação de fungicida
     ethrel: bool = False  # Se aplicou ethrel
+    talhao_lote_ethrel: Optional[str] = None  # Talhão/lote da aplicação de ethrel
     atividade_extra: Optional[str] = None  # Descrição da atividade extra
     chuva_mm: float = 0.0  # Chuva em milímetros
     producao_kg: float = 0.0  # Produção em kg
