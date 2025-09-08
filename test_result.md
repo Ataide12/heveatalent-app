@@ -195,24 +195,31 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.3"
-  test_sequence: 3
+  version: "1.4"
+  test_sequence: 4
   run_ui: false
-  last_backend_test: "2025-09-08T16:49:44Z"
+  last_backend_test: "2025-09-08T18:10:15Z"
   backend_test_status: "all_passed"
   user_problems_tested: true
   user_problems_status: "all_fixed"
   expanded_talhao_system_tested: true
   expanded_talhao_system_status: "fully_functional"
+  marketplace_images_tested: true
+  marketplace_images_status: "fully_functional"
+  dashboard_actions_tested: true
+  dashboard_actions_status: "fully_functional"
 
 test_plan:
   current_focus:
-    - "Sistema expandido de talhões/lotes para todas as atividades"
+    - "Sistema de imagens/vídeos no marketplace para todas as categorias"
+    - "Ações rápidas do dashboard - endpoints funcionando"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
   user_reported_problems: "tested_and_fixed"
   expanded_talhao_lote_system: "tested_and_working"
+  marketplace_images_videos: "tested_and_working"
+  dashboard_quick_actions: "tested_and_working"
 
 backend:
   - task: "Corrigir campo talhão/lote ausente"
