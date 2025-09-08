@@ -458,16 +458,25 @@ async def get_bleeding_properties(current_user_id: str = Depends(get_current_use
     properties = await db.bleeding_properties.find({"owner_id": current_user_id, "is_active": True}).to_list(100)
     return [BleedingProperty(**prop) for prop in properties]
 
-@api_router.post("/bleeding-activities", response_model=BleedingActivity)
-async def create_bleeding_activity(activity_data: BleedingActivityCreate, current_user_id: str = Depends(get_current_user)):
+@api_router.post("/bleeding-records", response_model=BleedingDayRecord)
+async def create_bleeding_record(record_data: BleedingDayRecordCreate, current_user_id: str = Depends(get_current_user)):
     # Verify property belongs to user
-    property_doc = await db.bleeding_properties.find_one({"id": activity_data.property_id, "owner_id": current_user_id})
+    property_doc = await db.bleeding_properties.find_one({"id": record_data.property_id, "owner_id": current_user_id})
     if not property_doc:
         raise HTTPException(status_code=404, detail="Property not found or not authorized")
     
-    activity = BleedingActivity(**activity_data.dict(), user_id=current_user_id)
-    await db.bleeding_activities.insert_one(activity.dict())
-    return activity
+    # Check if record already exists for this date
+    existing_record = await db.bleeding_records.find_one({
+        "property_id": record_data.property_id,
+        "date": record_data.date
+    })
+    
+    if existing_record:
+        raise HTTPException(status_code=400, detail="Record already exists for this date")
+    
+    record = BleedingDayRecord(**record_data.dict(), user_id=current_user_id)
+    await db.bleeding_records.insert_one(record.dict())
+    return record
 
 @api_router.get("/bleeding-activities/{property_id}")
 async def get_bleeding_activities(property_id: str, month: Optional[str] = None, current_user_id: str = Depends(get_current_user)):
