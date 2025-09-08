@@ -613,7 +613,112 @@ const Dashboard = () => {
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8">
+      {/* Dashboard Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Resumo Rápido - Dashboard Cards */}
+        {user.user_type === 'employer' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="hevea-dashboard-card hevea-fade-in">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Sangrias este Mês</p>
+                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>
+                    {/* TODO: Calcular sangrias do mês */}
+                    12
+                  </p>
+                </div>
+                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(45, 80, 22, 0.1)'}}>
+                  🔪
+                </div>
+              </div>
+            </div>
+
+            <div className="hevea-dashboard-card hevea-fade-in">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Produção Total</p>
+                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-production)'}}>
+                    {/* TODO: Calcular produção total */}
+                    347kg
+                  </p>
+                </div>
+                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(40, 167, 69, 0.1)'}}>
+                  📦
+                </div>
+              </div>
+            </div>
+
+            <div className="hevea-dashboard-card hevea-fade-in">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Chuva Acumulada</p>
+                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-rain)'}}>
+                    {/* TODO: Calcular chuva do mês */}
+                    89mm
+                  </p>
+                </div>
+                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(74, 144, 226, 0.1)'}}>
+                  🌧️
+                </div>
+              </div>
+            </div>
+
+            <div className="hevea-dashboard-card hevea-fade-in">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Anúncios Ativos</p>
+                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-earth)'}}>
+                    {marketplaceItems.filter(item => item.seller_id === user.id).length}
+                  </p>
+                </div>
+                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(139, 69, 19, 0.1)'}}>
+                  🛒
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Ações Rápidas */}
+        <div className="bg-white rounded-xl shadow-sm border border-green-100 p-6 mb-8 hevea-fade-in">
+          <h2 className="text-lg font-semibold mb-4" style={{color: 'var(--hevea-green)'}}>
+            🎯 Ações Rápidas
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <button 
+              onClick={() => setActiveTab('calendar')}
+              className="hevea-btn-primary p-4 rounded-xl text-center hover:scale-105 transition-transform"
+            >
+              <div className="text-2xl mb-2">🔪</div>
+              <div className="text-sm font-medium">Sangria Hoje</div>
+            </button>
+            
+            <button 
+              onClick={() => setActiveTab('marketplace')}
+              className="hevea-btn-primary p-4 rounded-xl text-center hover:scale-105 transition-transform"
+            >
+              <div className="text-2xl mb-2">➕</div>
+              <div className="text-sm font-medium">Novo Anúncio</div>
+            </button>
+            
+            <button 
+              onClick={() => setActiveTab('calendar')}
+              className="bg-white border border-green-200 text-green-700 p-4 rounded-xl text-center hover:bg-green-50 transition-colors"
+            >
+              <div className="text-2xl mb-2">📊</div>
+              <div className="text-sm font-medium">Ver Relatórios</div>
+            </button>
+            
+            <button 
+              onClick={() => setActiveTab('marketplace')}
+              className="hevea-btn-gold p-4 rounded-xl text-center hover:scale-105 transition-transform"
+            >
+              <div className="text-2xl mb-2">⭐</div>
+              <div className="text-sm font-medium">Destacar Item</div>
+            </button>
+          </div>
+        </div>
+
         <Tabs defaultValue="jobs" className="space-y-6">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
