@@ -3467,6 +3467,15 @@ const PropertyFormDialog = ({ onClose, onSave }) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Check plan limits first
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_property`);
+      
+      if (!limitsResponse.data.allowed) {
+        alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
+        setLoading(false);
+        return;
+      }
+
       const submitData = {
         ...formData,
         culture_age_years: parseInt(formData.culture_age_years),
