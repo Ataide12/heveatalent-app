@@ -2599,6 +2599,8 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
             </tbody>
           </table>
         </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );
