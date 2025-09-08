@@ -556,6 +556,7 @@ const Dashboard = () => {
   const [myOffers, setMyOffers] = useState([]);
   const [marketplaceItems, setMarketplaceItems] = useState([]);
   const [myMarketplaceItems, setMyMarketplaceItems] = useState([]);
+  const [activeTab, setActiveTab] = useState('jobs');
 
   useEffect(() => {
     fetchData();
