@@ -2131,6 +2131,271 @@ const PropertyFormDialog = ({ open, onClose, onUpdate }) => {
   );
 };
 
+// Bleeding Calendar View Component
+const BleedingCalendarView = ({ property, month, activities, onUpdate }) => {
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [showActivityForm, setShowActivityForm] = useState(false);
+
+  // Generate calendar days for the month
+  const generateCalendarDays = () => {
+    const year = parseInt(month.split('-')[0]);
+    const monthIndex = parseInt(month.split('-')[1]) - 1;
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex + 1, 0);
+    const days = [];
+
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = `${month}-${day.toString().padStart(2, '0')}`;
+      const dayActivities = activities.filter(act => act.date === date);
+      days.push({ date, day, activities: dayActivities });
+    }
+    return days;
+  };
+
+  const activityTypes = [
+    { key: 'sangria', label: 'Sangria', color: 'bg-red-100 text-red-700', icon: '🔪' },
+    { key: 'reposicao', label: 'Reposição', color: 'bg-blue-100 text-blue-700', icon: '🔄' },
+    { key: 'fungicida', label: 'Fungicida', color: 'bg-purple-100 text-purple-700', icon: '🧪' },
+    { key: 'estimulacao', label: 'Estimulação', color: 'bg-orange-100 text-orange-700', icon: '⚡' },
+    { key: 'recolhimento', label: 'Recolhimento', color: 'bg-green-100 text-green-700', icon: '📦' },
+    { key: 'atividade_extra', label: 'Atividade Extra', color: 'bg-gray-100 text-gray-700', icon: '➕' }
+  ];
+
+  const calendarDays = generateCalendarDays();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Calendário de Atividades - {new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</CardTitle>
+        <div className="flex flex-wrap gap-2">
+          {activityTypes.map(type => (
+            <Badge key={type.key} className={type.color}>
+              {type.icon} {type.label}
+            </Badge>
+          ))}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-7 gap-1 mb-4">
+          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
+            <div key={day} className="p-2 text-center text-sm font-medium bg-gray-100 rounded">
+              {day}
+            </div>
+          ))}
+        </div>
+        
+        <div className="grid grid-cols-7 gap-1">
+          {calendarDays.map(({ date, day, activities: dayActivities }) => (
+            <div 
+              key={date}
+              className="min-h-[120px] p-1 border rounded cursor-pointer hover:bg-gray-50"
+              onClick={() => {
+                setSelectedDate(date);
+                setShowActivityForm(true);
+              }}
+            >
+              <div className="text-sm font-medium mb-1">{day}</div>
+              <div className="space-y-1">
+                {activityTypes.map(type => {
+                  const typeActivities = dayActivities.filter(act => act.activity_type === type.key);
+                  if (typeActivities.length === 0) return null;
+                  
+                  return (
+                    <div key={type.key} className="text-xs">
+                      <div className={`px-1 py-0.5 rounded ${type.color}`}>
+                        {type.icon}
+                        {type.key === 'recolhimento' && (
+                          <span className="ml-1 font-medium">
+                            {typeActivities.reduce((sum, act) => sum + (act.weight_kg || 0), 0)}kg
+                          </span>
+                        )}
+                        {type.key !== 'recolhimento' && typeActivities.length > 0 && (
+                          <span className="ml-1">({typeActivities.length})</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+      
+      {showActivityForm && (
+        <ActivityFormDialog 
+          open={showActivityForm}
+          onClose={() => setShowActivityForm(false)}
+          property={property}
+          date={selectedDate}
+          existingActivities={activities.filter(act => act.date === selectedDate)}
+          onUpdate={onUpdate}
+        />
+      )}
+    </Card>
+  );
+};
+
+// Activity Form Dialog
+const ActivityFormDialog = ({ open, onClose, property, date, existingActivities, onUpdate }) => {
+  const [activities, setActivities] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      // Initialize with existing activities or empty forms
+      const activityTypes = ['sangria', 'reposicao', 'fungicida', 'estimulacao', 'recolhimento', 'atividade_extra'];
+      const initialActivities = activityTypes.map(type => {
+        const existing = existingActivities.find(act => act.activity_type === type);
+        return existing || {
+          activity_type: type,
+          description: '',
+          weight_kg: type === 'recolhimento' ? '' : null,
+          quantity: type !== 'recolhimento' ? '' : null,
+          notes: ''
+        };
+      });
+      setActivities(initialActivities);
+    }
+  }, [open, existingActivities]);
+
+  const handleSave = async () => {
+    setLoading(true);
+    try {
+      // Delete existing activities for this date
+      await Promise.all(
+        existingActivities.map(act => 
+          axios.delete(`${API}/bleeding-activities/${act.id}`)
+        )
+      );
+
+      // Create new activities (only non-empty ones)
+      const validActivities = activities.filter(act => 
+        act.description || act.weight_kg || act.quantity || act.notes
+      );
+
+      await Promise.all(
+        validActivities.map(act => 
+          axios.post(`${API}/bleeding-activities`, {
+            property_id: property.id,
+            date: date,
+            activity_type: act.activity_type,
+            description: act.description || null,
+            weight_kg: act.weight_kg ? parseFloat(act.weight_kg) : null,
+            quantity: act.quantity || null,
+            notes: act.notes || null
+          })
+        )
+      );
+
+      onUpdate();
+      onClose();
+      alert("Atividades salvas com sucesso!");
+    } catch (error) {
+      alert("Erro ao salvar atividades: " + (error.response?.data?.detail || error.message));
+    }
+    setLoading(false);
+  };
+
+  const updateActivity = (index, field, value) => {
+    const updated = [...activities];
+    updated[index] = { ...updated[index], [field]: value };
+    setActivities(updated);
+  };
+
+  const activityLabels = {
+    sangria: { label: 'Sangria', icon: '🔪', color: 'border-red-200' },
+    reposicao: { label: 'Reposição', icon: '🔄', color: 'border-blue-200' },
+    fungicida: { label: 'Fungicida', icon: '🧪', color: 'border-purple-200' },
+    estimulacao: { label: 'Estimulação', icon: '⚡', color: 'border-orange-200' },
+    recolhimento: { label: 'Recolhimento', icon: '📦', color: 'border-green-200' },
+    atividade_extra: { label: 'Atividade Extra', icon: '➕', color: 'border-gray-200' }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            Atividades do Dia - {new Date(date + 'T00:00:00').toLocaleDateString('pt-BR')}
+          </DialogTitle>
+          <DialogDescription>
+            Propriedade: {property.name} | Cultura: {property.culture_age_years} anos
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="grid md:grid-cols-2 gap-4">
+          {activities.map((activity, index) => {
+            const config = activityLabels[activity.activity_type];
+            return (
+              <Card key={activity.activity_type} className={`border-2 ${config.color}`}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center">
+                    {config.icon} {config.label}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div>
+                    <Label className="text-xs">Descrição</Label>
+                    <Input
+                      value={activity.description || ''}
+                      onChange={(e) => updateActivity(index, 'description', e.target.value)}
+                      placeholder={`Descrever ${config.label.toLowerCase()}...`}
+                      className="text-sm"
+                    />
+                  </div>
+                  
+                  {activity.activity_type === 'recolhimento' ? (
+                    <div>
+                      <Label className="text-xs">Peso (kg)</Label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        value={activity.weight_kg || ''}
+                        onChange={(e) => updateActivity(index, 'weight_kg', e.target.value)}
+                        placeholder="Ex: 25.5"
+                        className="text-sm"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <Label className="text-xs">Quantidade</Label>
+                      <Input
+                        value={activity.quantity || ''}
+                        onChange={(e) => updateActivity(index, 'quantity', e.target.value)}
+                        placeholder="Ex: 500ml, 10 árvores..."
+                        className="text-sm"
+                      />
+                    </div>
+                  )}
+                  
+                  <div>
+                    <Label className="text-xs">Observações</Label>
+                    <Textarea
+                      value={activity.notes || ''}
+                      onChange={(e) => updateActivity(index, 'notes', e.target.value)}
+                      placeholder="Observações adicionais..."
+                      rows={2}
+                      className="text-sm"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+        
+        <div className="flex space-x-2 pt-4">
+          <Button onClick={handleSave} disabled={loading} className="flex-1">
+            {loading ? "Salvando..." : "Salvar Atividades"}
+          </Button>
+          <Button variant="outline" onClick={onClose}>Cancelar</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
