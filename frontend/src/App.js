@@ -163,9 +163,9 @@ const LandingPage = () => {
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                   <Briefcase className="w-6 h-6 text-blue-600" />
                 </div>
-                <CardTitle className="text-green-800">Central de Empregos</CardTitle>
+                <CardTitle className="text-green-800">{t('jobCenter')}</CardTitle>
                 <CardDescription>
-                  Publique vagas e encontre profissionais qualificados com sistema de certificação
+                  {t('publishJobs')}
                 </CardDescription>
               </CardHeader>
             </Card>
