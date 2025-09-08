@@ -1,0 +1,72 @@
+{
+  "name": "HeveaTalent - Heveicultura Profissional",
+  "short_name": "HeveaTalent",
+  "description": "Plataforma completa para heveicultura: calendário de sangria, marketplace agrícola e gestão profissional de seringueiras",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2D5016",
+  "theme_color": "#2D5016",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": [
+    "agriculture",
+    "productivity",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "375x812",
+      "type": "image/png",
+      "label": "Calendário de Sangria"
+    },
+    {
+      "src": "/screenshot-desktop.png",
+      "sizes": "1920x1080",
+      "type": "image/png",
+      "label": "Dashboard HeveaTalent"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calendário Sangria",
+      "short_name": "Calendário",
+      "description": "Acessar calendário de sangria",
+      "url": "/?tab=calendar",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Marketplace",
+      "short_name": "Marketplace",
+      "description": "Ver produtos agrícolas",
+      "url": "/?tab=marketplace",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
