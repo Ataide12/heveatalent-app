@@ -376,9 +376,11 @@ class BleedingDayRecordCreate(BaseModel):
 
 class BleedingDayRecordUpdate(BaseModel):
     sangria: Optional[bool] = None
-    talhao_lote: Optional[str] = None
+    talhao_lote_sangria: Optional[str] = None
     reposicao: Optional[int] = None
+    talhao_lote_reposicao: Optional[str] = None
     sangria_perdida: Optional[int] = None
+    talhao_lote_sangria_perdida: Optional[str] = None
     fungicida: Optional[bool] = None
     ethrel: Optional[bool] = None
     atividade_extra: Optional[str] = None
