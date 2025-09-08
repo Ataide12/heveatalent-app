@@ -2525,7 +2525,9 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                           step="0.1"
                           value={formData.chuva_mm} 
                           onChange={(e) => setFormData({...formData, chuva_mm: parseFloat(e.target.value) || 0})}
-                          className="w-20 p-1 border rounded"
+                          className="w-full max-w-20 p-1 border rounded text-sm"
+                          min="0"
+                          placeholder="0.0"
                         />
                       </td>
                       <td className="border border-gray-300 p-2">
