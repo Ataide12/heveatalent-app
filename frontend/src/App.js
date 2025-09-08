@@ -2542,9 +2542,22 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                         />
                       </td>
                       <td className="border border-gray-300 p-2">
-                        <div className="flex gap-1">
-                          <Button size="sm" onClick={handleSave}>✓</Button>
-                          <Button size="sm" variant="outline" onClick={() => setEditingRecord(null)}>✗</Button>
+                        <div className="flex gap-1 flex-col sm:flex-row">
+                          <Button 
+                            size="sm" 
+                            onClick={handleSave}
+                            className="bg-green-600 hover:bg-green-700 text-white text-xs"
+                          >
+                            ✓ Salvar
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => setEditingRecord(null)}
+                            className="text-xs"
+                          >
+                            ✗ Cancelar
+                          </Button>
                         </div>
                       </td>
                     </>
