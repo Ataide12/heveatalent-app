@@ -1097,5 +1097,324 @@ def main():
         print(f"\n✅ All tests passed!")
         return 0
 
+    # ========== MOBILE USER SPECIFIC TESTS ==========
+    
+    def test_mobile_user_scenario_complete_flow(self):
+        """Test complete mobile user flow as reported in the issue"""
+        print("\n🔍 TESTING MOBILE USER SCENARIO - COMPLETE FLOW")
+        print("=" * 60)
+        
+        # Step 1: Create mobile test user
+        timestamp = datetime.now().strftime('%H%M%S')
+        mobile_user_data = {
+            "email": f"mobile{timestamp}@fazenda.com",
+            "password": "mobile123",
+            "name": "Usuário Mobile",
+            "user_type": "employer",
+            "phone": "(11) 98765-4321",
+            "company": "Fazenda Mobile Ltda"
+        }
+        
+        success, response = self.run_test(
+            "Mobile User Registration",
+            "POST",
+            "register",
+            200,
+            data=mobile_user_data
+        )
+        
+        if not success or 'token' not in response:
+            print("❌ Failed to create mobile user")
+            return False
+            
+        mobile_token = response['token']
+        mobile_user = response['user']
+        print(f"✅ Mobile User Created: {mobile_user['id']}")
+        
+        # Step 2: Create mobile property as specified in review request
+        mobile_property_data = {
+            "name": "Fazenda Mobile",
+            "location": "São Paulo, Brasil",
+            "culture_age_years": 8,  # 8 years as specified
+            "total_area_hectares": 50.0,
+            "notes": "Propriedade para testes mobile - entrada de dados via app"
+        }
+        
+        success, response = self.run_test(
+            "Create Mobile Property",
+            "POST",
+            "bleeding-properties",
+            200,
+            data=mobile_property_data,
+            token=mobile_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create mobile property")
+            return False
+            
+        mobile_property_id = response['id']
+        print(f"✅ Mobile Property Created: {mobile_property_id}")
+        
+        # Step 3: Test GET /api/bleeding-records/{property_id} - should return empty array initially
+        success, response = self.run_test(
+            "Get Initial Records (Should be Empty)",
+            "GET",
+            f"bleeding-records/{mobile_property_id}",
+            200,
+            token=mobile_token
+        )
+        
+        if not success:
+            print("❌ Failed to get initial records")
+            return False
+            
+        if not isinstance(response, list) or len(response) != 0:
+            print(f"❌ Expected empty array, got: {response}")
+            return False
+            
+        print("✅ Initial records check passed - empty array returned")
+        
+        # Step 4: Test POST with Day 1 data - minimal fields (mobile-friendly)
+        day1_data = {
+            "property_id": mobile_property_id,
+            "date": "2025-01-20",
+            "sangria": True,  # Only sangria and production as specified
+            "producao_kg": 25.5,
+            # All other fields should use defaults (mobile-friendly)
+            "reposicao": 0,
+            "sangria_perdida": 0,
+            "fungicida": False,
+            "ethrel": False,
+            "chuva_mm": 0.0
+        }
+        
+        success, response = self.run_test(
+            "Create Day 1 Record (Mobile Minimal Data)",
+            "POST",
+            "bleeding-records",
+            200,
+            data=day1_data,
+            token=mobile_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create Day 1 record")
+            return False
+            
+        day1_record_id = response['id']
+        print(f"✅ Day 1 Record Created: {day1_record_id}")
+        print(f"   Sangria: {response.get('sangria')}, Produção: {response.get('producao_kg')} kg")
+        
+        # Step 5: Test POST with Day 2 data - different fields
+        day2_data = {
+            "property_id": mobile_property_id,
+            "date": "2025-01-21",
+            "sangria": False,  # No bleeding this day
+            "reposicao": 2,    # 2 replacements as specified
+            "chuva_mm": 10.2,  # Rain as specified
+            # Other fields use defaults
+            "sangria_perdida": 0,
+            "fungicida": False,
+            "ethrel": False,
+            "producao_kg": 0.0  # No production when no bleeding
+        }
+        
+        success, response = self.run_test(
+            "Create Day 2 Record (Mobile Different Fields)",
+            "POST",
+            "bleeding-records",
+            200,
+            data=day2_data,
+            token=mobile_token
+        )
+        
+        if not success or 'id' not in response:
+            print("❌ Failed to create Day 2 record")
+            return False
+            
+        day2_record_id = response['id']
+        print(f"✅ Day 2 Record Created: {day2_record_id}")
+        print(f"   Sangria: {response.get('sangria')}, Reposição: {response.get('reposicao')}, Chuva: {response.get('chuva_mm')} mm")
+        
+        # Step 6: Verify records were created correctly
+        success, response = self.run_test(
+            "Verify Records Created",
+            "GET",
+            f"bleeding-records/{mobile_property_id}",
+            200,
+            token=mobile_token
+        )
+        
+        if not success:
+            print("❌ Failed to get records after creation")
+            return False
+            
+        if not isinstance(response, list) or len(response) != 2:
+            print(f"❌ Expected 2 records, got: {len(response) if isinstance(response, list) else 'not a list'}")
+            return False
+            
+        print(f"✅ Records verification passed - {len(response)} records found")
+        
+        # Verify specific data
+        for record in response:
+            date = record.get('date')
+            if date == "2025-01-20":
+                if record.get('sangria') != True or record.get('producao_kg') != 25.5:
+                    print(f"❌ Day 1 data mismatch: sangria={record.get('sangria')}, producao_kg={record.get('producao_kg')}")
+                    return False
+                print("✅ Day 1 data verified correctly")
+            elif date == "2025-01-21":
+                if record.get('sangria') != False or record.get('reposicao') != 2 or record.get('chuva_mm') != 10.2:
+                    print(f"❌ Day 2 data mismatch: sangria={record.get('sangria')}, reposicao={record.get('reposicao')}, chuva_mm={record.get('chuva_mm')}")
+                    return False
+                print("✅ Day 2 data verified correctly")
+        
+        # Step 7: Test editing existing record (mobile user wants to update)
+        update_data = {
+            "sangria": True,  # Change from False to True
+            "producao_kg": 15.3,  # Add production
+            "observacoes": "Atualizado via mobile - sangria realizada no período da tarde"
+        }
+        
+        success, response = self.run_test(
+            "Update Day 2 Record (Mobile Edit)",
+            "PUT",
+            f"bleeding-records/{day2_record_id}",
+            200,
+            data=update_data,
+            token=mobile_token
+        )
+        
+        if not success:
+            print("❌ Failed to update record")
+            return False
+            
+        # Verify update worked
+        if response.get('sangria') != True or response.get('producao_kg') != 15.3:
+            print(f"❌ Update verification failed: sangria={response.get('sangria')}, producao_kg={response.get('producao_kg')}")
+            return False
+            
+        print("✅ Record update verified correctly")
+        print(f"   Updated: Sangria={response.get('sangria')}, Produção={response.get('producao_kg')} kg")
+        
+        # Step 8: Test with optional fields empty (mobile-friendly)
+        day3_data = {
+            "property_id": mobile_property_id,
+            "date": "2025-01-22",
+            "sangria": True,
+            "producao_kg": 30.0,
+            # Test with minimal required fields only
+        }
+        
+        success, response = self.run_test(
+            "Create Day 3 Record (Minimal Fields Only)",
+            "POST",
+            "bleeding-records",
+            200,
+            data=day3_data,
+            token=mobile_token
+        )
+        
+        if not success:
+            print("❌ Failed to create record with minimal fields")
+            return False
+            
+        print("✅ Minimal fields record created successfully")
+        
+        # Final verification
+        print("\n🎯 MOBILE USER SCENARIO SUMMARY:")
+        print("✅ User creation: SUCCESS")
+        print("✅ Property creation: SUCCESS") 
+        print("✅ Initial empty records check: SUCCESS")
+        print("✅ Day 1 record (sangria + production): SUCCESS")
+        print("✅ Day 2 record (no sangria + rain + replacements): SUCCESS")
+        print("✅ Records verification: SUCCESS")
+        print("✅ Record editing: SUCCESS")
+        print("✅ Minimal fields support: SUCCESS")
+        print("\n🔥 BACKEND FULLY SUPPORTS MOBILE DATA ENTRY!")
+        
+        return True
+
+def main():
+    print("🚀 Starting HeveaTalent API Testing...")
+    print("=" * 60)
+    
+    tester = HeveaTalentAPITester()
+    
+    # Test sequence - MOBILE SPECIFIC TEST FIRST
+    test_sequence = [
+        ("🔥 MOBILE USER COMPLETE FLOW TEST", tester.test_mobile_user_scenario_complete_flow),
+        ("Employer Registration", tester.test_employer_registration),
+        ("Professional Registration", tester.test_professional_registration),
+        ("Login Functionality", tester.test_login),
+        ("Get Current User", tester.test_get_current_user),
+        ("Create Job Posting", tester.test_create_job_posting),
+        ("Create Work Offer", tester.test_create_work_offer),
+        ("Get All Jobs", tester.test_get_jobs),
+        ("Get All Work Offers", tester.test_get_work_offers),
+        ("Get My Jobs", tester.test_get_my_jobs),
+        ("Get My Offers", tester.test_get_my_offers),
+        ("Unauthorized Access", tester.test_unauthorized_access),
+        ("Wrong User Type Access", tester.test_wrong_user_type_access),
+        # Bleeding Calendar Tests
+        ("Create Bleeding Property", tester.test_create_bleeding_property),
+        ("Get Bleeding Properties", tester.test_get_bleeding_properties),
+        ("Create Bleeding Record", tester.test_create_bleeding_record),
+        ("Create Multiple Bleeding Records", tester.test_create_multiple_bleeding_records),
+        ("Get Bleeding Records", tester.test_get_bleeding_records),
+        ("Get Bleeding Records by Month", tester.test_get_bleeding_records_by_month),
+        ("Update Bleeding Record", tester.test_update_bleeding_record),
+        ("Monthly Summary Calculation", tester.test_monthly_summary),
+        ("Bleeding Authorization", tester.test_bleeding_authorization),
+        ("Duplicate Record Prevention", tester.test_duplicate_record_prevention),
+        ("Delete Bleeding Record", tester.test_delete_bleeding_record),
+        # PIX Payment System Tests
+        ("Create Marketplace Item", tester.test_create_marketplace_item),
+        ("Create PIX Payment", tester.test_create_pix_payment),
+        ("Get Payment Status", tester.test_get_payment_status),
+        ("Payment Authorization", tester.test_payment_authorization),
+        ("Payment for Non-existent Item", tester.test_create_payment_for_nonexistent_item),
+        ("Payment for Already Featured Item", tester.test_create_payment_for_already_featured_item),
+        ("PIX Webhook Processing", tester.test_pix_webhook_simulation),
+        ("Payment Status After Webhook", tester.test_payment_status_after_webhook),
+        ("Featured Listing Activation", tester.test_featured_listing_activation),
+        ("List User Payments", tester.test_list_user_payments),
+        ("Webhook Security", tester.test_webhook_security),
+        ("Payment Validation", tester.test_payment_validation),
+    ]
+    
+    failed_tests = []
+    
+    for test_name, test_func in test_sequence:
+        print(f"\n{'='*20} {test_name} {'='*20}")
+        try:
+            if not test_func():
+                failed_tests.append(test_name)
+                print(f"❌ {test_name} FAILED")
+            else:
+                print(f"✅ {test_name} PASSED")
+        except Exception as e:
+            failed_tests.append(test_name)
+            print(f"❌ {test_name} FAILED with exception: {str(e)}")
+    
+    # Print final results
+    print(f"\n{'='*60}")
+    print(f"📊 FINAL RESULTS")
+    print(f"{'='*60}")
+    print(f"Total API calls: {tester.tests_run}")
+    print(f"Successful calls: {tester.tests_passed}")
+    print(f"Failed calls: {tester.tests_run - tester.tests_passed}")
+    print(f"Success rate: {(tester.tests_passed/tester.tests_run)*100:.1f}%")
+    
+    if failed_tests:
+        print(f"\n❌ Failed test categories:")
+        for test in failed_tests:
+            print(f"   - {test}")
+        return 1
+    else:
+        print(f"\n✅ All tests passed!")
+        return 0
+
 if __name__ == "__main__":
     sys.exit(main())
