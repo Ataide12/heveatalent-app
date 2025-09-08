@@ -1462,7 +1462,8 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
           <p className="text-sm font-medium text-gray-700">Contato:</p>
           <p className="text-sm text-gray-600">{item.contact_info}</p>
           {isOwner && (
-            <div className="flex space-x-2 mt-3">
+            <div className="flex flex-wrap gap-2 mt-3">
+              <EditProductDialog item={item} onUpdate={onUpdate} />
               {!isFeatured && (
                 <Button 
                   size="sm" 
