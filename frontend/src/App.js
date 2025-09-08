@@ -1801,7 +1801,7 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 placeholder="0"
                 min="0"
               />
-              {formData.reposicao > 0 && (
+              {formData.reposicao && parseInt(formData.reposicao) > 0 && (
                 <div>
                   <Label className="text-sm">📍 Talhão/Lote das Reposições</Label>
                   <Input
