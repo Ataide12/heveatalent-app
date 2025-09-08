@@ -152,14 +152,29 @@ class HeveaTalentAchievementsAPITester:
             )
             
             if success and 'token' in response:
+                token = response['token']
+                
+                # Subscribe to the appropriate plan
+                if employer['plan'] != 'emp_basic':  # Basic is default, no need to subscribe
+                    plan_success, plan_response = self.run_test(
+                        f"Subscribe {employer['name']} to {employer['plan']}",
+                        "POST",
+                        f"subscribe/{employer['plan']}",
+                        200,
+                        token=token
+                    )
+                    
+                    if not plan_success:
+                        print(f"❌ Failed to subscribe {employer['name']} to {employer['plan']}")
+                
                 if i == 0:
-                    self.employer_basic_token = response['token']
+                    self.employer_basic_token = token
                 elif i == 1:
-                    self.employer_professional_token = response['token']
+                    self.employer_professional_token = token
                 elif i == 2:
-                    self.employer_premium_token = response['token']
+                    self.employer_premium_token = token
                 elif i == 3:
-                    self.employer_enterprise_token = response['token']
+                    self.employer_enterprise_token = token
                     
                 print(f"✅ {employer['name']} created with plan {employer['plan']}")
             else:
