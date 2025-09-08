@@ -1023,6 +1023,19 @@ def main():
         ("Bleeding Authorization", tester.test_bleeding_authorization),
         ("Duplicate Record Prevention", tester.test_duplicate_record_prevention),
         ("Delete Bleeding Record", tester.test_delete_bleeding_record),
+        # PIX Payment System Tests
+        ("Create Marketplace Item", tester.test_create_marketplace_item),
+        ("Create PIX Payment", tester.test_create_pix_payment),
+        ("Get Payment Status", tester.test_get_payment_status),
+        ("Payment Authorization", tester.test_payment_authorization),
+        ("Payment for Non-existent Item", tester.test_create_payment_for_nonexistent_item),
+        ("Payment for Already Featured Item", tester.test_create_payment_for_already_featured_item),
+        ("PIX Webhook Processing", tester.test_pix_webhook_simulation),
+        ("Payment Status After Webhook", tester.test_payment_status_after_webhook),
+        ("Featured Listing Activation", tester.test_featured_listing_activation),
+        ("List User Payments", tester.test_list_user_payments),
+        ("Webhook Security", tester.test_webhook_security),
+        ("Payment Validation", tester.test_payment_validation),
     ]
     
     failed_tests = []
