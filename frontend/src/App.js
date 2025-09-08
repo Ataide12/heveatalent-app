@@ -2239,38 +2239,50 @@ const BleedingCalendarDashboard = () => {
           <CardTitle>Seleção de Propriedade</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-3 gap-4">
-            <div>
-              <Label>Propriedade</Label>
-              <Select value={selectedProperty?.id || ""} onValueChange={(value) => {
-                const property = properties.find(p => p.id === value);
-                setSelectedProperty(property);
-              }}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione uma propriedade" />
-                </SelectTrigger>
-                <SelectContent>
-                  {properties.map(property => (
-                    <SelectItem key={property.id} value={property.id}>
-                      {property.name} - {property.culture_age_years} anos
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {properties.length === 0 ? (
+            <div className="text-center py-8 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <div className="text-4xl mb-4">🌱</div>
+              <h3 className="text-lg font-semibold text-yellow-800 mb-2">Nenhuma propriedade cadastrada</h3>
+              <p className="text-yellow-700 mb-4">Crie sua primeira propriedade para começar a usar o calendário de sangria</p>
+              <Button onClick={() => setShowPropertyForm(true)} className="bg-green-600 hover:bg-green-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Criar Primeira Propriedade
+              </Button>
             </div>
-            <div>
-              <Label>Mês/Ano</Label>
-              <Input 
-                type="month" 
-                value={currentMonth}
-                onChange={(e) => setCurrentMonth(e.target.value)}
-              />
+          ) : (
+            <div className="grid md:grid-cols-3 gap-4">
+              <div>
+                <Label>Propriedade</Label>
+                <Select value={selectedProperty?.id || ""} onValueChange={(value) => {
+                  const property = properties.find(p => p.id === value);
+                  setSelectedProperty(property);
+                }}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma propriedade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {properties.map(property => (
+                      <SelectItem key={property.id} value={property.id}>
+                        {property.name} - {property.culture_age_years} anos
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Mês/Ano</Label>
+                <Input 
+                  type="month" 
+                  value={currentMonth}
+                  onChange={(e) => setCurrentMonth(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>Localização</Label>
+                <p className="text-sm text-gray-600 mt-2">{selectedProperty?.location || "Selecione uma propriedade"}</p>
+              </div>
             </div>
-            <div>
-              <Label>Localização</Label>
-              <p className="text-sm text-gray-600 mt-2">{selectedProperty?.location || "Selecione uma propriedade"}</p>
-            </div>
-          </div>
+          )}
         </CardContent>
       </Card>
 
