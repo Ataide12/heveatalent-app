@@ -1338,7 +1338,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
-# Simple Rating Component
+// Simple Rating Component
 const SimpleRating = ({ professionalId, onRated }) => {
   const [rating, setRating] = useState(0);
   const [loading, setLoading] = useState(false);
