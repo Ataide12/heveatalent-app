@@ -195,11 +195,13 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.1"
-  test_sequence: 1
+  version: "1.2"
+  test_sequence: 2
   run_ui: false
-  last_backend_test: "2025-09-08T14:39:43Z"
+  last_backend_test: "2025-09-08T16:35:25Z"
   backend_test_status: "all_passed"
+  user_problems_tested: true
+  user_problems_status: "all_fixed"
 
 test_plan:
   - task: "Implementar Sistema PIX para Featured Listings"
