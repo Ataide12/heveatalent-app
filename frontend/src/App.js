@@ -125,6 +125,8 @@ const AchievementsList = ({ achievements = [] }) => {
 
 // Landing page
 const LandingPage = () => {
+  const { t } = useTranslation();
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
       {/* Header */}
@@ -136,7 +138,8 @@ const LandingPage = () => {
             </div>
             <h1 className="text-2xl font-bold text-green-800">HeveaTalent</h1>
           </div>
-          <div className="space-x-4">
+          <div className="flex items-center space-x-4">
+            <LanguageSelector />
             <LoginDialog />
             <RegisterDialog />
           </div>
