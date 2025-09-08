@@ -1731,29 +1731,45 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
         
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Sangria and Production */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={formData.sangria}
-                  onChange={(e) => setFormData({...formData, sangria: e.target.checked})}
-                  className="mr-2"
-                />
+          <div className="space-y-4">
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={formData.sangria}
+                onChange={(e) => setFormData({...formData, sangria: e.target.checked})}
+                className="w-4 h-4"
+                id="sangria-checkbox"
+              />
+              <Label htmlFor="sangria-checkbox" className="text-base font-medium">
                 🔪 Sangria Realizada
               </Label>
             </div>
-            <div>
-              <Label>📦 Produção (kg)</Label>
-              <Input
-                type="number"
-                step="0.1"
-                value={formData.producao_kg}
-                onChange={(e) => setFormData({...formData, producao_kg: parseFloat(e.target.value) || 0})}
-                disabled={!formData.sangria}
-                placeholder="0.0"
-              />
-            </div>
+            
+            {formData.sangria && (
+              <div className="grid grid-cols-1 gap-4 pl-6 border-l-2 border-green-200 bg-green-50 p-3 rounded">
+                <div>
+                  <Label>📍 Talhão/Lote Trabalhado *</Label>
+                  <Input
+                    type="text"
+                    value={formData.talhao_lote}
+                    onChange={(e) => setFormData({...formData, talhao_lote: e.target.value})}
+                    placeholder="Ex: Talhão A1, Lote 3, Seção Norte..."
+                    required={formData.sangria}
+                  />
+                  <p className="text-xs text-gray-600 mt-1">Especifique qual área da propriedade foi trabalhada</p>
+                </div>
+                <div>
+                  <Label>📦 Produção (kg)</Label>
+                  <Input
+                    type="number"
+                    step="0.1"
+                    value={formData.producao_kg}
+                    onChange={(e) => setFormData({...formData, producao_kg: parseFloat(e.target.value) || 0})}
+                    placeholder="0.0"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Reposition and Lost */}
