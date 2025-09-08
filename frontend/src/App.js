@@ -1316,7 +1316,16 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
     new Date(item.featured_until) > new Date();
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className={`hover:shadow-md transition-shadow ${isFeatured ? 'ring-2 ring-orange-400 bg-gradient-to-br from-orange-50 to-yellow-50' : ''}`}>
+      {/* Featured Badge */}
+      {isFeatured && (
+        <div className="absolute top-2 left-2 z-10">
+          <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white animate-pulse">
+            🔥 DESTAQUE
+          </Badge>
+        </div>
+      )}
+      
       {/* Product Images */}
       {item.images && item.images.length > 0 && (
         <div className="relative h-48 overflow-hidden rounded-t-lg">
@@ -1339,18 +1348,27 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
       <CardHeader>
         <div className="flex justify-between items-start">
           <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-              <IconComponent className="w-4 h-4 text-green-600" />
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isFeatured ? 'bg-orange-100' : 'bg-green-100'}`}>
+              <IconComponent className={`w-4 h-4 ${isFeatured ? 'text-orange-600' : 'text-green-600'}`} />
             </div>
             <div>
-              <CardTitle className="text-lg">{item.title}</CardTitle>
-              <Badge variant="outline" className="mt-1">
-                {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
-              </Badge>
+              <CardTitle className={`text-lg ${isFeatured ? 'text-orange-900' : ''}`}>{item.title}</CardTitle>
+              <div className="flex space-x-2 mt-1">
+                <Badge variant="outline">
+                  {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
+                </Badge>
+                {isFeatured && (
+                  <Badge className="bg-orange-100 text-orange-700 text-xs">
+                    Até {new Date(item.featured_until).toLocaleDateString('pt-BR')}
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-green-600">R$ {item.price.toLocaleString('pt-BR')}</p>
+            <p className={`text-2xl font-bold ${isFeatured ? 'text-orange-600' : 'text-green-600'}`}>
+              R$ {item.price.toLocaleString('pt-BR')}
+            </p>
             <Badge variant={item.condition === 'novo' ? 'default' : 'secondary'}>
               {item.condition.charAt(0).toUpperCase() + item.condition.slice(1)}
             </Badge>
