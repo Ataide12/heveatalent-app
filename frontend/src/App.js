@@ -65,11 +65,11 @@ const useAuth = () => React.useContext(AuthContext);
 // Seal level component
 const SealBadge = ({ sealLevel, className = "" }) => {
   const sealConfig = {
-    black: { label: "Não Avaliado", color: "bg-black text-white" },
-    white: { label: "Iniciante", color: "bg-gray-100 text-gray-800 border border-gray-300" },
-    orange: { label: "Mediano", color: "bg-orange-500 text-white" },
-    red: { label: "Precisa Reciclagem", color: "bg-red-500 text-white" },
-    green: { label: "Excelente", color: "bg-green-500 text-white" }
+    black: { label: "Novo na Plataforma", color: "bg-slate-600 text-white", description: "Bem-vindo! Complete seu perfil para avaliações" },
+    white: { label: "Em Desenvolvimento", color: "bg-blue-100 text-blue-700 border border-blue-200", description: "Profissional em crescimento" },
+    orange: { label: "Qualificado", color: "bg-orange-500 text-white", description: "Profissional experiente" },
+    red: { label: "Em Capacitação", color: "bg-amber-500 text-white", description: "Aprimorando habilidades" },
+    green: { label: "Especialista Certificado", color: "bg-green-500 text-white", description: "Profissional de excelência" }
   };
 
   const config = sealConfig[sealLevel] || sealConfig.black;
