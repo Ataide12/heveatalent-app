@@ -1630,8 +1630,14 @@ def main():
     
     tester = HeveaTalentAPITester()
     
-    # Test sequence
+    # Test sequence - SPECIFIC USER PROBLEM TESTS FIRST
     test_sequence = [
+        # ========== SPECIFIC TESTS FOR USER REPORTED PROBLEMS ==========
+        ("🔥 TALHÃO/LOTE FIELD FUNCTIONALITY", tester.test_talhao_lote_field_functionality),
+        ("🔥 RECORD DELETION FUNCTIONALITY", tester.test_record_deletion_functionality),
+        ("🔥 EDIT WITH TALHÃO/LOTE FIELD", tester.test_edit_with_talhao_lote_field),
+        ("🔥 DELETION AUTHORIZATION", tester.test_deletion_authorization),
+        # ========== GENERAL TESTS ==========
         ("Employer Registration", tester.test_employer_registration),
         ("Professional Registration", tester.test_professional_registration),
         ("Login Functionality", tester.test_login),
