@@ -63,6 +63,34 @@ function AuthProvider({ children }) {
 
 const useAuth = () => React.useContext(AuthContext);
 
+// Language Selector Component
+const LanguageSelector = () => {
+  const { currentLanguage, changeLanguage } = useTranslation();
+  
+  const languages = [
+    { code: 'pt', name: 'Português', flag: '🇧🇷' },
+    { code: 'en', name: 'English', flag: '🇺🇸' },
+    { code: 'es', name: 'Español', flag: '🇪🇸' }
+  ];
+  
+  return (
+    <Select value={currentLanguage} onValueChange={changeLanguage}>
+      <SelectTrigger className="w-32">
+        <SelectValue>
+          {languages.find(lang => lang.code === currentLanguage)?.flag} {languages.find(lang => lang.code === currentLanguage)?.code.toUpperCase()}
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {languages.map(lang => (
+          <SelectItem key={lang.code} value={lang.code}>
+            {lang.flag} {lang.name}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
+
 // Seal level component
 // Achievement Badge Component - Simple and Positive
 const AchievementBadge = ({ type = "active", className = "" }) => {
