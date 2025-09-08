@@ -1899,6 +1899,238 @@ const EditProductDialog = ({ item, onUpdate }) => {
   );
 };
 
+// Bleeding Calendar Dashboard
+const BleedingCalendarDashboard = () => {
+  const [properties, setProperties] = useState([]);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [currentMonth, setCurrentMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
+  const [activities, setActivities] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [showPropertyForm, setShowPropertyForm] = useState(false);
+
+  useEffect(() => {
+    loadProperties();
+  }, []);
+
+  useEffect(() => {
+    if (selectedProperty) {
+      loadActivities();
+      loadSummary();
+    }
+  }, [selectedProperty, currentMonth]);
+
+  const loadProperties = async () => {
+    try {
+      const response = await axios.get(`${API}/bleeding-properties`);
+      setProperties(response.data);
+      if (response.data.length > 0 && !selectedProperty) {
+        setSelectedProperty(response.data[0]);
+      }
+    } catch (error) {
+      console.error("Error loading properties:", error);
+    }
+  };
+
+  const loadActivities = async () => {
+    if (!selectedProperty) return;
+    try {
+      const response = await axios.get(`${API}/bleeding-activities/${selectedProperty.id}?month=${currentMonth}`);
+      setActivities(response.data);
+    } catch (error) {
+      console.error("Error loading activities:", error);
+    }
+  };
+
+  const loadSummary = async () => {
+    if (!selectedProperty) return;
+    try {
+      const response = await axios.get(`${API}/bleeding-activities/${selectedProperty.id}/summary?month=${currentMonth}`);
+      setSummary(response.data);
+    } catch (error) {
+      console.error("Error loading summary:", error);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold flex items-center">
+          <Calendar className="w-6 h-6 mr-2" />
+          Calendário de Sangria - Heveicultura
+        </h2>
+        <Button onClick={() => setShowPropertyForm(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Nova Propriedade
+        </Button>
+      </div>
+
+      {/* Property Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Seleção de Propriedade</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <Label>Propriedade</Label>
+              <Select value={selectedProperty?.id || ""} onValueChange={(value) => {
+                const property = properties.find(p => p.id === value);
+                setSelectedProperty(property);
+              }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma propriedade" />
+                </SelectTrigger>
+                <SelectContent>
+                  {properties.map(property => (
+                    <SelectItem key={property.id} value={property.id}>
+                      {property.name} - {property.culture_age_years} anos
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Mês/Ano</Label>
+              <Input 
+                type="month" 
+                value={currentMonth}
+                onChange={(e) => setCurrentMonth(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>Resumo do Mês</Label>
+              <div className="p-2 bg-green-50 rounded border">
+                <p className="text-sm font-medium">
+                  📊 Total Recolhido: <span className="text-green-600">{summary?.total_weight_kg || 0} kg</span>
+                </p>
+                <p className="text-xs text-gray-600">
+                  {summary?.total_collections || 0} coletas realizadas
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          {selectedProperty && (
+            <div className="mt-4 p-3 bg-blue-50 rounded">
+              <p className="text-sm"><strong>Propriedade:</strong> {selectedProperty.name}</p>
+              <p className="text-sm"><strong>Localização:</strong> {selectedProperty.location}</p>
+              <p className="text-sm"><strong>Idade da Cultura:</strong> {selectedProperty.culture_age_years} anos</p>
+              {selectedProperty.total_area_hectares && (
+                <p className="text-sm"><strong>Área:</strong> {selectedProperty.total_area_hectares} hectares</p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {selectedProperty && <BleedingCalendarView property={selectedProperty} month={currentMonth} activities={activities} onUpdate={loadActivities} />}
+      
+      {showPropertyForm && (
+        <PropertyFormDialog 
+          open={showPropertyForm} 
+          onClose={() => setShowPropertyForm(false)}
+          onUpdate={loadProperties}
+        />
+      )}
+    </div>
+  );
+};
+
+// Property Creation Dialog
+const PropertyFormDialog = ({ open, onClose, onUpdate }) => {
+  const [formData, setFormData] = useState({
+    name: '', location: '', culture_age_years: '', total_area_hectares: '', notes: ''
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const submitData = {
+        ...formData,
+        culture_age_years: parseInt(formData.culture_age_years),
+        total_area_hectares: formData.total_area_hectares ? parseFloat(formData.total_area_hectares) : null
+      };
+      await axios.post(`${API}/bleeding-properties`, submitData);
+      onUpdate();
+      onClose();
+      setFormData({name: '', location: '', culture_age_years: '', total_area_hectares: '', notes: ''});
+      alert("Propriedade criada com sucesso!");
+    } catch (error) {
+      alert("Erro ao criar propriedade: " + (error.response?.data?.detail || error.message));
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Nova Propriedade - Heveicultura</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label>Nome da Propriedade *</Label>
+            <Input 
+              value={formData.name} 
+              onChange={(e) => setFormData({...formData, name: e.target.value})} 
+              required 
+              placeholder="Ex: Fazenda São José"
+            />
+          </div>
+          <div>
+            <Label>Localização *</Label>
+            <Input 
+              value={formData.location} 
+              onChange={(e) => setFormData({...formData, location: e.target.value})} 
+              required 
+              placeholder="Ex: Acre, AC - Zona Rural"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label>Idade da Cultura (anos) *</Label>
+              <Input 
+                type="number" 
+                value={formData.culture_age_years} 
+                onChange={(e) => setFormData({...formData, culture_age_years: e.target.value})} 
+                required 
+                placeholder="Ex: 15"
+              />
+            </div>
+            <div>
+              <Label>Área Total (hectares)</Label>
+              <Input 
+                type="number" 
+                step="0.1"
+                value={formData.total_area_hectares} 
+                onChange={(e) => setFormData({...formData, total_area_hectares: e.target.value})} 
+                placeholder="Ex: 300.5"
+              />
+            </div>
+          </div>
+          <div>
+            <Label>Observações</Label>
+            <Textarea 
+              value={formData.notes} 
+              onChange={(e) => setFormData({...formData, notes: e.target.value})} 
+              placeholder="Informações adicionais sobre a propriedade..."
+              rows={2}
+            />
+          </div>
+          <div className="flex space-x-2">
+            <Button type="submit" disabled={loading} className="flex-1">
+              {loading ? "Criando..." : "Criar Propriedade"}
+            </Button>
+            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
