@@ -1237,7 +1237,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
     propriedades: Home,
     ferramentas: Wrench,
     insumos: Package,
-    defensivos: Spray,
+    defensivos: Zap,
     maquinaria: Truck
   };
 
