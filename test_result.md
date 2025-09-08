@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Completar o Calendário de Sangria com colunas específicas (Sangria, Reposição, Sangria Perdida, Fungicida, Ethrel, Atividade Extra, Chuva, Produção) e soma inteligente mensal para Chuva, Produção, Sangria e Reposição. Implementar integração PIX para Featured Listings no marketplace."
+user_problem_statement: "1. Confirmar deploy PWA da plataforma. 2. Reestruturar planos de monetização: Para PROFISSIONAIS (mais acessível) - Gratuito Permanente com recursos completos + Premium R$ 9,90/mês; Para PROPRIETÁRIOS - planos mensais e anuais escalonados (Básico Gratuito, Profissional R$ 29,90/mês, Premium R$ 59,90/mês, Empresarial R$ 149,90/mês) com economia de 16% no anual."
 
 backend:
   - task: "Corrigir inconsistências nos modelos do Calendário de Sangria"
