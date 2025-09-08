@@ -516,12 +516,12 @@ async def get_bleeding_summary(property_id: str, month: str, current_user_id: st
         "property": BleedingProperty(**property_doc)
     }
 
-@api_router.delete("/bleeding-activities/{activity_id}")
-async def delete_bleeding_activity(activity_id: str, current_user_id: str = Depends(get_current_user)):
-    result = await db.bleeding_activities.delete_one({"id": activity_id, "user_id": current_user_id})
+@api_router.delete("/bleeding-records/{record_id}")
+async def delete_bleeding_record(record_id: str, current_user_id: str = Depends(get_current_user)):
+    result = await db.bleeding_records.delete_one({"id": record_id, "user_id": current_user_id})
     if result.deleted_count == 0:
-        raise HTTPException(status_code=404, detail="Activity not found or not authorized")
-    return {"message": "Activity deleted successfully"}
+        raise HTTPException(status_code=404, detail="Record not found or not authorized")
+    return {"message": "Record deleted successfully"}
 
 # Marketplace Routes
 @api_router.post("/marketplace", response_model=MarketplaceItem)
