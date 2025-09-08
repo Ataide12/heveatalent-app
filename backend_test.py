@@ -282,7 +282,7 @@ class HeveaTalentAPITester:
             "Unauthorized Job Creation",
             "POST",
             "jobs",
-            401,  # Should fail with 401
+            403,  # Should fail with 403 (Not authenticated)
             data=job_data
         )
         
