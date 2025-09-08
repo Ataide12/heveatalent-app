@@ -178,14 +178,14 @@ const LandingPage = () => {
             </div>
             <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
               <img 
-                src="https://images.pexels.com/photos/8939267/pexels-photo-8939267.jpeg" 
-                alt="Gestão digital de seringal" 
+                src="https://images.pexels.com/photos/9450008/pexels-photo-9450008.jpeg" 
+                alt="Coleta de látex com gestão profissional" 
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-semibold">Gestão Digital</h3>
-                <p className="text-sm opacity-90">Tecnologia no campo</p>
+                <h3 className="font-semibold">Gestão Profissional</h3>
+                <p className="text-sm opacity-90">Técnicas avançadas</p>
               </div>
             </div>
           </div>
