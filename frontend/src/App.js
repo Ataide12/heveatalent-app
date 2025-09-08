@@ -1391,14 +1391,24 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
           <p className="text-sm font-medium text-gray-700">Contato:</p>
           <p className="text-sm text-gray-600">{item.contact_info}</p>
           {isOwner && (
-            <Button 
-              variant="destructive" 
-              size="sm" 
-              className="mt-2"
-              onClick={handleDelete}
-            >
-              Remover Anúncio
-            </Button>
+            <div className="flex space-x-2 mt-3">
+              {!isFeatured && (
+                <Button 
+                  size="sm" 
+                  className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                  onClick={handleFeature}
+                >
+                  🔥 Destacar - R$ 39,90
+                </Button>
+              )}
+              <Button 
+                variant="destructive" 
+                size="sm"
+                onClick={handleDelete}
+              >
+                Remover
+              </Button>
+            </div>
           )}
         </div>
       </CardContent>
