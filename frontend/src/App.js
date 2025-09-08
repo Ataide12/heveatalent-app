@@ -2468,7 +2468,7 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
               {monthDays.map(({ date, day, record }) => (
                 <tr key={date} className="hover:bg-gray-50">
                   <td className="border border-gray-300 p-2 font-medium">{day}</td>
-                  {editingRecord === record?.id ? (
+                  {editingRecord === record?.id || (editingRecord === 'new' && !record) ? (
                     // Editing mode
                     <>
                       <td className="border border-gray-300 p-2">
