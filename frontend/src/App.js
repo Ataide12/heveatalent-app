@@ -178,13 +178,14 @@ const LandingPage = () => {
             </div>
             <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
               <img 
-                src="https://images.unsplash.com/photo-1723540561412-002d352416f0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwzfHxhZ3JpY3VsdHVyZSUyMHByb2Zlc3Npb25hbHN8ZW58MHx8fHwxNzU3Mjg5NzU1fDA&ixlib=rb-4.1.0&q=85" 
-                alt="Profissionais agrícolas" 
+                src="https://images.pexels.com/photos/8939267/pexels-photo-8939267.jpeg" 
+                alt="Gestão digital de seringal" 
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-semibold">Gestão Profissional</h3>
+                <h3 className="font-semibold">Gestão Digital</h3>
+                <p className="text-sm opacity-90">Tecnologia no campo</p>
               </div>
             </div>
           </div>
