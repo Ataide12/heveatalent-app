@@ -231,6 +231,7 @@ class MarketplaceItem(BaseModel):
     location: str
     contact_info: str
     images: Optional[List[str]] = []
+    videos: Optional[List[str]] = []  # Support for videos
     condition: str  # "novo", "usado", "seminovo"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_active: bool = True
