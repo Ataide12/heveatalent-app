@@ -2284,9 +2284,8 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
       
       {showPropertyForm && (
         <PropertyFormDialog 
-          open={showPropertyForm} 
           onClose={() => setShowPropertyForm(false)}
-          onUpdate={loadProperties}
+          onSave={loadProperties}
         />
       )}
     </div>
