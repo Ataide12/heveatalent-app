@@ -375,7 +375,51 @@ class BleedingDayRecordUpdate(BaseModel):
     producao_kg: Optional[float] = None
     observacoes: Optional[str] = None
 
-# Achievement System - Simple and Functional 
+# PIX Payment Models
+class PixPaymentCreate(BaseModel):
+    item_id: str
+    amount: float = 39.90  # Fixed price for featured listing
+    customer_name: str
+    customer_email: str
+    customer_document: str  # CPF or CNPJ
+    days: int = 15  # Featured duration
+
+class PixPayment(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    item_id: str
+    amount: float
+    currency: str = "BRL"
+    status: str = "pending"  # pending, paid, expired, failed
+    payment_method: str = "pix"
+    pix_qr_code: Optional[str] = None
+    pix_qr_code_base64: Optional[str] = None
+    pix_code: Optional[str] = None
+    external_payment_id: Optional[str] = None
+    expires_at: datetime
+    paid_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    customer_info: dict = {}
+    webhook_events: List[dict] = []
+
+class PixPaymentResponse(BaseModel):
+    payment_id: str
+    status: str
+    amount: float
+    currency: str
+    qr_code: str
+    qr_code_base64: str
+    pix_code: str
+    expires_at: datetime
+    payment_url: Optional[str] = None
+
+class PixWebhookEvent(BaseModel):
+    event_type: str
+    payment_id: str
+    status: str
+    external_payment_id: str
+    paid_at: Optional[datetime] = None
+    amount: Optional[float] = None 
 @api_router.post("/rate-professional")
 async def rate_professional(professional_id: str, rating: int, current_user_id: str = Depends(get_current_user)):
     # Only employers can rate
