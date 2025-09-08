@@ -996,7 +996,31 @@ const JobCard = ({ job, showEmployer = true, isOwner = false, onUpdate }) => {
 };
 
 // Work Offer Card Component
-const WorkOfferCard = ({ offer }) => {
+const WorkOfferCard = ({ offer, isOwner = false, onUpdate }) => {
+  const handleDeleteOffer = async () => {
+    if (window.confirm("Tem certeza que deseja excluir esta oferta de trabalho? Esta ação não pode ser desfeita.")) {
+      try {
+        await axios.delete(`${API}/work-offers/${offer.id}`);
+        if (onUpdate) onUpdate();
+        alert("Oferta excluída com sucesso!");
+      } catch (error) {
+        alert("Erro ao excluir oferta: " + (error.response?.data?.detail || error.message));
+      }
+    }
+  };
+
+  const handleDeactivateOffer = async () => {
+    if (window.confirm("Deseja desativar esta oferta? Ela ficará oculta mas não será excluída permanentemente.")) {
+      try {
+        await axios.put(`${API}/work-offers/${offer.id}/deactivate`);
+        if (onUpdate) onUpdate();
+        alert("Oferta desativada com sucesso!");
+      } catch (error) {
+        alert("Erro ao desativar oferta: " + (error.response?.data?.detail || error.message));
+      }
+    }
+  };
+
   return (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader>
@@ -1025,6 +1049,26 @@ const WorkOfferCard = ({ offer }) => {
           <h4 className="font-medium">Habilidades:</h4>
           <p className="text-sm text-gray-600">{offer.skills}</p>
         </div>
+        
+        {/* Owner Actions */}
+        {isOwner && (
+          <div className="mt-4 pt-4 border-t flex space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={handleDeactivateOffer}
+            >
+              📴 Desativar
+            </Button>
+            <Button 
+              variant="destructive" 
+              size="sm"
+              onClick={handleDeleteOffer}
+            >
+              🗑️ Excluir
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
