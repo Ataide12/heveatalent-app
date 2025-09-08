@@ -1704,7 +1704,14 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
     setLoading(true);
     
     try {
-      const submitData = { ...formData };
+      // Convert string values to numbers for submission
+      const submitData = {
+        ...formData,
+        reposicao: parseInt(formData.reposicao) || 0,
+        sangria_perdida: parseInt(formData.sangria_perdida) || 0,
+        chuva_mm: parseFloat(formData.chuva_mm) || 0,
+        producao_kg: parseFloat(formData.producao_kg) || 0
+      };
       
       if (existingRecord) {
         // Update existing record
