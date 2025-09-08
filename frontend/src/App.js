@@ -2881,27 +2881,27 @@ const BleedingCalendarDashboard = () => {
 
       {/* Monthly Summary */}
       {summary && (
-        <Card>
+        <Card className="hevea-card mb-6">
           <CardHeader>
-            <CardTitle>Resumo Mensal Inteligente</CardTitle>
+            <CardTitle style={{color: 'var(--hevea-green)'}}>📊 Resumo Mensal Inteligente</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">{summary.summary.total_chuva_mm}mm</div>
-                <div className="text-sm text-blue-800">Total Chuva</div>
+              <div className="hevea-metric-card">
+                <div className="text-2xl font-bold" style={{color: 'var(--hevea-rain)'}}>{summary.summary.total_chuva_mm}mm</div>
+                <div className="text-sm text-gray-600">🌧️ Total Chuva</div>
               </div>
-              <div className="text-center p-4 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-600">{summary.summary.total_producao_kg}kg</div>
-                <div className="text-sm text-green-800">Total Produção</div>
+              <div className="hevea-metric-card">
+                <div className="text-2xl font-bold" style={{color: 'var(--hevea-production)'}}>{summary.summary.total_producao_kg}kg</div>
+                <div className="text-sm text-gray-600">📦 Total Produção</div>
               </div>
-              <div className="text-center p-4 bg-red-50 rounded-lg">
-                <div className="text-2xl font-bold text-red-600">{summary.summary.total_sangria_dias}</div>
-                <div className="text-sm text-red-800">Dias de Sangria</div>
+              <div className="hevea-metric-card">
+                <div className="text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>{summary.summary.total_sangria_dias}</div>
+                <div className="text-sm text-gray-600">🔪 Dias de Sangria</div>
               </div>
-              <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">{summary.summary.total_reposicao}</div>
-                <div className="text-sm text-orange-800">Total Reposições</div>
+              <div className="hevea-metric-card">
+                <div className="text-2xl font-bold" style={{color: 'var(--hevea-earth)'}}>{summary.summary.total_reposicao}</div>
+                <div className="text-sm text-gray-600">🔄 Total Reposições</div>
               </div>
             </div>
           </CardContent>
