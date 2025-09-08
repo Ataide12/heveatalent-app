@@ -1094,7 +1094,8 @@ const MarketplaceBrowser = ({ items }) => {
     { value: "ferramentas", label: "Ferramentas", icon: Wrench },
     { value: "insumos", label: "Insumos", icon: Package },
     { value: "defensivos", label: "Defensivos", icon: Zap },
-    { value: "maquinaria", label: "Maquinaria", icon: Truck }
+    { value: "maquinaria", label: "Maquinaria", icon: Truck },
+    { value: "outros", label: "Outros", icon: MoreHorizontal }
   ];
 
   const filteredItems = selectedCategory === "all" 
