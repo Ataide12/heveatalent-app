@@ -2949,6 +2949,7 @@ const BleedingCalendarDashboard = () => {
 
 // Bleeding Daily Table Component - Mobile Optimized
 const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
+  const [calendarView, setCalendarView] = useState('calendar'); // calendar or table
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
   const [showRecordForm, setShowRecordForm] = useState(false);
