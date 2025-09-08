@@ -352,8 +352,8 @@ const RegisterDialog = () => {
             />
           </div>
           <div>
-            <Label htmlFor="user_type">Tipo de Usuário</Label>
-            <Select value={formData.user_type} onValueChange={(value) => setFormData({...formData, user_type: value})}>
+            <Label htmlFor="user_type">Tipo de Usuário *</Label>
+            <Select value={formData.user_type} onValueChange={(value) => setFormData({...formData, user_type: value})} required>
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o tipo" />
               </SelectTrigger>
