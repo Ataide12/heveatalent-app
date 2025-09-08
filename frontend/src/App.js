@@ -1503,86 +1503,126 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
-// Simple Media Upload Component
-const MediaUploader = ({ onFilesChange }) => {
-  const [files, setFiles] = useState([]);
+// Simple Image Manager Component
+const ImageManager = ({ images = [], onImagesChange }) => {
+  const [imageUrls, setImageUrls] = useState(images);
+  const [newImageUrl, setNewImageUrl] = useState('');
 
-  const handleFileSelect = (e) => {
-    const selectedFiles = Array.from(e.target.files);
-    const validFiles = selectedFiles.filter(file => {
-      const isImage = file.type.startsWith('image/');
-      const isVideo = file.type.startsWith('video/');
-      return isImage || isVideo;
-    });
-
-    if (validFiles.length > 0) {
-      setFiles(validFiles);
-      // Convert to data URLs for preview
-      const fileUrls = validFiles.map(file => URL.createObjectURL(file));
-      onFilesChange(fileUrls);
+  const addImage = () => {
+    if (newImageUrl.trim()) {
+      const updatedImages = [...imageUrls, newImageUrl.trim()];
+      setImageUrls(updatedImages);
+      onImagesChange(updatedImages);
+      setNewImageUrl('');
     }
   };
 
-  const removeFile = (index) => {
-    const updatedFiles = files.filter((_, i) => i !== index);
-    setFiles(updatedFiles);
-    const fileUrls = updatedFiles.map(file => URL.createObjectURL(file));
-    onFilesChange(fileUrls);
+  const removeImage = (index) => {
+    const updatedImages = imageUrls.filter((_, i) => i !== index);
+    setImageUrls(updatedImages);
+    onImagesChange(updatedImages);
+  };
+
+  const clearAllImages = () => {
+    setImageUrls([]);
+    onImagesChange([]);
   };
 
   return (
     <div className="space-y-4">
-      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400">
-        <input
-          type="file"
-          multiple
-          accept="image/*,video/*"
-          onChange={handleFileSelect}
-          className="hidden"
-          id="media-upload"
-        />
-        <label htmlFor="media-upload" className="cursor-pointer">
-          <div className="flex flex-col items-center space-y-2">
-            <ShoppingCart className="w-8 h-8 text-gray-400" />
-            <div className="text-sm text-gray-600">
-              <span className="font-medium text-green-600">Clique para adicionar fotos/vídeos</span>
-            </div>
-            <p className="text-xs text-gray-500">
-              Suporte: JPG, PNG, MP4, MOV (até 10 arquivos)
-            </p>
-          </div>
-        </label>
+      {/* Add New Image */}
+      <div className="border border-gray-300 rounded-lg p-4">
+        <Label className="text-sm font-medium">Adicionar Nova Imagem/Vídeo</Label>
+        <div className="flex space-x-2 mt-2">
+          <Input
+            value={newImageUrl}
+            onChange={(e) => setNewImageUrl(e.target.value)}
+            placeholder="Cole a URL da imagem ou vídeo aqui"
+            className="flex-1"
+          />
+          <Button 
+            type="button" 
+            onClick={addImage}
+            disabled={!newImageUrl.trim()}
+          >
+            Adicionar
+          </Button>
+        </div>
+        <p className="text-xs text-gray-500 mt-1">
+          💡 Use Google Fotos, Imgur, YouTube ou qualquer URL de imagem/vídeo
+        </p>
       </div>
 
-      {files.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
-          {files.map((file, index) => (
-            <div key={index} className="relative group">
-              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
-                {file.type.startsWith('image/') ? (
-                  <img
-                    src={URL.createObjectURL(file)}
-                    alt={`Preview ${index + 1}`}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-800">
-                    <div className="text-white text-xs text-center">
-                      <p>📹</p>
-                      <p>Vídeo</p>
+      {/* Current Images */}
+      {imageUrls.length > 0 && (
+        <div className="border border-gray-300 rounded-lg p-4">
+          <div className="flex justify-between items-center mb-3">
+            <Label className="text-sm font-medium">
+              Imagens/Vídeos Atuais ({imageUrls.length})
+            </Label>
+            <Button 
+              type="button" 
+              variant="destructive" 
+              size="sm"
+              onClick={clearAllImages}
+            >
+              🗑️ Apagar Todas
+            </Button>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {imageUrls.map((url, index) => (
+              <div key={index} className="relative group">
+                <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden border">
+                  {url.includes('youtube.com') || url.includes('youtu.be') || url.includes('.mp4') || url.includes('.mov') ? (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-800">
+                      <div className="text-white text-center">
+                        <div className="text-2xl mb-1">📹</div>
+                        <div className="text-xs">Vídeo</div>
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src={url}
+                      alt={`Imagem ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                  )}
+                  <div 
+                    className="w-full h-full flex items-center justify-center bg-red-100 text-red-600"
+                    style={{ display: 'none' }}
+                  >
+                    <div className="text-center">
+                      <div className="text-xl mb-1">❌</div>
+                      <div className="text-xs">Erro ao carregar</div>
                     </div>
                   </div>
-                )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeImage(index)}
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600"
+                >
+                  ×
+                </button>
+                <p className="text-xs text-gray-500 mt-1 truncate" title={url}>
+                  {url.substring(0, 30)}...
+                </p>
               </div>
-              <button
-                type="button"
-                onClick={() => removeFile(index)}
-                className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
-              >
-                ×
-              </button>
-            </div>
-          ))}
+            ))}
+          </div>
+        </div>
+      )}
+
+      {imageUrls.length === 0 && (
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+          <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+          <p className="text-gray-500">Nenhuma imagem adicionada ainda</p>
+          <p className="text-xs text-gray-400">Cole URLs de imagens no campo acima</p>
         </div>
       )}
     </div>
