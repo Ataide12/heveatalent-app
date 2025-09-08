@@ -1379,22 +1379,58 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
         </div>
       )}
       
-      {/* Product Images */}
+      {/* Product Media */}
       {item.images && item.images.length > 0 && (
         <div className="relative h-48 overflow-hidden rounded-t-lg">
-          <img 
-            src={item.images[0]} 
-            alt={item.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.target.style.display = 'none';
-            }}
-          />
+          {/* Check if first item is video */}
+          {item.images[0].includes('.mp4') || item.images[0].includes('.mov') || item.images[0].includes('video') ? (
+            <div className="relative w-full h-full bg-gray-900 flex items-center justify-center">
+              <video 
+                src={item.images[0]} 
+                className="w-full h-full object-cover"
+                muted
+                loop
+                onMouseEnter={(e) => e.target.play()}
+                onMouseLeave={(e) => e.target.pause()}
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="bg-black/50 rounded-full p-3">
+                  <Package className="w-6 h-6 text-white" />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <img 
+              src={item.images[0]} 
+              alt={item.title}
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                e.target.style.display = 'none';
+              }}
+            />
+          )}
+          
+          {/* Media counter */}
           {item.images.length > 1 && (
-            <div className="absolute top-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs">
-              +{item.images.length - 1} fotos
+            <div className="absolute top-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs flex items-center space-x-1">
+              <span>+{item.images.length - 1}</span>
+              <Package className="w-3 h-3" />
             </div>
           )}
+          
+          {/* Media type indicators */}
+          <div className="absolute bottom-2 left-2 flex space-x-1">
+            {item.images.some(img => img.includes('video') || img.includes('.mp4') || img.includes('.mov')) && (
+              <Badge className="bg-red-500 text-white text-xs">
+                📹 Vídeo
+              </Badge>
+            )}
+            {item.images.some(img => !img.includes('video') && !img.includes('.mp4') && !img.includes('.mov')) && (
+              <Badge className="bg-blue-500 text-white text-xs">
+                📸 Fotos
+              </Badge>
+            )}
+          </div>
         </div>
       )}
       
