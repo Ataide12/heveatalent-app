@@ -241,11 +241,38 @@ const LandingPage = () => {
             </Card>
           </div>
           
-          <div className="mt-8 text-center">
-            <p className="text-sm text-gray-500 max-w-2xl mx-auto">
-              💡 <strong>Dica:</strong> Todos os badges são oportunidades de crescimento. Profissionais "Em Capacitação" 
-              têm acesso prioritário a treinamentos e podem evoluir rapidamente!
-            </p>
+          <div className="mt-12 bg-gradient-to-r from-green-100 to-blue-100 rounded-2xl p-8">
+            <div className="text-center mb-6">
+              <h3 className="text-xl font-bold text-gray-800 mb-2">Como Funciona o Sistema de Desenvolvimento</h3>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Star className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-semibold text-gray-800 mb-2">Avaliação Colaborativa</h4>
+                <p className="text-sm text-gray-600">Empregadores avaliam baseado em desempenho, pontualidade e qualidade do trabalho</p>
+              </div>
+              <div className="text-center">
+                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <TrendingUp className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-semibold text-gray-800 mb-2">Crescimento Contínuo</h4>
+                <p className="text-sm text-gray-600">Badges são degraus de evolução, não julgamentos. Todos podem crescer!</p>
+              </div>
+              <div className="text-center">
+                <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Award className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-semibold text-gray-800 mb-2">Oportunidades Exclusivas</h4>
+                <p className="text-sm text-gray-600">Cada nível oferece benefícios: treinamentos, vagas especiais e networking</p>
+              </div>
+            </div>
+            <div className="mt-6 text-center">
+              <p className="text-sm text-gray-600 font-medium">
+                🚀 <strong>Importante:</strong> Profissionais em capacitação recebem suporte extra e têm acesso a vagas de desenvolvimento!
+              </p>
+            </div>
           </div>
         </div>
       </section>
