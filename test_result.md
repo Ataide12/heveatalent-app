@@ -202,8 +202,7 @@ metadata:
   backend_test_status: "all_passed"
 
 test_plan:
-  current_focus:
-    - "Atualizar interface do Calendário de Sangria"
+  current_focus: []
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
