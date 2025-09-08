@@ -1266,6 +1266,228 @@ const ProfessionalsList = () => {
   );
 };
 
+// Current Plan Banner Component
+const CurrentPlanBanner = () => {
+  const [currentPlan, setCurrentPlan] = useState(null);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    fetchCurrentPlan();
+  }, []);
+
+  const fetchCurrentPlan = async () => {
+    try {
+      const response = await axios.get(`${API}/my-subscription`);
+      setCurrentPlan(response.data);
+    } catch (error) {
+      console.error("Error fetching current plan:", error);
+    }
+  };
+
+  if (!currentPlan) return null;
+
+  const isProfessional = user?.user_type === 'professional';
+  const planName = currentPlan.plan_name || 'Plano Atual';
+  const isFreePlan = currentPlan.is_free || currentPlan.plan_id?.includes('free') || currentPlan.plan_id?.includes('basic');
+
+  return (
+    <div className={`mb-6 p-4 rounded-xl border ${isFreePlan ? 'bg-blue-50 border-blue-200' : 'bg-gradient-to-r from-yellow-50 to-orange-50 border-orange-200'}`}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isFreePlan ? 'bg-blue-100' : 'bg-orange-100'}`}>
+            {isFreePlan ? '📝' : '💎'}
+          </div>
+          <div>
+            <h3 className={`font-semibold ${isFreePlan ? 'text-blue-900' : 'text-orange-900'}`}>
+              {planName}
+              {isProfessional && isFreePlan && ' - Recursos Completos'}
+            </h3>
+            <p className={`text-sm ${isFreePlan ? 'text-blue-700' : 'text-orange-700'}`}>
+              {isProfessional 
+                ? (isFreePlan ? 'Calendário ilimitado, busca de trabalhos, perfil profissional' : 'Notificações prioritárias, estatísticas avançadas')
+                : (isFreePlan ? '2 vagas/mês, 1 propriedade, 5 anúncios marketplace' : 'Recursos avançados desbloqueados')
+              }
+            </p>
+          </div>
+        </div>
+        {isFreePlan && (
+          <div className="text-right">
+            <p className="text-sm text-gray-600">
+              {isProfessional ? 'Upgrade para Premium?' : 'Considere fazer upgrade'}
+            </p>
+            <p className="font-semibold text-green-600">
+              {isProfessional ? 'R$ 9,90/mês' : 'A partir de R$ 29,90/mês'}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Subscription Plans View Component
+const SubscriptionPlansView = () => {
+  const [plans, setPlans] = useState([]);
+  const [currentPlan, setCurrentPlan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    fetchPlansAndSubscription();
+  }, []);
+
+  const fetchPlansAndSubscription = async () => {
+    try {
+      setLoading(true);
+      const [plansResponse, subscriptionResponse] = await Promise.all([
+        axios.get(`${API}/subscription-plans?user_type=${user.user_type}`),
+        axios.get(`${API}/my-subscription`)
+      ]);
+      
+      setPlans(plansResponse.data);
+      setCurrentPlan(subscriptionResponse.data);
+    } catch (error) {
+      console.error("Error fetching plans:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubscribe = async (planId) => {
+    try {
+      const response = await axios.post(`${API}/subscribe/${planId}`, {}, {
+        params: { billing_cycle: 'monthly' }
+      });
+      
+      if (response.data.requires_payment) {
+        alert(`Plano selecionado! Valor: R$ ${response.data.price.toFixed(2)}\n\nEm breve: Integração com PIX para pagamento automático.`);
+      } else {
+        alert(response.data.message);
+        fetchPlansAndSubscription(); // Refresh data
+      }
+    } catch (error) {
+      alert("Erro ao processar assinatura: " + (error.response?.data?.detail || error.message));
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-8">Carregando planos...</div>;
+  }
+
+  const isProfessional = user?.user_type === 'professional';
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center">
+        <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          {isProfessional ? 'Planos para Profissionais' : 'Planos para Proprietários'}
+        </h2>
+        <p className="text-gray-600 max-w-3xl mx-auto">
+          {isProfessional 
+            ? 'Planos acessíveis para profissionais da heveicultura. Recursos completos no plano gratuito!'
+            : 'Planos robustos para proprietários e empresas. Gerencie suas propriedades, equipes e operações.'
+          }
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {plans.map((plan) => {
+          const isCurrentPlan = currentPlan?.plan_id === plan.id;
+          const isFreePlan = plan.price_monthly === 0;
+          const isRecommended = plan.recommended;
+          
+          return (
+            <Card key={plan.id} className={`relative ${isCurrentPlan ? 'ring-2 ring-green-500' : ''} ${isRecommended ? 'ring-2 ring-blue-500' : ''}`}>
+              {isRecommended && (
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <Badge className="bg-blue-500 text-white px-3 py-1">Recomendado</Badge>
+                </div>
+              )}
+              {isCurrentPlan && (
+                <div className="absolute -top-3 right-4">
+                  <Badge className="bg-green-500 text-white px-3 py-1">Plano Atual</Badge>
+                </div>
+              )}
+              
+              <CardHeader>
+                <div className="text-center">
+                  <CardTitle className="text-2xl font-bold">{plan.name}</CardTitle>
+                  <div className="mt-4">
+                    {isFreePlan ? (
+                      <div className="text-4xl font-bold text-green-600">Gratuito</div>
+                    ) : (
+                      <div>
+                        <div className="text-4xl font-bold text-gray-900">
+                          R$ {plan.price_monthly.toFixed(2)}
+                        </div>
+                        <div className="text-sm text-gray-600">/mês</div>
+                        {plan.price_yearly > 0 && (
+                          <div className="mt-2 text-sm">
+                            <span className="text-green-600 font-semibold">
+                              R$ {plan.price_yearly.toFixed(2)}/ano
+                            </span>
+                            <br />
+                            <span className="text-xs text-gray-500">
+                              (Economia de {Math.round((1 - plan.price_yearly / (plan.price_monthly * 12)) * 100)}%)
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-sm text-gray-600 mt-2">{plan.description}</p>
+                </div>
+              </CardHeader>
+              
+              <CardContent>
+                <ul className="space-y-3">
+                  {plan.features.map((feature, index) => (
+                    <li key={index} className="flex items-start space-x-2">
+                      <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                      </div>
+                      <span className="text-sm text-gray-700">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                
+                <div className="mt-6">
+                  {isCurrentPlan ? (
+                    <Button disabled className="w-full">
+                      Plano Atual
+                    </Button>
+                  ) : (
+                    <Button 
+                      onClick={() => handleSubscribe(plan.id)}
+                      className={`w-full ${isFreePlan ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+                    >
+                      {isFreePlan ? 'Ativar Gratuito' : 'Escolher Plano'}
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      {!isProfessional && (
+        <div className="mt-8 text-center">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+            <h3 className="text-lg font-semibold text-blue-900 mb-2">
+              💡 Dica: Economia no plano anual
+            </h3>
+            <p className="text-blue-700 text-sm">
+              Todos os planos pagos oferecem 16% de desconto na assinatura anual. 
+              Isso representa aproximadamente 2 meses grátis por ano!
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 // Main App
 function App() {  
   return (
