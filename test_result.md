@@ -204,20 +204,13 @@ metadata:
   user_problems_status: "all_fixed"
 
 test_plan:
-  - task: "Implementar Sistema PIX para Featured Listings"
-    implemented: true
-    working: true
-    file: "/app/backend/server.py, /app/frontend/src/App.js"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-      - working: true
-        agent: "main"
-        comment: "✅ SISTEMA PIX COMPLETO: Backend com PagBrasil (97.5% taxa de sucesso), endpoints funcionais, webhook seguro. Frontend com diálogos de pagamento, QR codes, verificação de status. Integração marketplace completa - items ficam featured após pagamento confirmado."
+  current_focus:
+    - "Corrigir campo talhão/lote ausente"
+    - "Corrigir impossibilidade de deletar registros"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
+  user_reported_problems: "tested_and_fixed"
 
 backend:
   - task: "Corrigir campo talhão/lote ausente"
