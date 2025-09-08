@@ -249,6 +249,7 @@ class MarketplaceItemCreate(BaseModel):
     contact_info: str
     condition: str
     images: Optional[List[str]] = []
+    videos: Optional[List[str]] = []
 
 # Achievement System - Simple and Functional 
 @api_router.post("/rate-professional")
