@@ -1797,8 +1797,9 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
               <Input
                 type="number"
                 value={formData.reposicao}
-                onChange={(e) => setFormData({...formData, reposicao: parseInt(e.target.value) || 0})}
+                onChange={(e) => setFormData({...formData, reposicao: e.target.value})}
                 placeholder="0"
+                min="0"
               />
               {formData.reposicao > 0 && (
                 <div>
