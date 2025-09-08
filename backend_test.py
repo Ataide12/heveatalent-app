@@ -659,6 +659,18 @@ def main():
         ("Get My Offers", tester.test_get_my_offers),
         ("Unauthorized Access", tester.test_unauthorized_access),
         ("Wrong User Type Access", tester.test_wrong_user_type_access),
+        # Bleeding Calendar Tests
+        ("Create Bleeding Property", tester.test_create_bleeding_property),
+        ("Get Bleeding Properties", tester.test_get_bleeding_properties),
+        ("Create Bleeding Record", tester.test_create_bleeding_record),
+        ("Create Multiple Bleeding Records", tester.test_create_multiple_bleeding_records),
+        ("Get Bleeding Records", tester.test_get_bleeding_records),
+        ("Get Bleeding Records by Month", tester.test_get_bleeding_records_by_month),
+        ("Update Bleeding Record", tester.test_update_bleeding_record),
+        ("Monthly Summary Calculation", tester.test_monthly_summary),
+        ("Bleeding Authorization", tester.test_bleeding_authorization),
+        ("Duplicate Record Prevention", tester.test_duplicate_record_prevention),
+        ("Delete Bleeding Record", tester.test_delete_bleeding_record),
     ]
     
     failed_tests = []
