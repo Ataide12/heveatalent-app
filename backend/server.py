@@ -705,26 +705,61 @@ async def create_subscription(plan_id: str, billing_cycle: str = "monthly", curr
 @api_router.get("/my-subscription")
 async def get_user_subscription(current_user_id: str = Depends(get_current_user)):
     """Get current user subscription"""
+    # Get user info to determine user type
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user_type = user_doc.get("user_type")
+    
     subscription = await db.user_subscriptions.find_one({
         "user_id": current_user_id,
         "status": "active"
     })
     
     if not subscription:
-        # Return default free plan
-        return {
-            "plan_id": "plan_basic",
-            "plan_name": "Básico",
-            "status": "active", 
-            "expires_at": None,
-            "limits": {
-                "properties": 1,
-                "featured_listings": 0,
-                "marketplace_items": 5
+        # Return default free plan based on user type
+        if user_type == "professional":
+            return {
+                "plan_id": "prof_free",
+                "plan_name": "Gratuito",
+                "user_type": "professional",
+                "status": "active", 
+                "expires_at": None,
+                "limits": {
+                    "properties": -1,
+                    "job_applications": -1,
+                    "calendar_access": True,
+                    "profile_basic": True
+                },
+                "is_free": True
             }
-        }
+        else:  # employer
+            return {
+                "plan_id": "emp_basic",
+                "plan_name": "Básico Gratuito",
+                "user_type": "employer",
+                "status": "active", 
+                "expires_at": None,
+                "limits": {
+                    "properties": 1,
+                    "job_postings_month": 2,
+                    "featured_listings": 0,
+                    "marketplace_items": 5
+                },
+                "is_free": True
+            }
     
-    return UserSubscription(**subscription)
+    # Get plan details
+    all_plans = await get_subscription_plans(user_type)
+    plan_details = next((p for p in all_plans if p["id"] == subscription["plan_id"]), None)
+    
+    result = UserSubscription(**subscription).dict()
+    if plan_details:
+        result["plan_details"] = plan_details
+        result["limits"] = plan_details.get("limits", {})
+    
+    return result
 
 # Safe Marketplace Analytics (No Transaction Responsibility)
 @api_router.post("/marketplace/{item_id}/contact-made")
