@@ -411,18 +411,25 @@ class UserSubscription(BaseModel):
     payment_method: str = "pix"
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Commission System Models
-class MarketplaceTransaction(BaseModel):
+# Safe Analytics Models (No Transaction Responsibility)
+class MarketplaceContact(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     item_id: str
-    buyer_contact: str  # Email/phone do comprador
     seller_id: str
-    transaction_value: float
-    commission_rate: float = 0.05  # 5% padrão
-    commission_amount: float
-    status: str = "pending"  # pending, completed, disputed
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    completed_at: Optional[datetime] = None
+    contact_type: str  # "phone", "email", "whatsapp"
+    contacted_at: datetime
+    contacted_by_region: str = "unknown"
+
+class MarketplaceBoost(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    item_id: str
+    user_id: str
+    boost_type: str  # "top_listing", "urgent_badge", etc.
+    price_paid: float
+    duration_days: int
+    started_at: datetime
+    expires_at: datetime
+    payment_id: Optional[str] = None
 
 # Referral System Models  
 class ReferralCode(BaseModel):
