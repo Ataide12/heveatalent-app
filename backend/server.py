@@ -54,7 +54,8 @@ class User(BaseModel):
     company: Optional[str] = None
     experience_years: Optional[int] = None
     specialization: Optional[str] = None
-    seal_level: str = "black"  # black, white, orange, red, green
+    achievements: List[str] = ["welcome"]  # Simple achievements list
+    stats: dict = {}  # For background analytics
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class UserLogin(BaseModel):
