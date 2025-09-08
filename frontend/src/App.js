@@ -1596,15 +1596,7 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   const isFeatured = item.featured && item.featured_until && new Date(item.featured_until) > new Date();
 
   return (
-    <Card className={`hover:shadow-md transition-shadow ${isFeatured ? 'ring-2 ring-orange-400 bg-gradient-to-br from-orange-50 to-yellow-50' : ''}`}>
-      {/* Featured Badge */}
-      {isFeatured && (
-        <div className="absolute top-2 left-2 z-10">
-          <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white animate-pulse">
-            🔥 DESTAQUE
-          </Badge>
-        </div>
-      )}
+    <Card className={`hevea-product-card ${isFeatured ? 'hevea-featured' : ''}`}>
       
       {/* Product Media */}
       {item.images && item.images.length > 0 && (
