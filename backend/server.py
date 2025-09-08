@@ -568,7 +568,11 @@ async def get_subscription_plans(user_type: Optional[str] = None):
                 "Anúncios ilimitados",
                 "5 destaques grátis/mês",
                 "Relatórios com IA",
-                "Suporte prioritário"
+                "Suporte prioritário",
+                "💎 Banco de Talentos Premium",
+                "🔍 Filtros avançados por conquistas",
+                "📈 Estatísticas detalhadas dos profissionais",
+                "⭐ Ranking inteligente por performance"
             ],
             "limits": {
                 "properties": -1,
