@@ -2676,6 +2676,9 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                         <div>Produção: {record.producao_kg || '—'} kg</div>
                         <div>Chuva: {record.chuva_mm || '—'} mm</div>
                         <div>Reposição: {record.reposicao || '—'}</div>
+                        {record.talhao_lote && (
+                          <div className="col-span-2 text-blue-600">📍 {record.talhao_lote}</div>
+                        )}
                       </div>
                     )}
                   </div>
