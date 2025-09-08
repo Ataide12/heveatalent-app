@@ -499,13 +499,13 @@ async def get_bleeding_summary(property_id: str, month: str, current_user_id: st
     if not property_doc:
         raise HTTPException(status_code=404, detail="Property not found or not authorized")
     
-    # Calculate total weight for recolhimento in the month
+    # Calculate total production for the month
     pipeline = [
-        {"$match": {"property_id": property_id, "activity_type": "recolhimento", "date": {"$regex": f"^{month}"}}},
-        {"$group": {"_id": None, "total_weight": {"$sum": "$weight_kg"}, "count": {"$sum": 1}}}
+        {"$match": {"property_id": property_id, "date": {"$regex": f"^{month}"}}},
+        {"$group": {"_id": None, "total_production": {"$sum": "$producao_kg"}, "count": {"$sum": 1}}}
     ]
     
-    result = await db.bleeding_activities.aggregate(pipeline).to_list(1)
+    result = await db.bleeding_records.aggregate(pipeline).to_list(1)
     total_weight = result[0]["total_weight"] if result else 0
     total_collections = result[0]["count"] if result else 0
     
