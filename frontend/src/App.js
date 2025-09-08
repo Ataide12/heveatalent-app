@@ -1301,6 +1301,25 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
 
   return (
     <Card className="hover:shadow-md transition-shadow">
+      {/* Product Images */}
+      {item.images && item.images.length > 0 && (
+        <div className="relative h-48 overflow-hidden rounded-t-lg">
+          <img 
+            src={item.images[0]} 
+            alt={item.title}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.target.style.display = 'none';
+            }}
+          />
+          {item.images.length > 1 && (
+            <div className="absolute top-2 right-2 bg-black/60 text-white px-2 py-1 rounded text-xs">
+              +{item.images.length - 1} fotos
+            </div>
+          )}
+        </div>
+      )}
+      
       <CardHeader>
         <div className="flex justify-between items-start">
           <div className="flex items-center space-x-2">
