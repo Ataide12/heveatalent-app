@@ -842,6 +842,15 @@ const JobPostForm = ({ onUpdate }) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Check plan limits first
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_job`);
+      
+      if (!limitsResponse.data.allowed) {
+        alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
+        setLoading(false);
+        return;
+      }
+
       await axios.post(`${API}/jobs`, formData);
       setFormData({
         title: "", description: "", location: "", salary_range: "",
@@ -850,7 +859,7 @@ const JobPostForm = ({ onUpdate }) => {
       onUpdate();
       alert("Vaga publicada com sucesso!");
     } catch (error) {
-      alert("Erro ao publicar vaga");
+      alert("Erro ao publicar vaga: " + (error.response?.data?.detail || error.message));
     }
     setLoading(false);
   };
