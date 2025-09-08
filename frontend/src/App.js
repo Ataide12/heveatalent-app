@@ -1750,6 +1750,202 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
+// Monthly Calendar Visual Component
+const MonthlyCalendarView = ({ property, month, records, onUpdate }) => {
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [showRecordForm, setShowRecordForm] = useState(false);
+
+  // Generate calendar grid
+  const generateCalendarGrid = () => {
+    const year = parseInt(month.split('-')[0]);
+    const monthIndex = parseInt(month.split('-')[1]) - 1;
+    const firstDay = new Date(year, monthIndex, 1);
+    const lastDay = new Date(year, monthIndex + 1, 0);
+    const startDate = new Date(firstDay);
+    startDate.setDate(startDate.getDate() - firstDay.getDay()); // Start from Sunday
+
+    const days = [];
+    const current = new Date(startDate);
+    
+    // Generate 6 weeks (42 days) to fill calendar grid
+    for (let i = 0; i < 42; i++) {
+      const dateStr = current.toISOString().split('T')[0];
+      const record = records.find(r => r.date === dateStr);
+      const isCurrentMonth = current.getMonth() === monthIndex;
+      
+      days.push({
+        date: dateStr,
+        day: current.getDate(),
+        record,
+        isCurrentMonth
+      });
+      
+      current.setDate(current.getDate() + 1);
+    }
+    
+    return days;
+  };
+
+  const calendarDays = generateCalendarGrid();
+  const monthName = new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  const handleDayClick = (date, record) => {
+    setSelectedDate(date);
+    setSelectedRecord(record);
+    setShowRecordForm(true);
+  };
+
+  const getActivityIcons = (record) => {
+    if (!record) return null;
+    
+    const icons = [];
+    if (record.sangria) icons.push('🔪');
+    if (record.reposicao > 0) icons.push('🔄');
+    if (record.sangria_perdida > 0) icons.push('❌');
+    if (record.fungicida) icons.push('🧪');
+    if (record.ethrel) icons.push('⚡');
+    if (record.chuva_mm > 0) icons.push('🌧️');
+    
+    return icons.slice(0, 3); // Show max 3 icons
+  };
+
+  return (
+    <div className="hevea-calendar hevea-fade-in">
+      <div className="hevea-calendar-header">
+        <h3 className="text-lg font-semibold capitalize">{monthName}</h3>
+        <p className="text-sm opacity-90">{property.name}</p>
+      </div>
+      
+      {/* Week Days Header */}
+      <div className="grid grid-cols-7 border-b border-green-100">
+        {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
+          <div key={day} className="p-2 text-center text-sm font-medium text-gray-600 bg-gray-50">
+            {day}
+          </div>
+        ))}
+      </div>
+      
+      {/* Calendar Grid */}
+      <div className="grid grid-cols-7">
+        {calendarDays.map(({ date, day, record, isCurrentMonth }) => {
+          const activityIcons = getActivityIcons(record);
+          const hasProduction = record?.producao_kg > 0;
+          
+          return (
+            <div
+              key={date}
+              className={`hevea-calendar-day cursor-pointer relative ${
+                !isCurrentMonth ? 'text-gray-400 bg-gray-50' : ''
+              } ${record ? 'hevea-activity-sangria' : ''}`}
+              onClick={() => isCurrentMonth && handleDayClick(date, record)}
+            >
+              <div className="font-medium text-sm mb-1">{day}</div>
+              
+              {/* Activity Icons */}
+              {activityIcons && (
+                <div className="flex flex-wrap gap-1 mb-1">
+                  {activityIcons.map((icon, idx) => (
+                    <span key={idx} className="text-xs">{icon}</span>
+                  ))}
+                </div>
+              )}
+              
+              {/* Production Info */}
+              {hasProduction && (
+                <div className="text-xs font-medium text-green-700">
+                  {record.producao_kg}kg
+                </div>
+              )}
+              
+              {/* Add Button for Empty Days */}
+              {!record && isCurrentMonth && (
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-green-50 transition-opacity">
+                  <Plus className="w-4 h-4 text-green-600" />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      
+      {/* Record Form Dialog */}
+      <RecordFormDialog
+        open={showRecordForm}
+        onClose={() => setShowRecordForm(false)}
+        property={property}
+        date={selectedDate}
+        existingRecord={selectedRecord}
+        onUpdate={() => {
+          onUpdate();
+          setShowRecordForm(false);
+        }}
+      />
+    </div>
+  );
+};
+
+// Simple Charts for Monthly Summary
+const MonthlyChartsView = ({ summary, month }) => {
+  if (!summary) return null;
+
+  const monthName = new Date(month + '-01').toLocaleDateString('pt-BR', { month: 'long' });
+  
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+      {/* Production Chart */}
+      <div className="hevea-chart-container">
+        <h3 className="text-lg font-semibold mb-4" style={{color: 'var(--hevea-green)'}}>
+          📦 Produção - {monthName}
+        </h3>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600">Total Produzido</span>
+            <span className="text-xl font-bold" style={{color: 'var(--hevea-production)'}}>
+              {summary.summary.total_producao_kg} kg
+            </span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-3">
+            <div 
+              className="bg-gradient-to-r from-green-400 to-green-600 h-3 rounded-full transition-all duration-500"
+              style={{width: `${Math.min((summary.summary.total_producao_kg / 500) * 100, 100)}%`}}
+            ></div>
+          </div>
+          <div className="text-xs text-gray-500">
+            Meta mensal: 500kg (exemplo)
+          </div>
+        </div>
+      </div>
+
+      {/* Activities Chart */}
+      <div className="hevea-chart-container">
+        <h3 className="text-lg font-semibold mb-4" style={{color: 'var(--hevea-green)'}}>
+          🎯 Atividades - {monthName}
+        </h3>
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600 flex items-center gap-2">
+              🔪 Dias de Sangria
+            </span>
+            <span className="text-lg font-semibold">{summary.summary.total_sangria_dias}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600 flex items-center gap-2">
+              🔄 Reposições
+            </span>
+            <span className="text-lg font-semibold">{summary.summary.total_reposicao}</span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600 flex items-center gap-2">
+              🌧️ Chuva Total
+            </span>
+            <span className="text-lg font-semibold">{summary.summary.total_chuva_mm}mm</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Mobile-Friendly Record Form Dialog
 const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpdate }) => {
   const [formData, setFormData] = useState({
