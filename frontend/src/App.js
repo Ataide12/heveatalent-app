@@ -1280,7 +1280,8 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
     ferramentas: Wrench,
     insumos: Package,
     defensivos: Zap,
-    maquinaria: Truck
+    maquinaria: Truck,
+    outros: MoreHorizontal
   };
 
   const IconComponent = categoryIcons[item.category] || Package;
