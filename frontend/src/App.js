@@ -425,6 +425,8 @@ const Dashboard = () => {
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
   const [myOffers, setMyOffers] = useState([]);
+  const [marketplaceItems, setMarketplaceItems] = useState([]);
+  const [myMarketplaceItems, setMyMarketplaceItems] = useState([]);
 
   useEffect(() => {
     fetchData();
@@ -432,12 +434,14 @@ const Dashboard = () => {
 
   const fetchData = async () => {
     try {
-      const [jobsRes, offersRes] = await Promise.all([
+      const [jobsRes, offersRes, marketplaceRes] = await Promise.all([
         axios.get(`${API}/jobs`),
-        axios.get(`${API}/work-offers`)
+        axios.get(`${API}/work-offers`),
+        axios.get(`${API}/marketplace`)
       ]);
       setJobs(jobsRes.data);
       setWorkOffers(offersRes.data);
+      setMarketplaceItems(marketplaceRes.data);
 
       if (user.user_type === 'employer') {
         const myJobsRes = await axios.get(`${API}/my-jobs`);
@@ -446,6 +450,9 @@ const Dashboard = () => {
         const myOffersRes = await axios.get(`${API}/my-offers`);
         setMyOffers(myOffersRes.data);
       }
+
+      const myMarketplaceRes = await axios.get(`${API}/my-marketplace`);
+      setMyMarketplaceItems(myMarketplaceRes.data);
     } catch (error) {
       console.error("Error fetching data:", error);
     }
