@@ -1338,6 +1338,46 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
+# Simple Rating Component
+const SimpleRating = ({ professionalId, onRated }) => {
+  const [rating, setRating] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  const handleRate = async () => {
+    if (rating === 0) return;
+    setLoading(true);
+    try {
+      await axios.post(`${API}/rate-professional`, {
+        professional_id: professionalId,
+        rating: rating
+      });
+      alert("Avaliação enviada com sucesso!");
+      if (onRated) onRated();
+    } catch (error) {
+      alert("Erro ao enviar avaliação");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div className="flex items-center space-x-2">
+      <span className="text-sm">Avaliar:</span>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          onClick={() => setRating(star)}
+          className={`${star <= rating ? 'text-yellow-400' : 'text-gray-300'} hover:text-yellow-400`}
+        >
+          <Star className="w-4 h-4" />
+        </button>
+      ))}
+      <Button size="sm" onClick={handleRate} disabled={loading || rating === 0}>
+        {loading ? "Enviando..." : "Enviar"}
+      </Button>
+    </div>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
