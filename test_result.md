@@ -189,9 +189,11 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 0
+  version: "1.1"
+  test_sequence: 1
   run_ui: false
+  last_backend_test: "2025-09-08T14:39:43Z"
+  backend_test_status: "all_passed"
 
 test_plan:
   current_focus:
