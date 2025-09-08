@@ -1454,6 +1454,119 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
   );
 };
 
+// Media Upload Component
+const MediaUploader = ({ onFilesChange, currentFiles = [] }) => {
+  const [dragActive, setDragActive] = useState(false);
+  const [files, setFiles] = useState(currentFiles);
+
+  const handleFiles = (newFiles) => {
+    const fileList = Array.from(newFiles);
+    const validFiles = fileList.filter(file => {
+      const isImage = file.type.startsWith('image/');
+      const isVideo = file.type.startsWith('video/');
+      const isValidSize = file.size <= 50 * 1024 * 1024; // 50MB max
+      return (isImage || isVideo) && isValidSize;
+    });
+
+    const updatedFiles = [...files, ...validFiles].slice(0, 10); // Max 10 files
+    setFiles(updatedFiles);
+    
+    // Convert to URLs for preview (in real app, upload to cloud storage)
+    const fileUrls = updatedFiles.map(file => URL.createObjectURL(file));
+    onFilesChange(fileUrls, updatedFiles);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleChange = (e) => {
+    e.preventDefault();
+    if (e.target.files && e.target.files[0]) {
+      handleFiles(e.target.files);
+    }
+  };
+
+  const removeFile = (index) => {
+    const updatedFiles = files.filter((_, i) => i !== index);
+    setFiles(updatedFiles);
+    const fileUrls = updatedFiles.map(file => URL.createObjectURL(file));
+    onFilesChange(fileUrls, updatedFiles);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div
+        className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+          dragActive ? 'border-green-500 bg-green-50' : 'border-gray-300 hover:border-gray-400'
+        }`}
+        onDragEnter={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(true); }}
+        onDragLeave={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(false); }}
+        onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); setDragActive(true); }}
+        onDrop={handleDrop}
+      >
+        <input
+          type="file"
+          multiple
+          accept="image/*,video/*"
+          onChange={handleChange}
+          className="hidden"
+          id="file-upload"
+        />
+        <label htmlFor="file-upload" className="cursor-pointer">
+          <div className="flex flex-col items-center space-y-2">
+            <Package className="w-8 h-8 text-gray-400" />
+            <div className="text-sm text-gray-600">
+              <span className="font-medium text-green-600">Clique para selecionar</span> ou arraste arquivos aqui
+            </div>
+            <p className="text-xs text-gray-500">
+              Fotos e vídeos (máx. 50MB cada, até 10 arquivos)
+            </p>
+          </div>
+        </label>
+      </div>
+
+      {/* File Preview */}
+      {files.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {files.map((file, index) => (
+            <div key={index} className="relative group">
+              <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+                {file.type.startsWith('image/') ? (
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={`Preview ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <div className="text-center">
+                      <Package className="w-8 h-8 text-gray-400 mx-auto mb-1" />
+                      <p className="text-xs text-gray-500">Vídeo</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <button
+                onClick={() => removeFile(index)}
+                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                ×
+              </button>
+              <p className="text-xs text-gray-500 mt-1 truncate">{file.name}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // Simple Rating Component
 const SimpleRating = ({ professionalId, onRated }) => {
   const [rating, setRating] = useState(0);
