@@ -842,6 +842,92 @@ async def boost_marketplace_item(
         "disclaimer": "Serviço de publicidade - não há intermediação de vendas"
     }
 
+# Subscription Plan Validation
+@api_router.get("/check-plan-limits/{action}")
+async def check_plan_limits(action: str, current_user_id: str = Depends(get_current_user)):
+    """Check if user can perform action based on their plan limits"""
+    user_subscription = await get_user_subscription(current_user_id)
+    limits = user_subscription.get("limits", {})
+    
+    # Get current usage
+    current_usage = {}
+    
+    if action == "create_property":
+        if limits.get("properties", 0) == -1:
+            return {"allowed": True, "message": "Propriedades ilimitadas"}
+        
+        current_properties = await db.bleeding_properties.count_documents({
+            "owner_id": current_user_id,
+            "is_active": True
+        })
+        
+        if current_properties >= limits.get("properties", 1):
+            return {
+                "allowed": False,
+                "message": f"Limite de {limits['properties']} propriedades atingido. Considere fazer upgrade do plano.",
+                "current": current_properties,
+                "limit": limits["properties"]
+            }
+        
+        return {
+            "allowed": True,
+            "message": f"Você pode criar mais {limits['properties'] - current_properties} propriedades",
+            "current": current_properties,
+            "limit": limits["properties"]
+        }
+    
+    elif action == "create_job":
+        if limits.get("job_postings_month", 0) == -1:
+            return {"allowed": True, "message": "Vagas ilimitadas"}
+        
+        # Count jobs posted this month
+        start_of_month = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        current_jobs = await db.job_postings.count_documents({
+            "employer_id": current_user_id,
+            "created_at": {"$gte": start_of_month}
+        })
+        
+        if current_jobs >= limits.get("job_postings_month", 2):
+            return {
+                "allowed": False,
+                "message": f"Limite de {limits['job_postings_month']} vagas por mês atingido. Considere fazer upgrade do plano.",
+                "current": current_jobs,
+                "limit": limits["job_postings_month"]
+            }
+        
+        return {
+            "allowed": True,
+            "message": f"Você pode criar mais {limits['job_postings_month'] - current_jobs} vagas este mês",
+            "current": current_jobs,
+            "limit": limits["job_postings_month"]
+        }
+    
+    elif action == "create_marketplace_item":
+        if limits.get("marketplace_items", 0) == -1:
+            return {"allowed": True, "message": "Anúncios ilimitados"}
+        
+        current_items = await db.marketplace_items.count_documents({
+            "seller_id": current_user_id,
+            "is_active": True
+        })
+        
+        if current_items >= limits.get("marketplace_items", 5):
+            return {
+                "allowed": False,
+                "message": f"Limite de {limits['marketplace_items']} anúncios atingido. Considere fazer upgrade do plano.",
+                "current": current_items,
+                "limit": limits["marketplace_items"]
+            }
+        
+        return {
+            "allowed": True,
+            "message": f"Você pode criar mais {limits['marketplace_items'] - current_items} anúncios",
+            "current": current_items,
+            "limit": limits["marketplace_items"]
+        }
+    
+    return {"allowed": True, "message": "Ação permitida"}
+
 # Credits and Referral System
 @api_router.get("/my-credits")
 async def get_user_credits(current_user_id: str = Depends(get_current_user)):
