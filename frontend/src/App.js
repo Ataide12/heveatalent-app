@@ -1618,6 +1618,15 @@ const MarketplaceForm = ({ onUpdate }) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Check plan limits first
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_marketplace_item`);
+      
+      if (!limitsResponse.data.allowed) {
+        alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
+        setLoading(false);
+        return;
+      }
+
       const submitData = {
         ...formData,
         price: parseFloat(formData.price),
