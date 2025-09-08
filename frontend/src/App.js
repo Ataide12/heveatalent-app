@@ -2448,20 +2448,20 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                 Use <strong>"✏️ Editar"</strong> para modificar registros existentes.
               </p>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-gray-300">
+            <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+              <table className="w-full border-collapse border border-gray-300 min-w-[800px]">
                 <thead>
                   <tr className="bg-gray-50">
-                    <th className="border border-gray-300 p-2 text-left">Dia</th>
-                    <th className="border border-gray-300 p-2 text-center">Sangria</th>
-                    <th className="border border-gray-300 p-2 text-center">Reposição</th>
-                    <th className="border border-gray-300 p-2 text-center">Sangria Perdida</th>
-                    <th className="border border-gray-300 p-2 text-center">Fungicida</th>
-                    <th className="border border-gray-300 p-2 text-center">Ethrel</th>
-                    <th className="border border-gray-300 p-2 text-center">Atividade Extra</th>
-                    <th className="border border-gray-300 p-2 text-center">Chuva (mm)</th>
-                    <th className="border border-gray-300 p-2 text-center">Produção (kg)</th>
-                    <th className="border border-gray-300 p-2 text-center">Ações</th>
+                    <th className="border border-gray-300 p-2 text-left min-w-[50px]">Dia</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[70px]">Sangria</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[80px]">Reposição</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[100px]">Sangria Perdida</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[80px]">Fungicida</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[60px]">Ethrel</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[120px]">Atividade Extra</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[80px]">Chuva (mm)</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[90px]">Produção (kg)</th>
+                    <th className="border border-gray-300 p-2 text-center min-w-[120px]">Ações</th>
                   </tr>
                 </thead>
             <tbody>
