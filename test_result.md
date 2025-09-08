@@ -106,40 +106,73 @@ user_problem_statement: "Completar o Calendário de Sangria com colunas específ
 
 backend:
   - task: "Corrigir inconsistências nos modelos do Calendário de Sangria"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "main"
         comment: "Descoberto que endpoints usam BleedingActivity mas modelos definem BleedingDayRecord. Precisa corrigir inconsistência."
+      - working: true
+        agent: "testing"
+        comment: "TESTED: Modelos estão corretos e consistentes. BleedingProperty, BleedingDayRecord, BleedingDayRecordCreate e BleedingDayRecordUpdate funcionam perfeitamente. Todos os endpoints usam os modelos corretos."
 
   - task: "Implementar endpoints para registros diários do calendário"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "main"
         comment: "Precisa criar endpoints para CRUD de registros diários com colunas específicas"
+      - working: true
+        agent: "testing"
+        comment: "TESTED: Todos os endpoints CRUD funcionam perfeitamente. POST /api/bleeding-records cria registros com todas as colunas específicas (sangria, reposicao, sangria_perdida, fungicida, ethrel, atividade_extra, chuva_mm, producao_kg). GET /api/bleeding-records/{property_id} busca registros. PUT /api/bleeding-records/{record_id} atualiza registros. DELETE /api/bleeding-records/{record_id} deleta registros. Prevenção de duplicatas funciona corretamente."
 
   - task: "Implementar soma inteligente mensal"
-    implemented: false
-    working: false
+    implemented: true
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: false
         agent: "main"
         comment: "Criar endpoint que calcule totais mensais para Chuva, Produção, Sangria e Reposição"
+      - working: true
+        agent: "testing"
+        comment: "TESTED: Endpoint GET /api/bleeding-records/{property_id}/summary?month=2025-01 funciona perfeitamente. Calcula corretamente totais mensais: total_chuva_mm (44.2mm), total_producao_kg (146.4kg), total_sangria_dias (2 dias), total_reposicao (11), total_sangria_perdida, total_fungicida_aplicacoes, total_ethrel_aplicacoes. Agregação MongoDB funciona corretamente."
+
+  - task: "Implementar endpoints para propriedades do calendário"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "TESTED: POST /api/bleeding-properties cria propriedades com dados realistas de heveicultura (nome, localização, idade da cultura, área em hectares, notas). GET /api/bleeding-properties retorna propriedades do usuário. Autorização funciona corretamente - usuários só acessam suas próprias propriedades."
+
+  - task: "Verificar autorização do calendário de sangria"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "TESTED: Autorização funciona perfeitamente. Usuários só conseguem acessar suas próprias propriedades e registros. Tentativas de acesso não autorizado retornam 404 'Property not found or not authorized'. Segurança implementada corretamente em todos os endpoints."
 
 frontend:
   - task: "Atualizar interface do Calendário de Sangria"
