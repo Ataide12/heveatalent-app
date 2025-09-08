@@ -1904,7 +1904,7 @@ const BleedingCalendarDashboard = () => {
   const [properties, setProperties] = useState([]);
   const [selectedProperty, setSelectedProperty] = useState(null);
   const [currentMonth, setCurrentMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
-  const [activities, setActivities] = useState([]);
+  const [records, setRecords] = useState([]);
   const [summary, setSummary] = useState(null);
   const [showPropertyForm, setShowPropertyForm] = useState(false);
 
@@ -1914,7 +1914,7 @@ const BleedingCalendarDashboard = () => {
 
   useEffect(() => {
     if (selectedProperty) {
-      loadActivities();
+      loadRecords();
       loadSummary();
     }
   }, [selectedProperty, currentMonth]);
@@ -1931,25 +1931,117 @@ const BleedingCalendarDashboard = () => {
     }
   };
 
-  const loadActivities = async () => {
+  const loadRecords = async () => {
     if (!selectedProperty) return;
     try {
-      const response = await axios.get(`${API}/bleeding-activities/${selectedProperty.id}?month=${currentMonth}`);
-      setActivities(response.data);
+      const response = await axios.get(`${API}/bleeding-records/${selectedProperty.id}?month=${currentMonth}`);
+      setRecords(response.data);
     } catch (error) {
-      console.error("Error loading activities:", error);
+      console.error("Error loading records:", error);
     }
   };
 
   const loadSummary = async () => {
     if (!selectedProperty) return;
     try {
-      const response = await axios.get(`${API}/bleeding-activities/${selectedProperty.id}/summary?month=${currentMonth}`);
+      const response = await axios.get(`${API}/bleeding-records/${selectedProperty.id}/summary?month=${currentMonth}`);
       setSummary(response.data);
     } catch (error) {
       console.error("Error loading summary:", error);
     }
   };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold flex items-center">
+          <Calendar className="w-6 h-6 mr-2" />
+          Calendário de Sangria - Heveicultura
+        </h2>
+        <Button onClick={() => setShowPropertyForm(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Nova Propriedade
+        </Button>
+      </div>
+
+      {/* Property Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Seleção de Propriedade</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <Label>Propriedade</Label>
+              <Select value={selectedProperty?.id || ""} onValueChange={(value) => {
+                const property = properties.find(p => p.id === value);
+                setSelectedProperty(property);
+              }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma propriedade" />
+                </SelectTrigger>
+                <SelectContent>
+                  {properties.map(property => (
+                    <SelectItem key={property.id} value={property.id}>
+                      {property.name} - {property.culture_age_years} anos
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Mês/Ano</Label>
+              <Input 
+                type="month" 
+                value={currentMonth}
+                onChange={(e) => setCurrentMonth(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>Localização</Label>
+              <p className="text-sm text-gray-600 mt-2">{selectedProperty?.location || "Selecione uma propriedade"}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Monthly Summary */}
+      {summary && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Resumo Mensal Inteligente</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">{summary.summary.total_chuva_mm}mm</div>
+                <div className="text-sm text-blue-800">Total Chuva</div>
+              </div>
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <div className="text-2xl font-bold text-green-600">{summary.summary.total_producao_kg}kg</div>
+                <div className="text-sm text-green-800">Total Produção</div>
+              </div>
+              <div className="text-center p-4 bg-red-50 rounded-lg">
+                <div className="text-2xl font-bold text-red-600">{summary.summary.total_sangria_dias}</div>
+                <div className="text-sm text-red-800">Dias de Sangria</div>
+              </div>
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="text-2xl font-bold text-orange-600">{summary.summary.total_reposicao}</div>
+                <div className="text-sm text-orange-800">Total Reposições</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Daily Records Table */}
+      {selectedProperty && <BleedingDailyTable property={selectedProperty} month={currentMonth} records={records} onUpdate={loadRecords} />}
+
+      {/* Property Form Dialog */}
+      {showPropertyForm && <PropertyFormDialog onClose={() => setShowPropertyForm(false)} onSave={loadProperties} />}
+    </div>
+  );
+};
 
   return (
     <div className="space-y-6">
