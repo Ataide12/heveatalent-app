@@ -328,26 +328,48 @@ class BleedingPropertyCreate(BaseModel):
     total_area_hectares: Optional[float] = None
     notes: Optional[str] = None
 
-class BleedingActivity(BaseModel):
+class BleedingDayRecord(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     property_id: str
     user_id: str
     date: str  # YYYY-MM-DD format
-    activity_type: str  # "sangria", "reposicao", "fungicida", "estimulacao", "recolhimento", "atividade_extra"
-    description: Optional[str] = None
-    weight_kg: Optional[float] = None  # Para recolhimento
-    quantity: Optional[str] = None  # Para outros tipos
-    notes: Optional[str] = None
+    # Atividades diárias específicas
+    sangria: bool = False  # Se houve sangria
+    reposicao: int = 0  # Número de reposições feitas
+    sangria_perdida: int = 0  # Número de sangrias perdidas
+    fungicida: bool = False  # Se aplicou fungicida
+    ethrel: bool = False  # Se aplicou ethrel
+    atividade_extra: Optional[str] = None  # Descrição da atividade extra
+    chuva_mm: float = 0.0  # Chuva em milímetros
+    producao_kg: float = 0.0  # Produção em kg
+    # Observações gerais do dia
+    observacoes: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: Optional[datetime] = None
 
-class BleedingActivityCreate(BaseModel):
+class BleedingDayRecordCreate(BaseModel):
     property_id: str
     date: str
-    activity_type: str
-    description: Optional[str] = None
-    weight_kg: Optional[float] = None
-    quantity: Optional[str] = None
-    notes: Optional[str] = None
+    sangria: bool = False
+    reposicao: int = 0
+    sangria_perdida: int = 0
+    fungicida: bool = False
+    ethrel: bool = False
+    atividade_extra: Optional[str] = None
+    chuva_mm: float = 0.0
+    producao_kg: float = 0.0
+    observacoes: Optional[str] = None
+
+class BleedingDayRecordUpdate(BaseModel):
+    sangria: Optional[bool] = None
+    reposicao: Optional[int] = None
+    sangria_perdida: Optional[int] = None
+    fungicida: Optional[bool] = None
+    ethrel: Optional[bool] = None
+    atividade_extra: Optional[str] = None
+    chuva_mm: Optional[float] = None
+    producao_kg: Optional[float] = None
+    observacoes: Optional[str] = None
 
 # Achievement System - Simple and Functional 
 @api_router.post("/rate-professional")
