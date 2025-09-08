@@ -936,6 +936,307 @@ function App() {
   );
 }
 
+// Marketplace Dashboard Component
+const MarketplaceDashboard = ({ items, myItems, onUpdate }) => {
+  return (
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Navegar Produtos</TabsTrigger>
+        <TabsTrigger value="sell">Vender Produto</TabsTrigger>
+        <TabsTrigger value="my-items">Meus Anúncios</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <MarketplaceBrowser items={items} />
+      </TabsContent>
+
+      <TabsContent value="sell">
+        <MarketplaceForm onUpdate={onUpdate} />
+      </TabsContent>
+
+      <TabsContent value="my-items">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Meus Produtos Anunciados</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {myItems.map((item) => (
+              <MarketplaceItemCard key={item.id} item={item} isOwner={true} onUpdate={onUpdate} />
+            ))}
+          </div>
+          {myItems.length === 0 && (
+            <p className="text-gray-500 text-center py-8">Você ainda não tem produtos anunciados</p>
+          )}
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+// Marketplace Browser Component
+const MarketplaceBrowser = ({ items }) => {
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  
+  const categories = [
+    { value: "all", label: "Todos os Produtos", icon: Package },
+    { value: "propriedades", label: "Propriedades", icon: Home },
+    { value: "ferramentas", label: "Ferramentas", icon: Wrench },
+    { value: "insumos", label: "Insumos", icon: Package },
+    { value: "defensivos", label: "Defensivos", icon: Spray },
+    { value: "maquinaria", label: "Maquinaria", icon: Truck }
+  ];
+
+  const filteredItems = selectedCategory === "all" 
+    ? items 
+    : items.filter(item => item.category === selectedCategory);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold mb-4">Marketplace Agrícola</h2>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((category) => {
+            const IconComponent = category.icon;
+            return (
+              <Button
+                key={category.value}
+                variant={selectedCategory === category.value ? "default" : "outline"}
+                onClick={() => setSelectedCategory(category.value)}
+                className="flex items-center space-x-2"
+              >
+                <IconComponent className="w-4 h-4" />
+                <span>{category.label}</span>
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredItems.map((item) => (
+          <MarketplaceItemCard key={item.id} item={item} />
+        ))}
+      </div>
+
+      {filteredItems.length === 0 && (
+        <p className="text-gray-500 text-center py-8">
+          {selectedCategory === "all" 
+            ? "Nenhum produto disponível no momento" 
+            : "Nenhum produto nesta categoria"}
+        </p>
+      )}
+    </div>
+  );
+};
+
+// Marketplace Form Component
+const MarketplaceForm = ({ onUpdate }) => {
+  const [formData, setFormData] = useState({
+    title: "", description: "", category: "", price: "", location: "",
+    contact_info: "", condition: "novo"
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const submitData = {
+        ...formData,
+        price: parseFloat(formData.price)
+      };
+      await axios.post(`${API}/marketplace`, submitData);
+      setFormData({
+        title: "", description: "", category: "", price: "", location: "",
+        contact_info: "", condition: "novo"
+      });
+      onUpdate();
+      alert("Produto anunciado com sucesso!");
+    } catch (error) {
+      alert("Erro ao criar anúncio");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Anunciar Produto</CardTitle>
+        <CardDescription>Publique seus produtos, ferramentas e equipamentos</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="title">Título do Produto *</Label>
+              <Input 
+                id="title" 
+                value={formData.title} 
+                onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                required 
+              />
+            </div>
+            <div>
+              <Label htmlFor="category">Categoria *</Label>
+              <Select value={formData.category} onValueChange={(value) => setFormData({...formData, category: value})}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione a categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="propriedades">Propriedades</SelectItem>
+                  <SelectItem value="ferramentas">Ferramentas</SelectItem>
+                  <SelectItem value="insumos">Insumos</SelectItem>
+                  <SelectItem value="defensivos">Defensivos Agrícolas</SelectItem>
+                  <SelectItem value="maquinaria">Maquinaria</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-4">
+            <div>
+              <Label htmlFor="price">Preço (R$) *</Label>
+              <Input 
+                id="price" 
+                type="number" 
+                step="0.01"
+                value={formData.price} 
+                onChange={(e) => setFormData({...formData, price: e.target.value})} 
+                required 
+              />
+            </div>
+            <div>
+              <Label htmlFor="condition">Condição *</Label>
+              <Select value={formData.condition} onValueChange={(value) => setFormData({...formData, condition: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="novo">Novo</SelectItem>
+                  <SelectItem value="seminovo">Seminovo</SelectItem>
+                  <SelectItem value="usado">Usado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="location">Localização *</Label>
+              <Input 
+                id="location" 
+                value={formData.location} 
+                onChange={(e) => setFormData({...formData, location: e.target.value})} 
+                required 
+              />
+            </div>
+          </div>
+          
+          <div>
+            <Label htmlFor="description">Descrição do Produto *</Label>
+            <Textarea 
+              id="description" 
+              value={formData.description} 
+              onChange={(e) => setFormData({...formData, description: e.target.value})} 
+              required 
+              rows={4}
+              placeholder="Descreva detalhes do produto, condições, especificações técnicas..."
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="contact_info">Informações de Contato *</Label>
+            <Input 
+              id="contact_info" 
+              value={formData.contact_info} 
+              onChange={(e) => setFormData({...formData, contact_info: e.target.value})} 
+              required 
+              placeholder="Telefone, WhatsApp, email..."
+            />
+          </div>
+          
+          <Button type="submit" disabled={loading}>
+            {loading ? "Publicando..." : "Publicar Anúncio"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Marketplace Item Card Component
+const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
+  const categoryIcons = {
+    propriedades: Home,
+    ferramentas: Wrench,
+    insumos: Package,
+    defensivos: Spray,
+    maquinaria: Truck
+  };
+
+  const IconComponent = categoryIcons[item.category] || Package;
+
+  const handleDelete = async () => {
+    if (window.confirm("Tem certeza que deseja remover este anúncio?")) {
+      try {
+        await axios.delete(`${API}/marketplace/${item.id}`);
+        onUpdate();
+        alert("Anúncio removido com sucesso!");
+      } catch (error) {
+        alert("Erro ao remover anúncio");
+      }
+    }
+  };
+
+  return (
+    <Card className="hover:shadow-md transition-shadow">
+      <CardHeader>
+        <div className="flex justify-between items-start">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+              <IconComponent className="w-4 h-4 text-green-600" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">{item.title}</CardTitle>
+              <Badge variant="outline" className="mt-1">
+                {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
+              </Badge>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold text-green-600">R$ {item.price.toLocaleString('pt-BR')}</p>
+            <Badge variant={item.condition === 'novo' ? 'default' : 'secondary'}>
+              {item.condition.charAt(0).toUpperCase() + item.condition.slice(1)}
+            </Badge>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <p className="text-gray-700 mb-4 line-clamp-3">{item.description}</p>
+        <div className="space-y-2">
+          <div className="flex items-center text-sm text-gray-600">
+            <MapPin className="w-4 h-4 mr-2" />
+            {item.location}
+          </div>
+          <div className="flex items-center text-sm text-gray-600">
+            <Clock className="w-4 h-4 mr-2" />
+            {new Date(item.created_at).toLocaleDateString('pt-BR')}
+          </div>
+        </div>
+        <div className="mt-4 pt-4 border-t">
+          <p className="text-sm font-medium text-gray-700">Contato:</p>
+          <p className="text-sm text-gray-600">{item.contact_info}</p>
+          {isOwner && (
+            <Button 
+              variant="destructive" 
+              size="sm" 
+              className="mt-2"
+              onClick={handleDelete}
+            >
+              Remover Anúncio
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
