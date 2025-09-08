@@ -245,27 +245,80 @@ class MarketplaceItemCreate(BaseModel):
     condition: str
     images: Optional[List[str]] = []
 
-# Seal/Rating system
-@api_router.put("/update-seal/{professional_id}")
-async def update_professional_seal(professional_id: str, seal_level: str, current_user_id: str = Depends(get_current_user)):
-    # Only employers can update seals (in real app, this would be more restricted)
+# Achievement System - Simple and Functional 
+@api_router.post("/rate-professional")
+async def rate_professional(professional_id: str, rating: int, current_user_id: str = Depends(get_current_user)):
+    # Only employers can rate
     user_doc = await db.users.find_one({"id": current_user_id})
     if not user_doc or user_doc['user_type'] != 'employer':
-        raise HTTPException(status_code=403, detail="Only employers can update seals")
+        raise HTTPException(status_code=403, detail="Only employers can rate professionals")
     
-    valid_seals = ["black", "white", "orange", "red", "green"]
-    if seal_level not in valid_seals:
-        raise HTTPException(status_code=400, detail="Invalid seal level")
+    if rating < 1 or rating > 5:
+        raise HTTPException(status_code=400, detail="Rating must be between 1 and 5")
     
-    result = await db.users.update_one(
-        {"id": professional_id, "user_type": "professional"},
-        {"$set": {"seal_level": seal_level}}
-    )
+    # Store rating (for analytics)
+    rating_data = {
+        "id": str(uuid.uuid4()),
+        "professional_id": professional_id,
+        "employer_id": current_user_id,
+        "rating": rating,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.ratings.insert_one(rating_data)
     
-    if result.matched_count == 0:
+    # Update professional stats (background analytics)
+    professional_doc = await db.users.find_one({"id": professional_id})
+    if professional_doc:
+        # Calculate new achievements
+        ratings_count = await db.ratings.count_documents({"professional_id": professional_id})
+        avg_rating = await db.ratings.aggregate([
+            {"$match": {"professional_id": professional_id}},
+            {"$group": {"_id": None, "avg": {"$avg": "$rating"}}}
+        ]).to_list(1)
+        
+        achievements = professional_doc.get('achievements', ['welcome'])
+        new_achievements = set(achievements)
+        
+        # Simple achievement logic
+        if ratings_count >= 1 and 'first_rating' not in achievements:
+            new_achievements.add('first_rating')
+        if ratings_count >= 5 and 'active_professional' not in achievements:
+            new_achievements.add('active_professional')
+        if avg_rating and avg_rating[0]['avg'] >= 4.5 and 'high_rated' not in achievements:
+            new_achievements.add('high_rated')
+        
+        # Update stats (for employer analytics)
+        stats = {
+            "total_ratings": ratings_count,
+            "average_rating": avg_rating[0]['avg'] if avg_rating else 0,
+            "last_updated": datetime.now(timezone.utc).isoformat()
+        }
+        
+        await db.users.update_one(
+            {"id": professional_id},
+            {"$set": {"achievements": list(new_achievements), "stats": stats}}
+        )
+    
+    return {"message": "Rating recorded successfully"}
+
+@api_router.get("/professional-stats/{professional_id}")
+async def get_professional_stats(professional_id: str, current_user_id: str = Depends(get_current_user)):
+    # Only employers can see detailed stats
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'employer':
+        raise HTTPException(status_code=403, detail="Only employers can view detailed stats")
+    
+    professional_doc = await db.users.find_one({"id": professional_id})
+    if not professional_doc:
         raise HTTPException(status_code=404, detail="Professional not found")
     
-    return {"message": "Seal updated successfully"}
+    return {
+        "name": professional_doc['name'],
+        "achievements": professional_doc.get('achievements', []),
+        "stats": professional_doc.get('stats', {}),
+        "experience_years": professional_doc.get('experience_years'),
+        "specialization": professional_doc.get('specialization')
+    }
 
 # Marketplace Routes
 @api_router.post("/marketplace", response_model=MarketplaceItem)
