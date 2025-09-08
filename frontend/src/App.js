@@ -2538,11 +2538,32 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
                         <div className="flex gap-1">
                           {record ? (
                             <>
-                              <Button size="sm" variant="outline" onClick={() => handleEdit(record)}>✏️</Button>
-                              <Button size="sm" variant="outline" onClick={() => handleDelete(record.id)}>🗑️</Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                onClick={() => handleEdit(record)}
+                                title="Editar registro"
+                              >
+                                ✏️ Editar
+                              </Button>
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                onClick={() => handleDelete(record.id)}
+                                title="Deletar registro"
+                              >
+                                🗑️
+                              </Button>
                             </>
                           ) : (
-                            <Button size="sm" onClick={() => handleCreate(date)}>+</Button>
+                            <Button 
+                              size="sm" 
+                              onClick={() => handleCreate(date)}
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                              title="Adicionar dados para este dia"
+                            >
+                              + Adicionar
+                            </Button>
                           )}
                         </div>
                       </td>
