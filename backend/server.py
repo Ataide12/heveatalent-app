@@ -582,41 +582,85 @@ async def get_user_subscription(current_user_id: str = Depends(get_current_user)
     
     return UserSubscription(**subscription)
 
-# Commission System Endpoints
-@api_router.post("/marketplace/{item_id}/transaction")
-async def record_transaction(
+# Safe Marketplace Analytics (No Transaction Responsibility)
+@api_router.post("/marketplace/{item_id}/contact-made")
+async def record_contact_made(
     item_id: str,
-    transaction_data: dict,
+    contact_data: dict,
     current_user_id: str = Depends(get_current_user)
 ):
-    """Record marketplace transaction for commission"""
+    """Record when someone contacts seller (for analytics only)"""
     # Find the item
     item = await db.marketplace_items.find_one({"id": item_id})
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     
-    # Calculate commission (5% default, could be tiered)
-    commission_rate = 0.05  # 5%
-    transaction_value = float(transaction_data.get("value", 0))
-    commission_amount = transaction_value * commission_rate
+    # Record contact (analytics only - no money involved)
+    contact_record = {
+        "id": str(uuid.uuid4()),
+        "item_id": item_id,
+        "seller_id": item["seller_id"],
+        "contact_type": contact_data.get("type", "phone"),  # phone, email, whatsapp
+        "contacted_at": datetime.now(timezone.utc),
+        "contacted_by_region": contact_data.get("region", "unknown")
+    }
     
-    # Record transaction
-    transaction = MarketplaceTransaction(
-        item_id=item_id,
-        buyer_contact=transaction_data.get("buyer_contact", ""),
-        seller_id=item["seller_id"],
-        transaction_value=transaction_value,
-        commission_rate=commission_rate,
-        commission_amount=commission_amount,
-        status="pending"
+    await db.marketplace_contacts.insert_one(contact_record)
+    
+    # Update item analytics
+    await db.marketplace_items.update_one(
+        {"id": item_id},
+        {"$inc": {"contact_count": 1, "views": 1}}
     )
     
-    await db.marketplace_transactions.insert_one(transaction.dict())
+    return {
+        "message": "Contato registrado para estatísticas",
+        "disclaimer": "HeveaTalent facilita o contato, mas não participa da transação"
+    }
+
+# Marketplace Boost Products (Safe Revenue Model)
+@api_router.post("/marketplace/{item_id}/boost")
+async def boost_marketplace_item(
+    item_id: str,
+    boost_data: dict,
+    current_user_id: str = Depends(get_current_user)
+):
+    """Boost marketplace item visibility (paid feature)"""
+    # Verify item belongs to user
+    item = await db.marketplace_items.find_one({"id": item_id, "seller_id": current_user_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found or not authorized")
+    
+    boost_type = boost_data.get("type", "top_listing")
+    boost_duration = boost_data.get("duration", 7)  # days
+    
+    # Boost pricing
+    boost_prices = {
+        "top_listing": 19.90,      # 7 days on top
+        "urgent_badge": 9.90,      # 3 days urgent badge  
+        "auto_refresh": 4.90,      # Daily auto refresh
+        "premium_photos": 14.90,   # Up to 10 photos
+        "video_support": 9.90,     # Video in listing
+        "whatsapp_direct": 7.90    # Direct WhatsApp button
+    }
+    
+    price = boost_prices.get(boost_type, 19.90)
+    
+    # Create PIX payment for boost (similar to featured listings)
+    boost_payment = {
+        "item_id": f"boost_{item_id}",
+        "amount": price,
+        "type": boost_type,
+        "duration": boost_duration,
+        "description": f"Boost: {boost_type} por {boost_duration} dias"
+    }
     
     return {
-        "message": "Transação registrada",
-        "commission_amount": commission_amount,
-        "transaction_id": transaction.id
+        "message": "Boost disponível via PIX",
+        "price": price,
+        "type": boost_type,
+        "duration": boost_duration,
+        "disclaimer": "Serviço de publicidade - não há intermediação de vendas"
     }
 
 # Credits and Referral System
