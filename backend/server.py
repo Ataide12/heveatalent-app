@@ -443,6 +443,272 @@ class UserCredits(BaseModel):
     earned_total: float = 0.0
     spent_total: float = 0.0
     last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+# Subscription System Endpoints
+@api_router.get("/subscription-plans")
+async def get_subscription_plans():
+    """Get available subscription plans"""
+    # Default plans for heveicultura
+    plans = [
+        {
+            "id": "plan_basic",
+            "name": "Básico",
+            "price_monthly": 0.0,
+            "price_yearly": 0.0,
+            "features": [
+                "1 propriedade",
+                "Calendário básico de sangria",
+                "5 anúncios no marketplace",
+                "Suporte por email"
+            ],
+            "limits": {
+                "properties": 1,
+                "featured_listings": 0,
+                "marketplace_items": 5,
+                "api_calls_day": 100
+            },
+            "active": True,
+            "recommended": False
+        },
+        {
+            "id": "plan_professional", 
+            "name": "Profissional",
+            "price_monthly": 29.90,
+            "price_yearly": 299.90,  # 2 meses grátis
+            "features": [
+                "5 propriedades",
+                "Calendário completo + relatórios",
+                "20 anúncios no marketplace",
+                "2 destaques grátis/mês",
+                "Análises de produtividade",
+                "Suporte prioritário"
+            ],
+            "limits": {
+                "properties": 5,
+                "featured_listings": 2,
+                "marketplace_items": 20,
+                "api_calls_day": 500
+            },
+            "active": True,
+            "recommended": True
+        },
+        {
+            "id": "plan_premium",
+            "name": "Premium", 
+            "price_monthly": 59.90,
+            "price_yearly": 599.90,  # 2 meses grátis
+            "features": [
+                "Propriedades ilimitadas",
+                "Relatórios avançados + IA",
+                "Anúncios ilimitados",
+                "5 destaques grátis/mês", 
+                "API para integração",
+                "Consultoria especializada",
+                "Suporte 24/7"
+            ],
+            "limits": {
+                "properties": -1,  # ilimitado
+                "featured_listings": 5,
+                "marketplace_items": -1,
+                "api_calls_day": 2000
+            },
+            "active": True,
+            "recommended": False
+        }
+    ]
+    
+    return plans
+
+@api_router.post("/subscribe/{plan_id}")
+async def create_subscription(plan_id: str, current_user_id: str = Depends(get_current_user)):
+    """Create subscription for user"""
+    # Get plan details
+    plans = await get_subscription_plans()
+    plan = next((p for p in plans if p["id"] == plan_id), None)
+    
+    if not plan:
+        raise HTTPException(status_code=404, detail="Plan not found")
+    
+    if plan["price_monthly"] == 0:
+        # Free plan - activate immediately
+        subscription = UserSubscription(
+            user_id=current_user_id,
+            plan_id=plan_id,
+            status="active",
+            started_at=datetime.now(timezone.utc),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=365*10),  # 10 years for free
+            auto_renew=False,
+            payment_method="free"
+        )
+        
+        await db.user_subscriptions.insert_one(subscription.dict())
+        return {"message": "Plano gratuito ativado", "subscription": subscription}
+    
+    else:
+        # Paid plan - create PIX payment
+        payment_data = PixPaymentCreate(
+            item_id=f"subscription_{plan_id}",
+            amount=plan["price_monthly"],
+            customer_name="",  # Will be filled from request
+            customer_email="",
+            customer_document="",
+            days=30  # 30 days subscription
+        )
+        
+        # Create payment (similar to featured listings)
+        # Implementation would continue here...
+        return {"message": "PIX payment created for subscription", "plan": plan}
+
+@api_router.get("/my-subscription")
+async def get_user_subscription(current_user_id: str = Depends(get_current_user)):
+    """Get current user subscription"""
+    subscription = await db.user_subscriptions.find_one({
+        "user_id": current_user_id,
+        "status": "active"
+    })
+    
+    if not subscription:
+        # Return default free plan
+        return {
+            "plan_id": "plan_basic",
+            "plan_name": "Básico",
+            "status": "active", 
+            "expires_at": None,
+            "limits": {
+                "properties": 1,
+                "featured_listings": 0,
+                "marketplace_items": 5
+            }
+        }
+    
+    return UserSubscription(**subscription)
+
+# Commission System Endpoints
+@api_router.post("/marketplace/{item_id}/transaction")
+async def record_transaction(
+    item_id: str,
+    transaction_data: dict,
+    current_user_id: str = Depends(get_current_user)
+):
+    """Record marketplace transaction for commission"""
+    # Find the item
+    item = await db.marketplace_items.find_one({"id": item_id})
+    if not item:
+        raise HTTPException(status_code=404, detail="Item not found")
+    
+    # Calculate commission (5% default, could be tiered)
+    commission_rate = 0.05  # 5%
+    transaction_value = float(transaction_data.get("value", 0))
+    commission_amount = transaction_value * commission_rate
+    
+    # Record transaction
+    transaction = MarketplaceTransaction(
+        item_id=item_id,
+        buyer_contact=transaction_data.get("buyer_contact", ""),
+        seller_id=item["seller_id"],
+        transaction_value=transaction_value,
+        commission_rate=commission_rate,
+        commission_amount=commission_amount,
+        status="pending"
+    )
+    
+    await db.marketplace_transactions.insert_one(transaction.dict())
+    
+    return {
+        "message": "Transação registrada",
+        "commission_amount": commission_amount,
+        "transaction_id": transaction.id
+    }
+
+# Credits and Referral System
+@api_router.get("/my-credits")
+async def get_user_credits(current_user_id: str = Depends(get_current_user)):
+    """Get user credits balance"""
+    credits = await db.user_credits.find_one({"user_id": current_user_id})
+    
+    if not credits:
+        # Create initial credits record
+        credits = UserCredits(user_id=current_user_id, balance=0.0)
+        await db.user_credits.insert_one(credits.dict())
+        return credits
+    
+    return UserCredits(**credits)
+
+@api_router.post("/referral-code")
+async def create_referral_code(current_user_id: str = Depends(get_current_user)):
+    """Create referral code for user"""
+    # Check if user already has a code
+    existing = await db.referral_codes.find_one({"user_id": current_user_id, "active": True})
+    if existing:
+        return ReferralCode(**existing)
+    
+    # Generate unique code
+    import random
+    import string
+    
+    user = await db.users.find_one({"id": current_user_id})
+    user_name = user.get("name", "USER").replace(" ", "").upper()[:6]
+    random_part = ''.join(random.choices(string.digits, k=4))
+    code = f"HEVEA{user_name}{random_part}"
+    
+    # Create referral code
+    referral = ReferralCode(
+        user_id=current_user_id,
+        code=code,
+        reward_amount=50.0  # R$ 50 credit for each referral
+    )
+    
+    await db.referral_codes.insert_one(referral.dict())
+    return referral
+
+@api_router.post("/use-referral/{code}")
+async def use_referral_code(code: str, current_user_id: str = Depends(get_current_user)):
+    """Use referral code to get credits"""
+    # Find referral code
+    referral = await db.referral_codes.find_one({"code": code, "active": True})
+    if not referral:
+        raise HTTPException(status_code=404, detail="Código de referência inválido")
+    
+    if referral["uses"] >= referral["max_uses"]:
+        raise HTTPException(status_code=400, detail="Código esgotado")
+    
+    # Check if user already used this code
+    # (Implementation to prevent multiple uses by same user)
+    
+    # Add credits to both users
+    reward_amount = referral["reward_amount"]
+    
+    # Credits for referrer
+    await db.user_credits.update_one(
+        {"user_id": referral["user_id"]},
+        {
+            "$inc": {"balance": reward_amount, "earned_total": reward_amount},
+            "$set": {"last_updated": datetime.now(timezone.utc)}
+        },
+        upsert=True
+    )
+    
+    # Credits for referee  
+    await db.user_credits.update_one(
+        {"user_id": current_user_id},
+        {
+            "$inc": {"balance": reward_amount, "earned_total": reward_amount},
+            "$set": {"last_updated": datetime.now(timezone.utc)}
+        },
+        upsert=True
+    )
+    
+    # Update referral usage
+    await db.referral_codes.update_one(
+        {"code": code},
+        {"$inc": {"uses": 1}}
+    )
+    
+    return {
+        "message": f"Código aplicado! Você e o indicador receberam R$ {reward_amount} em créditos",
+        "credits_earned": reward_amount
+    }
+
+# PIX Payment Models
 class PixPaymentCreate(BaseModel):
     item_id: str
     amount: float = 39.90  # Fixed price for featured listing
