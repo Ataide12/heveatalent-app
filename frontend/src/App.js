@@ -175,9 +175,9 @@ const LandingPage = () => {
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                   <Users className="w-6 h-6 text-green-600" />
                 </div>
-                <CardTitle className="text-green-800">Profissionais Certificados</CardTitle>
+                <CardTitle className="text-green-800">{t('certifiedProfessionals')}</CardTitle>
                 <CardDescription>
-                  Ofereça seus serviços e construa sua reputação com nosso sistema de selos
+                  {t('offerServices')}
                 </CardDescription>
               </CardHeader>
             </Card>
