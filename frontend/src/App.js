@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Badge } from "./components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./components/ui/dialog";
-import { Users, Briefcase, MapPin, Clock, Star, Award, TrendingUp, ShoppingCart, Package, Home, Wrench, Truck, Zap, MoreHorizontal, Globe } from "lucide-react";
+import { Users, Briefcase, MapPin, Clock, Star, Award, TrendingUp, ShoppingCart, Package, Home, Wrench, Truck, Zap, MoreHorizontal, Globe, Calendar, Plus, Trash2 } from "lucide-react";
 import { TranslationProvider, useTranslation } from "./translations";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
