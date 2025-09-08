@@ -478,8 +478,8 @@ async def create_bleeding_record(record_data: BleedingDayRecordCreate, current_u
     await db.bleeding_records.insert_one(record.dict())
     return record
 
-@api_router.get("/bleeding-activities/{property_id}")
-async def get_bleeding_activities(property_id: str, month: Optional[str] = None, current_user_id: str = Depends(get_current_user)):
+@api_router.get("/bleeding-records/{property_id}")
+async def get_bleeding_records(property_id: str, month: Optional[str] = None, current_user_id: str = Depends(get_current_user)):
     # Verify property belongs to user
     property_doc = await db.bleeding_properties.find_one({"id": property_id, "owner_id": current_user_id})
     if not property_doc:
