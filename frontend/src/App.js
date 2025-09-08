@@ -1410,6 +1410,11 @@ const MarketplaceForm = ({ onUpdate }) => {
 
 // Marketplace Item Card Component
 const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
+  const [showFeatureDialog, setShowFeatureDialog] = useState(false);
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
+  const [pixPayment, setPixPayment] = useState(null);
+  const [paymentStatus, setPaymentStatus] = useState(null);
+
   const categoryIcons = {
     propriedades: Home,
     ferramentas: Wrench,
@@ -1433,11 +1438,50 @@ const MarketplaceItemCard = ({ item, isOwner = false, onUpdate }) => {
     }
   };
 
-  const handleFeature = async () => {
-    if (window.confirm("Destacar anúncio por 15 dias por R$ 39,90?")) {
-      try {
-        await axios.post(`${API}/marketplace/${item.id}/feature`);
+  const handleFeature = () => {
+    setShowFeatureDialog(true);
+  };
+
+  const handleConfirmFeature = async (customerData) => {
+    try {
+      const paymentData = {
+        item_id: item.id,
+        amount: 39.90,
+        customer_name: customerData.name,
+        customer_email: customerData.email,
+        customer_document: customerData.document,
+        days: 15
+      };
+
+      const response = await axios.post(`${API}/marketplace/${item.id}/feature/payment`, paymentData);
+      setPixPayment(response.data);
+      setShowFeatureDialog(false);
+      setShowPaymentDialog(true);
+      
+      // Start checking payment status
+      checkPaymentStatus(response.data.payment_id);
+    } catch (error) {
+      alert("Erro ao criar pagamento PIX: " + (error.response?.data?.detail || error.message));
+    }
+  };
+
+  const checkPaymentStatus = async (paymentId) => {
+    try {
+      const response = await axios.get(`${API}/marketplace/payments/${paymentId}`);
+      setPaymentStatus(response.data);
+      
+      if (response.data.status === 'paid') {
+        alert("Pagamento confirmado! Seu item agora está em destaque!");
+        setShowPaymentDialog(false);
         onUpdate();
+      } else if (response.data.status === 'pending') {
+        // Check again in 10 seconds
+        setTimeout(() => checkPaymentStatus(paymentId), 10000);
+      }
+    } catch (error) {
+      console.error("Erro ao verificar status do pagamento:", error);
+    }
+  };
         alert("Anúncio destacado com sucesso! 🔥");
       } catch (error) {
         alert(error.response?.data?.detail || "Erro ao destacar anúncio");
