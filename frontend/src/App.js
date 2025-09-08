@@ -114,13 +114,13 @@ const LandingPage = () => {
             do setor da heveicultura. Encontre os melhores sangradores, gerentes, fiscais e engenheiros agrônomos.
           </p>
           
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
+          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12">
             <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
               <CardHeader>
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                   <Briefcase className="w-6 h-6 text-blue-600" />
                 </div>
-                <CardTitle className="text-green-800">Para Empregadores</CardTitle>
+                <CardTitle className="text-green-800">Central de Empregos</CardTitle>
                 <CardDescription>
                   Publique vagas e encontre profissionais qualificados com sistema de certificação
                 </CardDescription>
@@ -132,9 +132,21 @@ const LandingPage = () => {
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                   <Users className="w-6 h-6 text-green-600" />
                 </div>
-                <CardTitle className="text-green-800">Para Profissionais</CardTitle>
+                <CardTitle className="text-green-800">Profissionais Certificados</CardTitle>
                 <CardDescription>
                   Ofereça seus serviços e construa sua reputação com nosso sistema de selos
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                  <ShoppingCart className="w-6 h-6 text-orange-600" />
+                </div>
+                <CardTitle className="text-green-800">Marketplace Agrícola</CardTitle>
+                <CardDescription>
+                  Compre e venda propriedades, ferramentas, insumos e maquinaria
                 </CardDescription>
               </CardHeader>
             </Card>
