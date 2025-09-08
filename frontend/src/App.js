@@ -1163,8 +1163,9 @@ const MarketplaceBrowser = ({ items }) => {
 const MarketplaceForm = ({ onUpdate }) => {
   const [formData, setFormData] = useState({
     title: "", description: "", category: "", price: "", location: "",
-    contact_info: "", condition: "novo"
+    contact_info: "", condition: "novo", images: "", videos: ""
   });
+  const [uploadedFiles, setUploadedFiles] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
