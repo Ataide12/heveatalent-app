@@ -101,3 +101,74 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Completar o Calendário de Sangria com colunas específicas (Sangria, Reposição, Sangria Perdida, Fungicida, Ethrel, Atividade Extra, Chuva, Produção) e soma inteligente mensal para Chuva, Produção, Sangria e Reposição. Implementar integração PIX para Featured Listings no marketplace."
+
+backend:
+  - task: "Corrigir inconsistências nos modelos do Calendário de Sangria"
+    implemented: false
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Descoberto que endpoints usam BleedingActivity mas modelos definem BleedingDayRecord. Precisa corrigir inconsistência."
+
+  - task: "Implementar endpoints para registros diários do calendário"
+    implemented: false
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Precisa criar endpoints para CRUD de registros diários com colunas específicas"
+
+  - task: "Implementar soma inteligente mensal"
+    implemented: false
+    working: false
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Criar endpoint que calcule totais mensais para Chuva, Produção, Sangria e Reposição"
+
+frontend:
+  - task: "Atualizar interface do Calendário de Sangria"
+    implemented: false
+    working: false
+    file: "/app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Existe componente básico mas precisa atualizar para tabela diária com colunas específicas"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 0
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Corrigir inconsistências nos modelos do Calendário de Sangria"
+    - "Implementar endpoints para registros diários do calendário"
+    - "Implementar soma inteligente mensal"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Iniciando implementação do Calendário de Sangria. Identificadas inconsistências no backend que precisam ser corrigidas primeiro antes de prosseguir com frontend."
