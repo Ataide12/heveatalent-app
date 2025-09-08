@@ -1666,17 +1666,17 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
       setFormData({
         sangria: existingRecord.sangria || false,
         talhao_lote_sangria: existingRecord.talhao_lote_sangria || '',
-        reposicao: existingRecord.reposicao || 0,
+        reposicao: existingRecord.reposicao !== undefined ? existingRecord.reposicao.toString() : '',
         talhao_lote_reposicao: existingRecord.talhao_lote_reposicao || '',
-        sangria_perdida: existingRecord.sangria_perdida || 0,
+        sangria_perdida: existingRecord.sangria_perdida !== undefined ? existingRecord.sangria_perdida.toString() : '',
         talhao_lote_sangria_perdida: existingRecord.talhao_lote_sangria_perdida || '',
         fungicida: existingRecord.fungicida || false,
         talhao_lote_fungicida: existingRecord.talhao_lote_fungicida || '',
         ethrel: existingRecord.ethrel || false,
         talhao_lote_ethrel: existingRecord.talhao_lote_ethrel || '',
         atividade_extra: existingRecord.atividade_extra || '',
-        chuva_mm: existingRecord.chuva_mm || 0,
-        producao_kg: existingRecord.producao_kg || 0,
+        chuva_mm: existingRecord.chuva_mm !== undefined ? existingRecord.chuva_mm.toString() : '',
+        producao_kg: existingRecord.producao_kg !== undefined ? existingRecord.producao_kg.toString() : '',
         observacoes: existingRecord.observacoes || ''
       });
     } else {
