@@ -204,87 +204,51 @@ const LandingPage = () => {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Features Section - Simplified */}
       <section className="py-16 bg-white/50">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Sistema de Desenvolvimento Profissional</h2>
-            <p className="text-gray-600 max-w-3xl mx-auto">
-              Nosso sistema de badges incentiva o crescimento contínuo e reconhece a expertise dos profissionais. 
-              Todos podem crescer e evoluir em suas carreiras!
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Sistema de Conquistas</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Todos os profissionais são bem-vindos! Conquiste badges conforme cresce na plataforma.
             </p>
           </div>
           
-          <div className="grid md:grid-cols-5 gap-4 max-w-6xl mx-auto">
-            <Card className="text-center hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-slate-50 to-slate-100">
-              <CardHeader className="pb-4">
-                <SealBadge sealLevel="black" className="mx-auto mb-2" />
-                <CardTitle className="text-xs font-semibold">Novo na Plataforma</CardTitle>
-                <CardDescription className="text-xs">Bem-vindo! Seu potencial será descoberto</CardDescription>
+          <div className="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="text-2xl mb-2">🤝</div>
+                <CardTitle className="text-sm">Bem-vindo</CardTitle>
+                <CardDescription className="text-xs">Primeiro acesso</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-blue-50 to-blue-100">
-              <CardHeader className="pb-4">
-                <SealBadge sealLevel="white" className="mx-auto mb-2" />
-                <CardTitle className="text-xs font-semibold">Em Desenvolvimento</CardTitle>
-                <CardDescription className="text-xs">Profissional em crescimento constante</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="text-2xl mb-2">⭐</div>
+                <CardTitle className="text-sm">Primeira Avaliação</CardTitle>
+                <CardDescription className="text-xs">Feedback positivo</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-orange-50 to-orange-100">
-              <CardHeader className="pb-4">
-                <SealBadge sealLevel="orange" className="mx-auto mb-2" />
-                <CardTitle className="text-xs font-semibold">Qualificado</CardTitle>
-                <CardDescription className="text-xs">Profissional experiente e confiável</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="text-2xl mb-2">🏆</div>
+                <CardTitle className="text-sm">Profissional Ativo</CardTitle>
+                <CardDescription className="text-xs">5+ trabalhos concluídos</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-amber-50 to-amber-100">
-              <CardHeader className="pb-4">
-                <SealBadge sealLevel="red" className="mx-auto mb-2" />
-                <CardTitle className="text-xs font-semibold">Em Capacitação</CardTitle>
-                <CardDescription className="text-xs">Aprimorando skills e conhecimentos</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300 bg-gradient-to-br from-green-50 to-green-100">
-              <CardHeader className="pb-4">
-                <SealBadge sealLevel="green" className="mx-auto mb-2" />
-                <CardTitle className="text-xs font-semibold">Especialista Certificado</CardTitle>
-                <CardDescription className="text-xs">Referência em excelência profissional</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="text-2xl mb-2">👑</div>
+                <CardTitle className="text-sm">Experiente</CardTitle>
+                <CardDescription className="text-xs">1 ano na plataforma</CardDescription>
               </CardHeader>
             </Card>
           </div>
           
-          <div className="mt-12 bg-gradient-to-r from-green-100 to-blue-100 rounded-2xl p-8">
-            <div className="text-center mb-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Como Funciona o Sistema de Desenvolvimento</h3>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Star className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="font-semibold text-gray-800 mb-2">Avaliação Colaborativa</h4>
-                <p className="text-sm text-gray-600">Empregadores avaliam baseado em desempenho, pontualidade e qualidade do trabalho</p>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <TrendingUp className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="font-semibold text-gray-800 mb-2">Crescimento Contínuo</h4>
-                <p className="text-sm text-gray-600">Badges são degraus de evolução, não julgamentos. Todos podem crescer!</p>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Award className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="font-semibold text-gray-800 mb-2">Oportunidades Exclusivas</h4>
-                <p className="text-sm text-gray-600">Cada nível oferece benefícios: treinamentos, vagas especiais e networking</p>
-              </div>
-            </div>
-            <div className="mt-6 text-center">
-              <p className="text-sm text-gray-600 font-medium">
-                🚀 <strong>Importante:</strong> Profissionais em capacitação recebem suporte extra e têm acesso a vagas de desenvolvimento!
-              </p>
-            </div>
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-500">
+              💡 Suas conquistas ajudam empregadores a conhecer sua experiência, mas nunca limitam suas oportunidades!
+            </p>
           </div>
         </div>
       </section>
