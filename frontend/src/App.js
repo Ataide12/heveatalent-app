@@ -1661,6 +1661,238 @@ const SubscriptionPlansView = () => {
   );
 };
 
+// Professionals Search View Component
+const ProfessionalsSearchView = () => {
+  const [professionals, setProfessionals] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    specialization: '',
+    min_rating: '',
+    achievement_filter: 'all'
+  });
+  const [filtersAvailable, setFiltersAvailable] = useState({});
+  const [planInfo, setPlanInfo] = useState({});
+
+  useEffect(() => {
+    searchProfessionals();
+  }, []);
+
+  const searchProfessionals = async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      
+      if (filters.specialization) params.append('specialization', filters.specialization);
+      if (filters.min_rating) params.append('min_rating', filters.min_rating);
+      if (filters.achievement_filter !== 'all') params.append('achievement_filter', filters.achievement_filter);
+
+      const response = await axios.get(`${API}/professionals?${params.toString()}`);
+      setProfessionals(response.data.professionals);
+      setFiltersAvailable(response.data.filters_available);
+      setPlanInfo(response.data.plan_info);
+    } catch (error) {
+      console.error("Error searching professionals:", error);
+      alert("Erro ao buscar profissionais: " + (error.response?.data?.detail || error.message));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (key, value) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
+  };
+
+  const canUseFilter = (filterType) => {
+    return filtersAvailable[filterType] || false;
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Buscar Profissionais</h2>
+          <p className="text-gray-600">Encontre os melhores profissionais da heveicultura</p>
+        </div>
+        <Button onClick={searchProfessionals} disabled={loading}>
+          {loading ? "Buscando..." : "🔍 Buscar"}
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <Card className="p-4">
+        <h3 className="font-semibold mb-4">Filtros de Busca</h3>
+        <div className="grid md:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">Especialização</label>
+            <select 
+              className="w-full p-2 border rounded-lg"
+              value={filters.specialization}
+              onChange={(e) => handleFilterChange('specialization', e.target.value)}
+            >
+              <option value="">Todas</option>
+              <option value="sangrador">Sangrador</option>
+              <option value="gerente">Gerente de Campo</option>
+              <option value="agronomo">Agrônomo</option>
+              <option value="operador">Operador de Máquinas</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Avaliação Mínima 
+              {!canUseFilter('rating_filter') && (
+                <span className="text-xs text-orange-600 ml-1">(Premium)</span>
+              )}
+            </label>
+            <select 
+              className="w-full p-2 border rounded-lg"
+              value={filters.min_rating}
+              onChange={(e) => handleFilterChange('min_rating', e.target.value)}
+              disabled={!canUseFilter('rating_filter')}
+            >
+              <option value="">Qualquer</option>
+              <option value="3.0">3.0+ ⭐⭐⭐</option>
+              <option value="3.5">3.5+ ⭐⭐⭐⭐</option>
+              <option value="4.0">4.0+ ⭐⭐⭐⭐</option>
+              <option value="4.5">4.5+ ⭐⭐⭐⭐⭐</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Filtro por Conquistas
+              {!canUseFilter('achievement_filter') && (
+                <span className="text-xs text-orange-600 ml-1">(Premium)</span>
+              )}
+            </label>
+            <select 
+              className="w-full p-2 border rounded-lg"
+              value={filters.achievement_filter}
+              onChange={(e) => handleFilterChange('achievement_filter', e.target.value)}
+              disabled={!canUseFilter('achievement_filter')}
+            >
+              <option value="all">Todos</option>
+              <option value="high_rated">⭐ Bem Avaliados</option>
+              <option value="experienced_pro">💼 Experientes</option>
+              <option value="top_professional">👑 Profissionais Destaque</option>
+              <option value="master_sangrador">🔥 Mestres Sangradores</option>
+              <option value="expert_sangrador">🔪 Sangradores Especialistas</option>
+            </select>
+          </div>
+        </div>
+
+        {planInfo.upgrade_message && (
+          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-blue-800 text-sm">
+              💡 {planInfo.upgrade_message}
+            </p>
+          </div>
+        )}
+      </Card>
+
+      {/* Results */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold">
+            {professionals.length} profissionais encontrados
+          </h3>
+          <span className="text-sm text-gray-600">
+            Plano atual: {planInfo.current_plan?.replace('emp_', '').replace('_', ' ')}
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto"></div>
+            <p className="mt-2 text-gray-600">Buscando profissionais...</p>
+          </div>
+        ) : professionals.length === 0 ? (
+          <Card className="p-8 text-center">
+            <p className="text-gray-600">Nenhum profissional encontrado com os filtros selecionados.</p>
+            <Button 
+              onClick={() => {
+                setFilters({ specialization: '', min_rating: '', achievement_filter: 'all' });
+                setTimeout(searchProfessionals, 100);
+              }}
+              variant="outline"
+              className="mt-4"
+            >
+              Limpar Filtros
+            </Button>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {professionals.map((professional) => (
+              <Card key={professional.id} className="p-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h4 className="text-lg font-semibold">{professional.name}</h4>
+                      {professional.specialization && (
+                        <Badge variant="outline" className="text-xs">
+                          {professional.specialization}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="flex items-center space-x-4 text-sm text-gray-600">
+                        {professional.experience_years > 0 && (
+                          <span>📅 {professional.experience_years} anos de experiência</span>
+                        )}
+                        {professional.phone && (
+                          <span>📞 {professional.phone}</span>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <div>
+                          <span className="text-sm font-medium">Conquistas:</span>
+                          <div className="mt-1">
+                            <ProfessionalAchievements 
+                              achievements={professional.achievements} 
+                              size="sm"
+                              maxShow={4}
+                            />
+                          </div>
+                        </div>
+
+                        {canUseFilter('detailed_stats') && professional.average_rating !== undefined && (
+                          <div>
+                            <span className="text-sm font-medium">Avaliação:</span>
+                            <div className="mt-1">
+                              <ProfessionalRating 
+                                professionalId={professional.id}
+                                currentRating={professional.average_rating}
+                                totalRatings={professional.total_ratings}
+                                showRateButton={true}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col space-y-2">
+                    <Button size="sm" variant="outline">
+                      Ver Perfil
+                    </Button>
+                    <Button size="sm">
+                      Contratar
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // Main App
 function App() {  
   return (
