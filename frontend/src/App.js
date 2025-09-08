@@ -1741,7 +1741,7 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
           </DialogDescription>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Sangria and Production */}
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
@@ -1760,15 +1760,14 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
             {formData.sangria && (
               <div className="grid grid-cols-1 gap-4 pl-6 border-l-2 border-green-200 bg-green-50 p-3 rounded">
                 <div>
-                  <Label>📍 Talhão/Lote Trabalhado *</Label>
+                  <Label>📍 Talhão/Lote da Sangria *</Label>
                   <Input
                     type="text"
-                    value={formData.talhao_lote}
-                    onChange={(e) => setFormData({...formData, talhao_lote: e.target.value})}
+                    value={formData.talhao_lote_sangria}
+                    onChange={(e) => setFormData({...formData, talhao_lote_sangria: e.target.value})}
                     placeholder="Ex: Talhão A1, Lote 3, Seção Norte..."
                     required={formData.sangria}
                   />
-                  <p className="text-xs text-gray-600 mt-1">Especifique qual área da propriedade foi trabalhada</p>
                 </div>
                 <div>
                   <Label>📦 Produção (kg)</Label>
@@ -1786,7 +1785,7 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
 
           {/* Reposition and Lost */}
           <div className="grid grid-cols-2 gap-4">
-            <div>
+            <div className="space-y-2">
               <Label>🔄 Reposições</Label>
               <Input
                 type="number"
@@ -1794,8 +1793,20 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 onChange={(e) => setFormData({...formData, reposicao: parseInt(e.target.value) || 0})}
                 placeholder="0"
               />
+              {formData.reposicao > 0 && (
+                <div>
+                  <Label className="text-sm">📍 Talhão/Lote das Reposições</Label>
+                  <Input
+                    type="text"
+                    value={formData.talhao_lote_reposicao}
+                    onChange={(e) => setFormData({...formData, talhao_lote_reposicao: e.target.value})}
+                    placeholder="Ex: Talhão B2..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>❌ Sangria Perdida</Label>
               <Input
                 type="number"
@@ -1803,12 +1814,24 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 onChange={(e) => setFormData({...formData, sangria_perdida: parseInt(e.target.value) || 0})}
                 placeholder="0"
               />
+              {formData.sangria_perdida > 0 && (
+                <div>
+                  <Label className="text-sm">📍 Talhão/Lote das Perdas</Label>
+                  <Input
+                    type="text"
+                    value={formData.talhao_lote_sangria_perdida}
+                    onChange={(e) => setFormData({...formData, talhao_lote_sangria_perdida: e.target.value})}
+                    placeholder="Ex: Talhão C1..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
           {/* Chemicals */}
           <div className="grid grid-cols-2 gap-4">
-            <div>
+            <div className="space-y-2">
               <Label className="flex items-center">
                 <input
                   type="checkbox"
@@ -1818,8 +1841,20 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 />
                 🧪 Fungicida
               </Label>
+              {formData.fungicida && (
+                <div>
+                  <Label className="text-sm">📍 Talhão/Lote do Fungicida</Label>
+                  <Input
+                    type="text"
+                    value={formData.talhao_lote_fungicida}
+                    onChange={(e) => setFormData({...formData, talhao_lote_fungicida: e.target.value})}
+                    placeholder="Ex: Talhão D3..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
-            <div>
+            <div className="space-y-2">
               <Label className="flex items-center">
                 <input
                   type="checkbox"
@@ -1829,6 +1864,18 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
                 />
                 ⚡ Ethrel
               </Label>
+              {formData.ethrel && (
+                <div>
+                  <Label className="text-sm">📍 Talhão/Lote do Ethrel</Label>
+                  <Input
+                    type="text"
+                    value={formData.talhao_lote_ethrel}
+                    onChange={(e) => setFormData({...formData, talhao_lote_ethrel: e.target.value})}
+                    placeholder="Ex: Talhão E1..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
