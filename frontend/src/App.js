@@ -2607,13 +2607,16 @@ const BleedingDailyTable = ({ property, month, records, onUpdate }) => {
   };
 
   const handleDeleteRecord = async (recordId) => {
-    if (window.confirm("Tem certeza que deseja deletar este registro?")) {
+    if (window.confirm("⚠️ ATENÇÃO: Tem certeza que deseja deletar este registro?\n\nEsta ação não pode ser desfeita.")) {
       try {
-        await axios.delete(`${API}/bleeding-records/${recordId}`);
+        const response = await axios.delete(`${API}/bleeding-records/${recordId}`);
+        console.log("Delete response:", response.data);
         onUpdate();
-        alert("Registro deletado com sucesso!");
+        alert("✅ Registro deletado com sucesso!");
       } catch (error) {
-        alert("Erro ao deletar registro!");
+        console.error("Error deleting record:", error);
+        const errorMessage = error.response?.data?.detail || error.message || "Erro desconhecido";
+        alert(`❌ Erro ao deletar registro: ${errorMessage}`);
       }
     }
   };
