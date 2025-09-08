@@ -1,15 +1,17 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime
-
+from datetime import datetime, timezone
+import bcrypt
+import jwt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,32 +27,219 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# JWT settings
+JWT_SECRET = os.environ.get('JWT_SECRET', 'your-secret-key-change-in-production')
+JWT_ALGORITHM = 'HS256'
 
-# Define Models
-class StatusCheck(BaseModel):
+# Security
+security = HTTPBearer()
+
+# User Models
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    user_type: str  # "employer" or "professional"
+    phone: Optional[str] = None
+    company: Optional[str] = None  # For employers
+    experience_years: Optional[int] = None  # For professionals
+    specialization: Optional[str] = None  # For professionals
+
+class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    email: str
+    name: str
+    user_type: str
+    phone: Optional[str] = None
+    company: Optional[str] = None
+    experience_years: Optional[int] = None
+    specialization: Optional[str] = None
+    seal_level: str = "black"  # black, white, orange, red, green
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class JobPosting(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    employer_id: str
+    title: str
+    description: str
+    location: str
+    salary_range: Optional[str] = None
+    requirements: str
+    job_type: str  # "full-time", "part-time", "contract", "seasonal"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+class JobPostingCreate(BaseModel):
+    title: str
+    description: str
+    location: str
+    salary_range: Optional[str] = None
+    requirements: str
+    job_type: str
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+class WorkOffer(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    professional_id: str
+    title: str
+    description: str
+    available_locations: str
+    expected_salary: Optional[str] = None
+    skills: str
+    availability: str  # "immediate", "1-month", "2-months", etc.
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_active: bool = True
+
+class WorkOfferCreate(BaseModel):
+    title: str
+    description: str
+    available_locations: str
+    expected_salary: Optional[str] = None
+    skills: str
+    availability: str
+
+# Helper functions
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_access_token(data: dict) -> str:
+    return jwt.encode(data, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user_id = payload.get("user_id")
+        if user_id is None:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+        return user_id
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+# Authentication Routes
+@api_router.post("/register")
+async def register(user_data: UserCreate):
+    # Check if user already exists
+    existing_user = await db.users.find_one({"email": user_data.email})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Hash password
+    hashed_password = hash_password(user_data.password)
+    
+    # Create user
+    user_dict = user_data.dict()
+    user_dict.pop('password')
+    user = User(**user_dict)
+    user_doc = user.dict()
+    user_doc['password'] = hashed_password
+    
+    await db.users.insert_one(user_doc)
+    
+    # Create access token
+    token = create_access_token({"user_id": user.id, "user_type": user.user_type})
+    
+    return {"user": user, "token": token}
+
+@api_router.post("/login")
+async def login(login_data: UserLogin):
+    # Find user
+    user_doc = await db.users.find_one({"email": login_data.email})
+    if not user_doc:
+        raise HTTPException(status_code=400, detail="Invalid email or password")
+    
+    # Verify password
+    if not verify_password(login_data.password, user_doc['password']):
+        raise HTTPException(status_code=400, detail="Invalid email or password")
+    
+    # Create access token
+    token = create_access_token({"user_id": user_doc['id'], "user_type": user_doc['user_type']})
+    
+    # Remove password from response
+    user_doc.pop('password')
+    user = User(**user_doc)
+    
+    return {"user": user, "token": token}
+
+@api_router.get("/me", response_model=User)
+async def get_current_user_info(current_user_id: str = Depends(get_current_user)):
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user_doc.pop('password', None)
+    return User(**user_doc)
+
+# Job Posting Routes (for employers)
+@api_router.post("/jobs", response_model=JobPosting)
+async def create_job_posting(job_data: JobPostingCreate, current_user_id: str = Depends(get_current_user)):
+    # Verify user is an employer
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'employer':
+        raise HTTPException(status_code=403, detail="Only employers can post jobs")
+    
+    job = JobPosting(**job_data.dict(), employer_id=current_user_id)
+    await db.job_postings.insert_one(job.dict())
+    return job
+
+@api_router.get("/jobs", response_model=List[JobPosting])
+async def get_job_postings():
+    jobs = await db.job_postings.find({"is_active": True}).to_list(100)
+    return [JobPosting(**job) for job in jobs]
+
+@api_router.get("/my-jobs", response_model=List[JobPosting])
+async def get_my_jobs(current_user_id: str = Depends(get_current_user)):
+    jobs = await db.job_postings.find({"employer_id": current_user_id}).to_list(100)
+    return [JobPosting(**job) for job in jobs]
+
+# Work Offer Routes (for professionals)
+@api_router.post("/work-offers", response_model=WorkOffer)
+async def create_work_offer(offer_data: WorkOfferCreate, current_user_id: str = Depends(get_current_user)):
+    # Verify user is a professional
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'professional':
+        raise HTTPException(status_code=403, detail="Only professionals can create work offers")
+    
+    offer = WorkOffer(**offer_data.dict(), professional_id=current_user_id)
+    await db.work_offers.insert_one(offer.dict())
+    return offer
+
+@api_router.get("/work-offers", response_model=List[WorkOffer])
+async def get_work_offers():
+    offers = await db.work_offers.find({"is_active": True}).to_list(100)
+    return [WorkOffer(**offer) for offer in offers]
+
+@api_router.get("/my-offers", response_model=List[WorkOffer])
+async def get_my_offers(current_user_id: str = Depends(get_current_user)):
+    offers = await db.work_offers.find({"professional_id": current_user_id}).to_list(100)
+    return [WorkOffer(**offer) for offer in offers]
+
+# Seal/Rating system
+@api_router.put("/update-seal/{professional_id}")
+async def update_professional_seal(professional_id: str, seal_level: str, current_user_id: str = Depends(get_current_user)):
+    # Only employers can update seals (in real app, this would be more restricted)
+    user_doc = await db.users.find_one({"id": current_user_id})
+    if not user_doc or user_doc['user_type'] != 'employer':
+        raise HTTPException(status_code=403, detail="Only employers can update seals")
+    
+    valid_seals = ["black", "white", "orange", "red", "green"]
+    if seal_level not in valid_seals:
+        raise HTTPException(status_code=400, detail="Invalid seal level")
+    
+    result = await db.users.update_one(
+        {"id": professional_id, "user_type": "professional"},
+        {"$set": {"seal_level": seal_level}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Professional not found")
+    
+    return {"message": "Seal updated successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)

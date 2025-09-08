@@ -1,54 +1,920 @@
-import { useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
+import { Button } from "./components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./components/ui/card";
+import { Input } from "./components/ui/input";
+import { Label } from "./components/ui/label";
+import { Textarea } from "./components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./components/ui/select";
+import { Badge } from "./components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./components/ui/dialog";
+import { Users, Briefcase, MapPin, Clock, Star, Award, TrendingUp } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Authentication context
+const AuthContext = React.createContext();
+
+function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      fetchCurrentUser();
+    }
+  }, [token]);
+
+  const fetchCurrentUser = async () => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.get(`${API}/me`);
+      setUser(response.data);
+    } catch (error) {
+      logout();
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+  const login = (userData, userToken) => {
+    setUser(userData);
+    setToken(userToken);
+    localStorage.setItem('token', userToken);
+    axios.defaults.headers.common['Authorization'] = `Bearer ${userToken}`;
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('token');
+    delete axios.defaults.headers.common['Authorization'];
+  };
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
+    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+const useAuth = () => React.useContext(AuthContext);
+
+// Seal level component
+const SealBadge = ({ sealLevel, className = "" }) => {
+  const sealConfig = {
+    black: { label: "Não Avaliado", color: "bg-black text-white" },
+    white: { label: "Iniciante", color: "bg-gray-100 text-gray-800 border border-gray-300" },
+    orange: { label: "Mediano", color: "bg-orange-500 text-white" },
+    red: { label: "Precisa Reciclagem", color: "bg-red-500 text-white" },
+    green: { label: "Excelente", color: "bg-green-500 text-white" }
+  };
+
+  const config = sealConfig[sealLevel] || sealConfig.black;
+  
+  return (
+    <Badge className={`${config.color} ${className}`}>
+      <Award className="w-3 h-3 mr-1" />
+      {config.label}
+    </Badge>
+  );
+};
+
+// Landing page
+const LandingPage = () => {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+      {/* Header */}
+      <header className="bg-white/80 backdrop-blur-md border-b border-green-100 sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <Users className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold text-green-800">HeveaTalent</h1>
+          </div>
+          <div className="space-x-4">
+            <LoginDialog />
+            <RegisterDialog />
+          </div>
+        </div>
       </header>
+
+      {/* Hero Section */}
+      <section className="py-20 px-4">
+        <div className="container mx-auto text-center">
+          <h1 className="text-5xl font-bold text-gray-900 mb-6 leading-tight">
+            Conectando Talentos na
+            <span className="text-green-600 block">Heveicultura</span>
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+            A plataforma especializada que conecta proprietários rurais com profissionais qualificados 
+            do setor da heveicultura. Encontre os melhores sangradores, gerentes, fiscais e engenheiros agrônomos.
+          </p>
+          
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                  <Briefcase className="w-6 h-6 text-blue-600" />
+                </div>
+                <CardTitle className="text-green-800">Para Empregadores</CardTitle>
+                <CardDescription>
+                  Publique vagas e encontre profissionais qualificados com sistema de certificação
+                </CardDescription>
+              </CardHeader>
+            </Card>
+            
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
+              <CardHeader>
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                  <Users className="w-6 h-6 text-green-600" />
+                </div>
+                <CardTitle className="text-green-800">Para Profissionais</CardTitle>
+                <CardDescription>
+                  Ofereça seus serviços e construa sua reputação com nosso sistema de selos
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+
+          {/* Hero Images */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+              <img 
+                src="https://images.unsplash.com/photo-1679321750826-34c10afa2b7d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxydWJiZXIlMjBwbGFudGF0aW9ufGVufDB8fHx8MTc1NzI4OTc2MXww&ixlib=rb-4.1.0&q=85" 
+                alt="Coleta de látex" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="font-semibold">Coleta Especializada</h3>
+              </div>
+            </div>
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+              <img 
+                src="https://images.unsplash.com/photo-1679321750278-1606c0d1ec9e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwzfHxydWJiZXIlMjBwbGFudGF0aW9ufGVufDB8fHx8MTc1NzI4OTc2MXww&ixlib=rb-4.1.0&q=85" 
+                alt="Profissionais trabalhando" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="font-semibold">Equipe Qualificada</h3>
+              </div>
+            </div>
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+              <img 
+                src="https://images.unsplash.com/photo-1723540561412-002d352416f0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwzfHxhZ3JpY3VsdHVyZSUyMHByb2Zlc3Npb25hbHN8ZW58MHx8fHwxNzU3Mjg5NzU1fDA&ixlib=rb-4.1.0&q=85" 
+                alt="Profissionais agrícolas" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+              <div className="absolute bottom-4 left-4 text-white">
+                <h3 className="font-semibold">Gestão Profissional</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-16 bg-white/50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Sistema de Certificação</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Nossa plataforma oferece um sistema de selos para garantir a qualidade dos profissionais
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-5 gap-6 max-w-4xl mx-auto">
+            <Card className="text-center">
+              <CardHeader>
+                <SealBadge sealLevel="black" className="mx-auto mb-2" />
+                <CardTitle className="text-sm">Não Avaliado</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card className="text-center">
+              <CardHeader>
+                <SealBadge sealLevel="white" className="mx-auto mb-2" />
+                <CardTitle className="text-sm">Iniciante</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card className="text-center">
+              <CardHeader>
+                <SealBadge sealLevel="orange" className="mx-auto mb-2" />
+                <CardTitle className="text-sm">Mediano</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card className="text-center">
+              <CardHeader>
+                <SealBadge sealLevel="red" className="mx-auto mb-2" />
+                <CardTitle className="text-sm">Precisa Reciclagem</CardTitle>
+              </CardHeader>
+            </Card>
+            <Card className="text-center">
+              <CardHeader>
+                <SealBadge sealLevel="green" className="mx-auto mb-2" />
+                <CardTitle className="text-sm">Excelente</CardTitle>
+              </CardHeader>
+            </Card>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
 
-function App() {
+// Login Dialog
+const LoginDialog = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { login } = useAuth();
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/login`, { email, password });
+      login(response.data.user, response.data.token);
+      setOpen(false);
+    } catch (error) {
+      alert("Erro no login. Verifique suas credenciais.");
+    }
+    setLoading(false);
+  };
+
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">Entrar</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Fazer Login</DialogTitle>
+          <DialogDescription>Entre com suas credenciais</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input 
+              id="email" 
+              type="email" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              required 
+            />
+          </div>
+          <div>
+            <Label htmlFor="password">Senha</Label>
+            <Input 
+              id="password" 
+              type="password" 
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)} 
+              required 
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Entrando..." : "Entrar"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Register Dialog
+const RegisterDialog = () => {
+  const [formData, setFormData] = useState({
+    email: "", password: "", name: "", user_type: "", phone: "",
+    company: "", experience_years: "", specialization: ""
+  });
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { login } = useAuth();
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const response = await axios.post(`${API}/register`, formData);
+      login(response.data.user, response.data.token);
+      setOpen(false);
+    } catch (error) {
+      alert("Erro no cadastro: " + (error.response?.data?.detail || "Tente novamente"));
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>Cadastrar-se</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Criar Conta</DialogTitle>
+          <DialogDescription>Cadastre-se na plataforma</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div>
+            <Label htmlFor="name">Nome Completo</Label>
+            <Input 
+              id="name" 
+              value={formData.name} 
+              onChange={(e) => setFormData({...formData, name: e.target.value})} 
+              required 
+            />
+          </div>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input 
+              id="email" 
+              type="email" 
+              value={formData.email} 
+              onChange={(e) => setFormData({...formData, email: e.target.value})} 
+              required 
+            />
+          </div>
+          <div>
+            <Label htmlFor="password">Senha</Label>
+            <Input 
+              id="password" 
+              type="password" 
+              value={formData.password} 
+              onChange={(e) => setFormData({...formData, password: e.target.value})} 
+              required 
+            />
+          </div>
+          <div>
+            <Label htmlFor="user_type">Tipo de Usuário</Label>
+            <Select value={formData.user_type} onValueChange={(value) => setFormData({...formData, user_type: value})}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione o tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="employer">Empregador/Proprietário</SelectItem>
+                <SelectItem value="professional">Profissional</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="phone">Telefone</Label>
+            <Input 
+              id="phone" 
+              value={formData.phone} 
+              onChange={(e) => setFormData({...formData, phone: e.target.value})} 
+            />
+          </div>
+          {formData.user_type === "employer" && (
+            <div>
+              <Label htmlFor="company">Empresa/Propriedade</Label>
+              <Input 
+                id="company" 
+                value={formData.company} 
+                onChange={(e) => setFormData({...formData, company: e.target.value})} 
+              />
+            </div>
+          )}
+          {formData.user_type === "professional" && (
+            <>
+              <div>
+                <Label htmlFor="experience_years">Anos de Experiência</Label>
+                <Input 
+                  id="experience_years" 
+                  type="number" 
+                  value={formData.experience_years} 
+                  onChange={(e) => setFormData({...formData, experience_years: e.target.value})} 
+                />
+              </div>
+              <div>
+                <Label htmlFor="specialization">Especialização</Label>
+                <Select value={formData.specialization} onValueChange={(value) => setFormData({...formData, specialization: value})}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione a especialização" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sangrador">Sangrador</SelectItem>
+                    <SelectItem value="gerente">Gerente Geral</SelectItem>
+                    <SelectItem value="fiscal">Fiscal</SelectItem>
+                    <SelectItem value="agronomo">Engenheiro Agrônomo</SelectItem>
+                    <SelectItem value="outros">Outros</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? "Cadastrando..." : "Cadastrar"}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Dashboard for authenticated users
+const Dashboard = () => {
+  const { user, logout } = useAuth();
+  const [jobs, setJobs] = useState([]);
+  const [workOffers, setWorkOffers] = useState([]);
+  const [myJobs, setMyJobs] = useState([]);
+  const [myOffers, setMyOffers] = useState([]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [jobsRes, offersRes] = await Promise.all([
+        axios.get(`${API}/jobs`),
+        axios.get(`${API}/work-offers`)
+      ]);
+      setJobs(jobsRes.data);
+      setWorkOffers(offersRes.data);
+
+      if (user.user_type === 'employer') {
+        const myJobsRes = await axios.get(`${API}/my-jobs`);
+        setMyJobs(myJobsRes.data);
+      } else {
+        const myOffersRes = await axios.get(`${API}/my-offers`);
+        setMyOffers(myOffersRes.data);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-4">
+            <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <Users className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">HeveaTalent</h1>
+              <p className="text-sm text-gray-600">Bem-vindo, {user.name}</p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-4">
+            {user.user_type === 'professional' && (
+              <SealBadge sealLevel={user.seal_level} />
+            )}
+            <Button variant="outline" onClick={logout}>Sair</Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="container mx-auto px-4 py-8">
+        {user.user_type === 'employer' ? (
+          <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
+        ) : (
+          <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
+        )}
+      </div>
     </div>
   );
+};
+
+// Employer Dashboard Component
+const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
+  return (
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Buscar Profissionais</TabsTrigger>
+        <TabsTrigger value="post">Publicar Vaga</TabsTrigger>
+        <TabsTrigger value="my-jobs">Minhas Vagas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <ProfessionalsList />
+      </TabsContent>
+
+      <TabsContent value="post">
+        <JobPostForm onUpdate={onUpdate} />
+      </TabsContent>
+
+      <TabsContent value="my-jobs">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Minhas Vagas Publicadas</h2>
+          <div className="grid gap-4">
+            {myJobs.map((job) => (
+              <JobCard key={job.id} job={job} showEmployer={false} />
+            ))}
+          </div>
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+// Professional Dashboard Component
+const ProfessionalDashboard = ({ workOffers, myOffers, onUpdate }) => {
+  return (
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Buscar Vagas</TabsTrigger>
+        <TabsTrigger value="offer">Oferecer Trabalho</TabsTrigger>
+        <TabsTrigger value="my-offers">Minhas Ofertas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <JobsList />
+      </TabsContent>
+
+      <TabsContent value="offer">
+        <WorkOfferForm onUpdate={onUpdate} />
+      </TabsContent>
+
+      <TabsContent value="my-offers">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Minhas Ofertas de Trabalho</h2>
+          <div className="grid gap-4">
+            {myOffers.map((offer) => (
+              <WorkOfferCard key={offer.id} offer={offer} />
+            ))}
+          </div>
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+// Job Post Form
+const JobPostForm = ({ onUpdate }) => {
+  const [formData, setFormData] = useState({
+    title: "", description: "", location: "", salary_range: "",
+    requirements: "", job_type: "full-time"
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await axios.post(`${API}/jobs`, formData);
+      setFormData({
+        title: "", description: "", location: "", salary_range: "",
+        requirements: "", job_type: "full-time"
+      });
+      onUpdate();
+      alert("Vaga publicada com sucesso!");
+    } catch (error) {
+      alert("Erro ao publicar vaga");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Publicar Nova Vaga</CardTitle>
+        <CardDescription>Cadastre uma nova oportunidade de emprego</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="title">Título da Vaga</Label>
+              <Input 
+                id="title" 
+                value={formData.title} 
+                onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                required 
+              />
+            </div>
+            <div>
+              <Label htmlFor="location">Localização</Label>
+              <Input 
+                id="location" 
+                value={formData.location} 
+                onChange={(e) => setFormData({...formData, location: e.target.value})} 
+                required 
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="salary_range">Faixa Salarial</Label>
+              <Input 
+                id="salary_range" 
+                value={formData.salary_range} 
+                onChange={(e) => setFormData({...formData, salary_range: e.target.value})} 
+                placeholder="Ex: R$ 2.000 - R$ 3.000"
+              />
+            </div>
+            <div>
+              <Label htmlFor="job_type">Tipo de Trabalho</Label>
+              <Select value={formData.job_type} onValueChange={(value) => setFormData({...formData, job_type: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="full-time">Tempo Integral</SelectItem>
+                  <SelectItem value="part-time">Meio Período</SelectItem>
+                  <SelectItem value="contract">Contrato</SelectItem>
+                  <SelectItem value="seasonal">Sazonal</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="description">Descrição da Vaga</Label>
+            <Textarea 
+              id="description" 
+              value={formData.description} 
+              onChange={(e) => setFormData({...formData, description: e.target.value})} 
+              required 
+              rows={4}
+            />
+          </div>
+          <div>
+            <Label htmlFor="requirements">Requisitos</Label>
+            <Textarea 
+              id="requirements" 
+              value={formData.requirements} 
+              onChange={(e) => setFormData({...formData, requirements: e.target.value})} 
+              required 
+              rows={3}
+            />
+          </div>
+          <Button type="submit" disabled={loading}>
+            {loading ? "Publicando..." : "Publicar Vaga"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Work Offer Form
+const WorkOfferForm = ({ onUpdate }) => {
+  const [formData, setFormData] = useState({
+    title: "", description: "", available_locations: "", expected_salary: "",
+    skills: "", availability: "immediate"
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await axios.post(`${API}/work-offers`, formData);
+      setFormData({
+        title: "", description: "", available_locations: "", expected_salary: "",
+        skills: "", availability: "immediate"
+      });
+      onUpdate();
+      alert("Oferta de trabalho criada com sucesso!");
+    } catch (error) {
+      alert("Erro ao criar oferta");
+    }
+    setLoading(false);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Criar Oferta de Trabalho</CardTitle>
+        <CardDescription>Ofereça seus serviços para empregadores</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="title">Título da Oferta</Label>
+              <Input 
+                id="title" 
+                value={formData.title} 
+                onChange={(e) => setFormData({...formData, title: e.target.value})} 
+                required 
+              />
+            </div>
+            <div>
+              <Label htmlFor="available_locations">Locais Disponíveis</Label>
+              <Input 
+                id="available_locations" 
+                value={formData.available_locations} 
+                onChange={(e) => setFormData({...formData, available_locations: e.target.value})} 
+                required 
+              />
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="expected_salary">Salário Esperado</Label>
+              <Input 
+                id="expected_salary" 
+                value={formData.expected_salary} 
+                onChange={(e) => setFormData({...formData, expected_salary: e.target.value})} 
+                placeholder="Ex: R$ 2.500"
+              />
+            </div>
+            <div>
+              <Label htmlFor="availability">Disponibilidade</Label>
+              <Select value={formData.availability} onValueChange={(value) => setFormData({...formData, availability: value})}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="immediate">Imediata</SelectItem>
+                  <SelectItem value="1-month">1 mês</SelectItem>
+                  <SelectItem value="2-months">2 meses</SelectItem>
+                  <SelectItem value="3-months">3 meses</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="description">Descrição dos Serviços</Label>
+            <Textarea 
+              id="description" 
+              value={formData.description} 
+              onChange={(e) => setFormData({...formData, description: e.target.value})} 
+              required 
+              rows={4}
+            />
+          </div>
+          <div>
+            <Label htmlFor="skills">Habilidades e Experiência</Label>
+            <Textarea 
+              id="skills" 
+              value={formData.skills} 
+              onChange={(e) => setFormData({...formData, skills: e.target.value})} 
+              required 
+              rows={3}
+            />
+          </div>
+          <Button type="submit" disabled={loading}>
+            {loading ? "Criando..." : "Criar Oferta"}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Job Card Component
+const JobCard = ({ job, showEmployer = true }) => {
+  return (
+    <Card className="hover:shadow-md transition-shadow">
+      <CardHeader>
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-lg">{job.title}</CardTitle>
+            <div className="flex items-center space-x-4 text-sm text-gray-600 mt-2">
+              <div className="flex items-center">
+                <MapPin className="w-4 h-4 mr-1" />
+                {job.location}
+              </div>
+              <div className="flex items-center">
+                <Clock className="w-4 h-4 mr-1" />
+                {job.job_type}
+              </div>
+            </div>
+          </div>
+          {job.salary_range && (
+            <Badge variant="outline">{job.salary_range}</Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <p className="text-gray-700 mb-4">{job.description}</p>
+        <div className="space-y-2">
+          <h4 className="font-medium">Requisitos:</h4>
+          <p className="text-sm text-gray-600">{job.requirements}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Work Offer Card Component
+const WorkOfferCard = ({ offer }) => {
+  return (
+    <Card className="hover:shadow-md transition-shadow">
+      <CardHeader>
+        <div className="flex justify-between items-start">
+          <div>
+            <CardTitle className="text-lg">{offer.title}</CardTitle>
+            <div className="flex items-center space-x-4 text-sm text-gray-600 mt-2">
+              <div className="flex items-center">
+                <MapPin className="w-4 h-4 mr-1" />
+                {offer.available_locations}
+              </div>
+              <div className="flex items-center">
+                <Clock className="w-4 h-4 mr-1" />
+                {offer.availability}
+              </div>
+            </div>
+          </div>
+          {offer.expected_salary && (
+            <Badge variant="outline">{offer.expected_salary}</Badge>
+          )}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <p className="text-gray-700 mb-4">{offer.description}</p>
+        <div className="space-y-2">
+          <h4 className="font-medium">Habilidades:</h4>
+          <p className="text-sm text-gray-600">{offer.skills}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Jobs List Component
+const JobsList = () => {
+  const [jobs, setJobs] = useState([]);
+
+  useEffect(() => {
+    fetchJobs();
+  }, []);
+
+  const fetchJobs = async () => {
+    try {
+      const response = await axios.get(`${API}/jobs`);
+      setJobs(response.data);
+    } catch (error) {
+      console.error("Error fetching jobs:", error);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">Vagas Disponíveis</h2>
+      <div className="grid gap-4">
+        {jobs.map((job) => (
+          <JobCard key={job.id} job={job} />
+        ))}
+        {jobs.length === 0 && (
+          <p className="text-gray-500 text-center py-8">Nenhuma vaga disponível no momento</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Professionals List Component
+const ProfessionalsList = () => {
+  const [offers, setOffers] = useState([]);
+
+  useEffect(() => {
+    fetchOffers();
+  }, []);
+
+  const fetchOffers = async () => {
+    try {
+      const response = await axios.get(`${API}/work-offers`);
+      setOffers(response.data);
+    } catch (error) {
+      console.error("Error fetching offers:", error);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">Profissionais Disponíveis</h2>
+      <div className="grid gap-4">
+        {offers.map((offer) => (
+          <WorkOfferCard key={offer.id} offer={offer} />
+        ))}
+        {offers.length === 0 && (
+          <p className="text-gray-500 text-center py-8">Nenhum profissional disponível no momento</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Main App
+function App() {  
+  return (
+    <AuthProvider>
+      <div className="App">
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<MainRoute />} />
+          </Routes>
+        </BrowserRouter>
+      </div>
+    </AuthProvider>
+  );
 }
+
+const MainRoute = () => {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Dashboard /> : <LandingPage />;
+};
 
 export default App;
