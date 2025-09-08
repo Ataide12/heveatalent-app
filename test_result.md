@@ -466,3 +466,15 @@ frontend:
       - working: true
         agent: "testing"
         comment: "✅ VALIDAÇÃO DE LIMITES FUNCIONANDO PERFEITAMENTE: Testado via API - proprietários básicos têm limites corretos (1 propriedade, 2 vagas/mês, 5 anúncios marketplace). Mensagens em português implementadas ('Você pode criar mais X'). Criação de usuários e teste de limites funcionando. Sistema de upgrade funcionando. Validação integrada nos endpoints de criação."
+
+  - task: "Sistema completo de selos/conquistas"
+    implemented: true
+    working: false
+    file: "/app/backend/server.py, /app/frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: false
+        agent: "main"
+        comment: "Sistema de conquistas finalizado: 10 tipos diferentes (welcome, first_rating, active_professional, high_rated, experienced_pro, top_professional, master_sangrador, expert_sangrador, farm_manager, certified_agronomist). Integrado com sistema de planos para filtros premium. Frontend com componentes completos para exibir conquistas, avaliar profissionais e buscar talentos."
