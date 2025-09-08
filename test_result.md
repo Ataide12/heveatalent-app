@@ -344,6 +344,30 @@ backend:
         agent: "testing"
         comment: "🎉 PROBLEMA DE EDIÇÃO DE CAMPOS NUMÉRICOS COMPLETAMENTE RESOLVIDO! Testados todos os 7 cenários específicos do problema reportado com 100% de sucesso (20/20 API calls). TESTES REALIZADOS: ✅ TESTE 1 - Criação com campos vazios/0: Backend aceita valores 0 corretamente para reposicao, sangria_perdida, chuva_mm, producao_kg. ✅ TESTE 2 - Edição de valores para 0: Usuário pode editar valores existentes (reposicao=5, sangria_perdida=2, chuva_mm=10.5) para 0 sem problemas. ✅ TESTE 3 - Edição de 0 para valores positivos: Valores zero podem ser atualizados para valores positivos (reposicao=3, sangria_perdida=1, chuva_mm=15.2, producao_kg=42.8). ✅ TESTE 4 - Validação de campos opcionais: Campos numéricos opcionais aceitam 0 sem problemas de validação. ✅ TESTE 5 - Tipos de dados corretos: Backend recebe int para reposicao/sangria_perdida e float para chuva_mm/producao_kg conforme especificado. ✅ TESTE 6 - Casos extremos: Edição parcial, atualizações mistas, precisão decimal funcionam perfeitamente. ✅ TESTE 7 - Fluxo completo do usuário: Simulação completa do problema reportado - usuário pode criar registro, editar valores para 0 (problema original), e adicionar valores novamente. CONCLUSÃO: A correção implementada (campos como string no frontend, conversão para números no envio) funciona perfeitamente no backend. Usuários PODEM deletar/zerar valores dos campos 'sangria perdida', 'chuva', 'reposição' durante edição."
 
+  - task: "Sistema de imagens/vídeos no marketplace para todas as categorias"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "🎯 SISTEMA DE IMAGENS/VÍDEOS MARKETPLACE TESTADO COMPLETAMENTE: Testados especificamente os problemas reportados pelo usuário sobre sistema de imagens/vídeos funcionando para TODAS as categorias do marketplace. RESULTADO: SISTEMA FUNCIONANDO PERFEITAMENTE! ✅ TESTE 1 - Propriedades: POST /api/marketplace com images=['url1','url2','url3'] e videos=['youtube','mp4'] - 3 imagens e 2 vídeos salvos corretamente. ✅ TESTE 2 - Insumos: 4 imagens e 1 vídeo salvos e retornados no GET. ✅ TESTE 3 - Maquinaria: 5 imagens e 2 vídeos funcionando. ✅ TESTE 4 - Ferramentas: 6 imagens e 3 vídeos funcionando. ✅ TESTE 5 - Defensivos: 7 imagens e 2 vídeos funcionando. ✅ TESTE 6 - Outros: 8 imagens e 4 vídeos funcionando. ✅ TESTE 7 - Múltiplas imagens (5-10 URLs): Testado com 10 imagens de diferentes tipos (JPG, PNG, JPEG, WEBP, GIF, BMP, TIFF, SVG) e 8 vídeos (YouTube, Vimeo, MP4, AVI, MOV, WMV, MKV) - todos salvos corretamente. ✅ VERIFICAÇÃO GET: Todas as categorias retornam imagens/vídeos corretamente tanto no GET geral quanto no filtro por categoria. Total verificado: 22 itens no marketplace, 61 imagens, 22 vídeos distribuídos em todas as 6 categorias. Taxa de sucesso: 100% (19/19 API calls). CONCLUSÃO: Sistema de imagens/vídeos funciona perfeitamente para TODAS as categorias (propriedades, insumos, maquinaria, ferramentas, defensivos, outros) conforme solicitado pelo usuário."
+
+  - task: "Ações rápidas do dashboard - endpoints funcionando"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "🚀 AÇÕES RÁPIDAS DO DASHBOARD TESTADAS COMPLETAMENTE: Testados especificamente os endpoints relacionados às ações rápidas do dashboard conforme problema reportado pelo usuário. RESULTADO: TODOS OS ENDPOINTS FUNCIONANDO PERFEITAMENTE! ✅ TESTE 1 - GET /api/marketplace: 22 itens retornados sem problemas de CORS ou redirecionamento. ✅ TESTE 2 - GET /api/jobs: 7 vagas retornadas corretamente. ✅ TESTE 3 - GET /api/work-offers: 6 ofertas retornadas corretamente. ✅ TESTE 4 - GET /api/bleeding-properties: Endpoints de calendário funcionando para ações rápidas. ✅ TESTE 5 - GET /api/my-marketplace: Itens do usuário retornados corretamente. ✅ TESTE 6 - Verificação CORS: Testado com headers Origin e Referer - sem problemas de CORS detectados. ✅ TESTE 7 - Verificação redirecionamento: Todos os endpoints retornam status 200 diretamente sem redirecionamentos problemáticos. Taxa de sucesso: 100% (7/7 testes). CONCLUSÃO: Não há problemas técnicos nas ações rápidas do dashboard - todos os endpoints estão funcionando corretamente sem issues de CORS ou redirecionamento."
+
 agent_communication:
   - agent: "main"
     message: "Iniciando implementação do Calendário de Sangria. Identificadas inconsistências no backend que precisam ser corrigidas primeiro antes de prosseguir com frontend."
