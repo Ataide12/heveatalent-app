@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8fdf4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.hevea-bg {
+  background: linear-gradient(135deg, #2D5016 0%, #228B22 100%);
+}
+
+.hevea-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(45, 80, 22, 0.1);
+  border: 1px solid rgba(45, 80, 22, 0.1);
+}
+
+.hevea-button {
+  background: linear-gradient(135deg, #2D5016 0%, #228B22 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hevea-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(45, 80, 22, 0.3);
+}
