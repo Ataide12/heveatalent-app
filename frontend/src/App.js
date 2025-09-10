@@ -839,6 +839,11 @@ const Dashboard = () => {
           </div>
         )}
 
+        {/* Atividades de Hoje */}
+        <div className="mb-8 hevea-fade-in">
+          <TodaysHabits user={user} />
+        </div>
+
         {/* Ações Rápidas */}
         <div className="bg-white rounded-xl shadow-sm border border-green-100 p-6 mb-8 hevea-fade-in">
           <h2 className="text-lg font-semibold mb-4" style={{color: 'var(--hevea-green)'}}>
