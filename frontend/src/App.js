@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./components/ui/dialog";
 import { Users, Briefcase, MapPin, Clock, Star, Award, TrendingUp, ShoppingCart, Package, Home, Wrench, Truck, Zap, MoreHorizontal, Globe, Calendar, Plus, Trash2 } from "lucide-react";
 import { TranslationProvider, useTranslation } from "./translations";
+import { TodaysHabits } from "./components/TodaysHabits";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
