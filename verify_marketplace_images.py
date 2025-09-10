@@ -7,7 +7,7 @@ def verify_marketplace_images():
     print("🔍 VERIFICANDO SISTEMA DE IMAGENS/VÍDEOS NO MARKETPLACE")
     print("=" * 60)
     
-    base_url = "https://tappers-hub.preview.emergentagent.com/api"
+    base_url = "https://heveatalent-app.preview.emergentagent.com/api"
     
     # Test each category
     categories = ['propriedades', 'insumos', 'maquinaria', 'ferramentas', 'defensivos', 'outros']
@@ -104,7 +104,7 @@ def test_dashboard_actions():
     print("🚀 TESTANDO AÇÕES RÁPIDAS DO DASHBOARD")
     print(f"{'='*60}")
     
-    base_url = "https://tappers-hub.preview.emergentagent.com/api"
+    base_url = "https://heveatalent-app.preview.emergentagent.com/api"
     
     # Test marketplace endpoint (dashboard quick action)
     try:
