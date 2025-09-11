@@ -1807,7 +1807,7 @@ const CommunityTipsView = () => {
                   <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
                     <span>Por {tip.author}</span>
                     <span>•</span>
-                    <span>{new Date(tip.date).toLocaleDateString('pt-BR')}</span>
+                    <span>{new Date(tip.created_at).toLocaleDateString('pt-BR')}</span>
                   </div>
                 </div>
                 <Badge variant="outline">{tip.category}</Badge>
