@@ -777,64 +777,64 @@ const Dashboard = () => {
         {/* Current Plan Display */}
         <CurrentPlanBanner />
 
-        {/* Resumo Rápido - Dashboard Cards */}
+        {/* Resumo Rápido - Dashboard Cards - Mobile Responsive */}
         {user.user_type === 'employer' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="hevea-dashboard-card hevea-fade-in">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
+            <div className="hevea-dashboard-card hevea-fade-in p-3 md:p-4">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Sangrias este Mês</p>
-                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs md:text-sm font-medium text-gray-600 truncate">Sangrias este Mês</p>
+                  <p className="text-lg md:text-2xl font-bold" style={{color: 'var(--hevea-green)'}}>
                     {/* TODO: Calcular sangrias do mês */}
                     12
                   </p>
                 </div>
-                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(45, 80, 22, 0.1)'}}>
-                  🔪
+                <div className="p-2 md:p-3 rounded-full flex-shrink-0" style={{backgroundColor: 'rgba(45, 80, 22, 0.1)'}}>
+                  <span className="text-lg md:text-xl">🔪</span>
                 </div>
               </div>
             </div>
 
-            <div className="hevea-dashboard-card hevea-fade-in">
+            <div className="hevea-dashboard-card hevea-fade-in p-3 md:p-4">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Produção Total</p>
-                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-production)'}}>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs md:text-sm font-medium text-gray-600 truncate">Produção Total</p>
+                  <p className="text-lg md:text-2xl font-bold" style={{color: 'var(--hevea-production)'}}>
                     {/* TODO: Calcular produção total */}
                     347kg
                   </p>
                 </div>
-                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(40, 167, 69, 0.1)'}}>
-                  📦
+                <div className="p-2 md:p-3 rounded-full flex-shrink-0" style={{backgroundColor: 'rgba(40, 167, 69, 0.1)'}}>
+                  <span className="text-lg md:text-xl">📦</span>
                 </div>
               </div>
             </div>
 
-            <div className="hevea-dashboard-card hevea-fade-in">
+            <div className="hevea-dashboard-card hevea-fade-in p-3 md:p-4">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Chuva Acumulada</p>
-                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-rain)'}}>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs md:text-sm font-medium text-gray-600 truncate">Chuva Acumulada</p>
+                  <p className="text-lg md:text-2xl font-bold" style={{color: 'var(--hevea-rain)'}}>
                     {/* TODO: Calcular chuva do mês */}
                     89mm
                   </p>
                 </div>
-                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(74, 144, 226, 0.1)'}}>
-                  🌧️
+                <div className="p-2 md:p-3 rounded-full flex-shrink-0" style={{backgroundColor: 'rgba(74, 144, 226, 0.1)'}}>
+                  <span className="text-lg md:text-xl">🌧️</span>
                 </div>
               </div>
             </div>
 
-            <div className="hevea-dashboard-card hevea-fade-in">
+            <div className="hevea-dashboard-card hevea-fade-in p-3 md:p-4">
               <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Anúncios Ativos</p>
-                  <p className="text-2xl font-bold" style={{color: 'var(--hevea-earth)'}}>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs md:text-sm font-medium text-gray-600 truncate">Anúncios Ativos</p>
+                  <p className="text-lg md:text-2xl font-bold" style={{color: 'var(--hevea-earth)'}}>
                     {marketplaceItems.filter(item => item.seller_id === user.id).length}
                   </p>
                 </div>
-                <div className="p-3 rounded-full" style={{backgroundColor: 'rgba(139, 69, 19, 0.1)'}}>
-                  🛒
+                <div className="p-2 md:p-3 rounded-full flex-shrink-0" style={{backgroundColor: 'rgba(139, 69, 19, 0.1)'}}>
+                  <span className="text-lg md:text-xl">🛒</span>
                 </div>
               </div>
             </div>
