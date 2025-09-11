@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { TodaysHabits } from "./TodaysHabits";
+import { Button } from "./ui/button";
+import { Users, LogOut } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -10,9 +12,14 @@ const SimpleDashboard = ({ user }) => {
   const [jobs, setJobs] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
 
+  // Logout function
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    window.location.reload();
+  };
+
   const fetchData = async () => {
     try {
-      // Basic data fetching
       console.log("Fetching dashboard data...");
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -25,8 +32,32 @@ const SimpleDashboard = ({ user }) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50">
+      {/* Header HeveaTalent */}
+      <header className="bg-white/80 backdrop-blur-md border-b border-green-100 sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+              <Users className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold text-green-800">HeveaTalent</h1>
+          </div>
+          <div className="flex items-center space-x-4">
+            <span className="text-sm text-gray-600">Olá, {user.name}</span>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleLogout}
+              className="flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              Sair
+            </Button>
+          </div>
+        </div>
+      </header>
+
       <div className="container mx-auto px-4 py-8">
-        {/* Header */}
+        {/* Welcome Message */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-green-800 mb-2">
             Bem-vindo, {user.name}!
