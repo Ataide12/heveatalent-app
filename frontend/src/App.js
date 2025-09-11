@@ -887,27 +887,42 @@ const Dashboard = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className={`grid w-full gap-1 ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
-            <TabsTrigger value="jobs" className="text-xs md:text-sm px-2 py-2">
+          <TabsList className={`grid w-full gap-2 p-1 ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
+            <TabsTrigger value="jobs" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
               <span className="hidden md:inline">Central de Empregos</span>
-              <span className="md:hidden">💼 Empregos</span>
+              <span className="md:hidden text-center">
+                <div className="text-lg">💼</div>
+                <div className="text-xs leading-tight">Empregos</div>
+              </span>
             </TabsTrigger>
-            <TabsTrigger value="marketplace" className="text-xs md:text-sm px-2 py-2">
+            <TabsTrigger value="marketplace" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
               <span className="hidden md:inline">Marketplace</span>
-              <span className="md:hidden">🛒 Market</span>
+              <span className="md:hidden text-center">
+                <div className="text-lg">🛒</div>
+                <div className="text-xs leading-tight">Market</div>
+              </span>
             </TabsTrigger>
-            <TabsTrigger value="calendar" className="text-xs md:text-sm px-2 py-2">
+            <TabsTrigger value="calendar" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
               <span className="hidden md:inline">📅 Calendário Sangria</span>
-              <span className="md:hidden">📅 Calendário</span>
+              <span className="md:hidden text-center">
+                <div className="text-lg">📅</div>
+                <div className="text-xs leading-tight">Calendário</div>
+              </span>
             </TabsTrigger>
-            <TabsTrigger value="plans" className="text-xs md:text-sm px-2 py-2">
+            <TabsTrigger value="plans" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
               <span className="hidden md:inline">💎 Planos</span>
-              <span className="md:hidden">💎 Planos</span>
+              <span className="md:hidden text-center">
+                <div className="text-lg">💎</div>
+                <div className="text-xs leading-tight">Planos</div>
+              </span>
             </TabsTrigger>
             {user?.user_type === 'employer' && (
-              <TabsTrigger value="professionals" className="text-xs md:text-sm px-2 py-2">
+              <TabsTrigger value="professionals" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
                 <span className="hidden md:inline">👥 Profissionais</span>
-                <span className="md:hidden">👥 Pros</span>
+                <span className="md:hidden text-center">
+                  <div className="text-lg">👥</div>
+                  <div className="text-xs leading-tight">Pros</div>
+                </span>
               </TabsTrigger>
             )}
           </TabsList>
