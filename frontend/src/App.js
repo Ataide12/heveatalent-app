@@ -1043,6 +1043,10 @@ const Dashboard = () => {
               <BleedingCalendarDashboard />
             </TabsContent>
 
+            <TabsContent value="community">
+              <CommunityTipsView />
+            </TabsContent>
+
             <TabsContent value="plans">
               <SubscriptionPlansView />
             </TabsContent>
