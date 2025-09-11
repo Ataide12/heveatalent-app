@@ -1859,6 +1859,27 @@ async def get_feature_info(item_id: str, current_user_id: str = Depends(get_curr
 # Include the router in the main app
 app.include_router(api_router)
 
+# Add a root API endpoint for status/health check
+@api_router.get("/")
+async def api_root():
+    """API root endpoint - returns basic API information"""
+    return {
+        "message": "HeveaTalent API",
+        "version": "1.0.0",
+        "description": "API para plataforma de conexão de talentos em heveicultura",
+        "endpoints": {
+            "auth": "/api/auth/*",
+            "jobs": "/api/jobs",
+            "work-offers": "/api/work-offers", 
+            "marketplace": "/api/marketplace",
+            "professionals": "/api/professionals",
+            "calendar": "/api/bleeding-*",
+            "plans": "/api/subscription-plans",
+            "payments": "/api/marketplace/*/feature/payment"
+        },
+        "status": "operational"
+    }
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
