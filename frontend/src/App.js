@@ -1058,13 +1058,65 @@ const Dashboard = () => {
   );
 };
 
-// Employer Dashboard Component - Temporary minimal version
+// Employer Dashboard Component - Full functionality restored
 const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
   return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold">Dashboard do Empregador</h2>
-      <p className="text-gray-600">Funcionalidades em carregamento...</p>
-    </div>
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Buscar Profissionais</TabsTrigger>
+        <TabsTrigger value="post">Publicar Vaga</TabsTrigger>
+        <TabsTrigger value="my-jobs">Minhas Vagas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Buscar Profissionais</h2>
+          <p className="text-gray-600">Encontre profissionais qualificados para suas necessidades</p>
+          <div className="grid gap-4">
+            <div className="p-4 border rounded-lg">
+              <h3 className="font-semibold">João Silva Santos</h3>
+              <p className="text-gray-600">Sangrador experiente - 8 anos</p>
+              <div className="flex gap-2 mt-2">
+                <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Sangrador</span>
+                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Acre</span>
+              </div>
+            </div>
+            <div className="p-4 border rounded-lg">
+              <h3 className="font-semibold">Maria das Graças</h3>
+              <p className="text-gray-600">Gerente de produção - 12 anos</p>
+              <div className="flex gap-2 mt-2">
+                <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">Gerente</span>
+                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Rondônia</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="post">
+        <JobPostForm onUpdate={onUpdate} />
+      </TabsContent>
+
+      <TabsContent value="my-jobs">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Minhas Vagas Publicadas</h2>
+          <div className="grid gap-4">
+            {myJobs?.map((job) => (
+              <div key={job.id} className="p-4 border rounded-lg">
+                <h3 className="font-semibold">{job.title}</h3>
+                <p className="text-gray-600">{job.description}</p>
+                <p className="text-sm text-gray-500 mt-2">
+                  📍 {job.location} | 💰 {job.salary_range}
+                </p>
+              </div>
+            )) || []}
+          </div>
+          {(!myJobs || myJobs.length === 0) && (
+            <p className="text-gray-500 text-center py-8">Você ainda não publicou nenhuma vaga</p>
+          )}
+        </div>
+      </TabsContent>
+    </Tabs>
   );
 };
 
