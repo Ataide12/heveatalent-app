@@ -2965,7 +2965,11 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
     atividade_extra: '',
     chuva_mm: '',
     producao_kg: '',
-    observacoes: ''
+    observacoes: '',
+    // Campos opcionais para avaliação interna (privado)
+    trabalhadores: '',
+    avaliacao_interna: '',
+    use_internal_evaluation: false
   });
   const [loading, setLoading] = useState(false);
 
