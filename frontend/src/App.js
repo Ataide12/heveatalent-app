@@ -710,45 +710,7 @@ const RegisterDialog = () => {
 
 // Dashboard components are defined later with full functionality
 
-const SubscriptionPlansView = () => {
-  return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold">💎 Planos e Assinaturas</h2>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="border rounded-lg p-4">
-          <h4 className="font-semibold text-lg mb-2">Básico</h4>
-          <p className="text-2xl font-bold text-green-600 mb-4">Grátis</p>
-          <ul className="text-sm text-gray-600 space-y-2">
-            <li>✅ Publicar 1 anúncio</li>
-            <li>✅ Calendário básico</li>
-            <li>❌ Anúncios destacados</li>
-          </ul>
-        </div>
-        <div className="border-2 border-green-500 rounded-lg p-4 relative">
-          <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-3 py-1 rounded-full text-xs">
-            Popular
-          </div>
-          <h4 className="font-semibold text-lg mb-2">Profissional</h4>
-          <p className="text-2xl font-bold text-green-600 mb-4">R$ 29,90/mês</p>
-          <ul className="text-sm text-gray-600 space-y-2">
-            <li>✅ Anúncios ilimitados</li>
-            <li>✅ Calendário avançado</li>
-            <li>✅ 3 anúncios destacados</li>
-          </ul>
-        </div>
-        <div className="border rounded-lg p-4">
-          <h4 className="font-semibold text-lg mb-2">Premium</h4>
-          <p className="text-2xl font-bold text-green-600 mb-4">R$ 59,90/mês</p>
-          <ul className="text-sm text-gray-600 space-y-2">
-            <li>✅ Tudo do Profissional</li>
-            <li>✅ Relatórios avançados</li>
-            <li>✅ Suporte prioritário</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-};
+
 
 const ProfessionalsSearchView = () => {
   return (
