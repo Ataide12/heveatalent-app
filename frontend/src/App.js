@@ -1007,7 +1007,7 @@ const Dashboard = () => {
           )}
         </div>
         
-        {/* Traditional Tabs for Desktop */}
+        {/* Desktop Tabs - Keeping all original functionality */}
         <div className="hidden md:block">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
