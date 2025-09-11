@@ -353,6 +353,10 @@ class BleedingDayRecord(BaseModel):
     producao_kg: float = 0.0  # Produção em kg
     # Observações gerais do dia
     observacoes: Optional[str] = None
+    # Campos opcionais para controle interno (privado)
+    trabalhadores: Optional[str] = None
+    avaliacao_interna: Optional[str] = None
+    use_internal_evaluation: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: Optional[datetime] = None
 
