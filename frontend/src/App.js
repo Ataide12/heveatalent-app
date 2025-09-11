@@ -1110,38 +1110,13 @@ const Dashboard = () => {
   );
 };
 
-// Employer Dashboard Component
+// Employer Dashboard Component - Temporary minimal version
 const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
   return (
-    <Tabs defaultValue="browse" className="space-y-6">
-      <TabsList className="grid w-full grid-cols-3">
-        <TabsTrigger value="browse">Buscar Profissionais</TabsTrigger>
-        <TabsTrigger value="post">Publicar Vaga</TabsTrigger>
-        <TabsTrigger value="my-jobs">Minhas Vagas</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value="browse">
-        <ProfessionalsList />
-      </TabsContent>
-
-      <TabsContent value="post">
-        <JobPostForm onUpdate={onUpdate} />
-      </TabsContent>
-
-      <TabsContent value="my-jobs">
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold">Minhas Vagas Publicadas</h2>
-          <div className="grid gap-4">
-            {myJobs.map((job) => (
-              <JobCard key={job.id} job={job} showEmployer={false} isOwner={true} onUpdate={onUpdate} />
-            ))}
-          </div>
-          {myJobs.length === 0 && (
-            <p className="text-gray-500 text-center py-8">Você ainda não publicou nenhuma vaga</p>
-          )}
-        </div>
-      </TabsContent>
-    </Tabs>
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">Dashboard do Empregador</h2>
+      <p className="text-gray-600">Funcionalidades em carregamento...</p>
+    </div>
   );
 };
 
