@@ -1738,49 +1738,49 @@ const CommunityTipsView = () => {
   const fetchCommunityTips = async () => {
     try {
       setLoading(true);
-      // Community Tips - Static content for now (will be replaced by API later)
+      // For now, we'll use static data. In the future, this could come from an API
       const staticTips = [
         {
           id: 1,
-          title: "🌱 Melhor época para sangria",
-          content: "A sangria deve ser feita preferencialmente nas primeiras horas da manhã, quando a pressão do látex está mais alta.",
+          title: "Melhor época para sangria no Acre",
+          content: "Pessoal, comecei a sangrar às 5h da manhã e terminando antes das 9h. Com essa temperatura mais amena, o látex sai melhor e rende mais. Alguém mais faz assim?",
           author: "João Silva",
           category: "sangria",
           likes: 15,
-          created_at: "2024-01-15"
+          created_at: "2024-03-10"
         },
         {
           id: 2,
-          title: "🔧 Manutenção de ferramentas",
-          content: "Mantenha suas facas sempre afiadas e limpas. Uma ferramenta bem cuidada aumenta a produtividade e reduz danos à árvore.",
+          title: "Ferramenta que uso há 10 anos",
+          content: "Essa faca adaptada que fiz com cabo de madeira nunca me falhou. O segredo é manter bem afiada e limpar depois de cada uso. Quem quiser, posso ensinar como fazer.",
           author: "Maria Santos",
           category: "ferramentas",
           likes: 23,
-          created_at: "2024-01-14"
+          created_at: "2024-03-08"
         },
         {
           id: 3,
-          title: "📊 Controle de produção",
-          content: "Registre diariamente a produção de cada árvore. Isso ajuda a identificar padrões e otimizar o manejo.",
-          author: "Carlos Oliveira",
-          category: "producao",
+          title: "Como evito dor nas costas",
+          content: "Fiz um suporte simples com vara de bambu que me ajuda a não ficar curvado o tempo todo. Reduziu muito minha dor nas costas. Alguém quer que eu explique melhor?",
+          author: "Carlos Lima",
+          category: "saude",
           likes: 18,
-          created_at: "2024-01-13"
+          created_at: "2024-03-07"
         },
         {
           id: 4,
-          title: "🌧️ Sangria em época chuvosa",
+          title: "Sangria em época chuvosa",
           content: "Durante períodos chuvosos, ajuste o horário da sangria e use proteção adequada para evitar diluição do látex.",
           author: "Ana Costa",
           category: "clima",
           likes: 12,
-          created_at: "2024-01-12"
+          created_at: "2024-03-05"
         }
       ];
       setTips(staticTips);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching community tips:", error);
-    } finally {
       setLoading(false);
     }
   };
