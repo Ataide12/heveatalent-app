@@ -706,6 +706,160 @@ const RegisterDialog = () => {
   );
 };
 
+// Forward declaration of dashboard components
+const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
+  return (
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Buscar Profissionais</TabsTrigger>
+        <TabsTrigger value="post">Publicar Vaga</TabsTrigger>
+        <TabsTrigger value="my-jobs">Minhas Vagas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <div>Buscar Profissionais - Em desenvolvimento</div>
+      </TabsContent>
+
+      <TabsContent value="post">
+        <div>Publicar Vaga - Em desenvolvimento</div>
+      </TabsContent>
+
+      <TabsContent value="my-jobs">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Minhas Vagas Publicadas</h2>
+          <div className="grid gap-4">
+            {myJobs.map((job) => (
+              <div key={job.id} className="p-4 border rounded-lg">
+                <h3 className="font-semibold">{job.title}</h3>
+                <p className="text-gray-600">{job.description}</p>
+              </div>
+            ))}
+          </div>
+          {myJobs.length === 0 && (
+            <p className="text-gray-500 text-center py-8">Você ainda não publicou nenhuma vaga</p>
+          )}
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+const ProfessionalDashboard = ({ workOffers, myOffers, onUpdate }) => {
+  return (
+    <Tabs defaultValue="browse" className="space-y-6">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="browse">Buscar Vagas</TabsTrigger>
+        <TabsTrigger value="offer">Oferecer Trabalho</TabsTrigger>
+        <TabsTrigger value="my-offers">Minhas Ofertas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="browse">
+        <div>Buscar Vagas - Em desenvolvimento</div>
+      </TabsContent>
+
+      <TabsContent value="offer">
+        <div>Oferecer Trabalho - Em desenvolvimento</div>
+      </TabsContent>
+
+      <TabsContent value="my-offers">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">Minhas Ofertas de Trabalho</h2>
+          <div className="grid gap-4">
+            {myOffers.map((offer) => (
+              <div key={offer.id} className="p-4 border rounded-lg">
+                <h3 className="font-semibold">{offer.title}</h3>
+                <p className="text-gray-600">{offer.description}</p>
+              </div>
+            ))}
+          </div>
+          {myOffers.length === 0 && (
+            <p className="text-gray-500 text-center py-8">Você ainda não criou nenhuma oferta de trabalho</p>
+          )}
+        </div>
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+const MarketplaceDashboard = ({ items, myItems, onUpdate }) => {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">Marketplace</h2>
+      <p className="text-gray-600">Marketplace de produtos - Em desenvolvimento</p>
+      <div className="bg-gray-50 p-8 rounded-lg text-center">
+        <div className="text-4xl mb-4">🛒</div>
+        <p className="text-gray-500">Sistema de marketplace com todas as funcionalidades será ativado em breve</p>
+      </div>
+    </div>
+  );
+};
+
+const BleedingCalendarDashboard = () => {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">📅 Calendário de Sangria</h2>
+      <p className="text-gray-600">Gerencie suas atividades de heveicultura</p>
+      <div className="bg-gray-50 p-8 rounded-lg text-center">
+        <div className="text-4xl mb-4">🔪</div>
+        <p className="text-gray-500">Calendário de sangria completo será ativado em breve</p>
+      </div>
+    </div>
+  );
+};
+
+const SubscriptionPlansView = () => {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">💎 Planos e Assinaturas</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="border rounded-lg p-4">
+          <h4 className="font-semibold text-lg mb-2">Básico</h4>
+          <p className="text-2xl font-bold text-green-600 mb-4">Grátis</p>
+          <ul className="text-sm text-gray-600 space-y-2">
+            <li>✅ Publicar 1 anúncio</li>
+            <li>✅ Calendário básico</li>
+            <li>❌ Anúncios destacados</li>
+          </ul>
+        </div>
+        <div className="border-2 border-green-500 rounded-lg p-4 relative">
+          <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-3 py-1 rounded-full text-xs">
+            Popular
+          </div>
+          <h4 className="font-semibold text-lg mb-2">Profissional</h4>
+          <p className="text-2xl font-bold text-green-600 mb-4">R$ 29,90/mês</p>
+          <ul className="text-sm text-gray-600 space-y-2">
+            <li>✅ Anúncios ilimitados</li>
+            <li>✅ Calendário avançado</li>
+            <li>✅ 3 anúncios destacados</li>
+          </ul>
+        </div>
+        <div className="border rounded-lg p-4">
+          <h4 className="font-semibold text-lg mb-2">Premium</h4>
+          <p className="text-2xl font-bold text-green-600 mb-4">R$ 59,90/mês</p>
+          <ul className="text-sm text-gray-600 space-y-2">
+            <li>✅ Tudo do Profissional</li>
+            <li>✅ Relatórios avançados</li>
+            <li>✅ Suporte prioritário</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ProfessionalsSearchView = () => {
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">👥 Buscar Profissionais</h2>
+      <p className="text-gray-600">Encontre profissionais qualificados</p>
+      <div className="bg-gray-50 p-8 rounded-lg text-center">
+        <div className="text-4xl mb-4">🔍</div>
+        <p className="text-gray-500">Sistema de busca de profissionais será ativado em breve</p>
+      </div>
+    </div>
+  );
+};
+
 // Dashboard for authenticated users
 const Dashboard = () => {
   const { user, logout } = useAuth();
