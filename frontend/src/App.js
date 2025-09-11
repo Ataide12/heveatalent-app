@@ -887,13 +887,28 @@ const Dashboard = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
-            <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
-            <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
-            <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
-            <TabsTrigger value="plans">💎 Planos</TabsTrigger>
+          <TabsList className={`grid w-full gap-1 ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
+            <TabsTrigger value="jobs" className="text-xs md:text-sm px-2 py-2">
+              <span className="hidden md:inline">Central de Empregos</span>
+              <span className="md:hidden">💼 Empregos</span>
+            </TabsTrigger>
+            <TabsTrigger value="marketplace" className="text-xs md:text-sm px-2 py-2">
+              <span className="hidden md:inline">Marketplace</span>
+              <span className="md:hidden">🛒 Market</span>
+            </TabsTrigger>
+            <TabsTrigger value="calendar" className="text-xs md:text-sm px-2 py-2">
+              <span className="hidden md:inline">📅 Calendário Sangria</span>
+              <span className="md:hidden">📅 Calendário</span>
+            </TabsTrigger>
+            <TabsTrigger value="plans" className="text-xs md:text-sm px-2 py-2">
+              <span className="hidden md:inline">💎 Planos</span>
+              <span className="md:hidden">💎 Planos</span>
+            </TabsTrigger>
             {user?.user_type === 'employer' && (
-              <TabsTrigger value="professionals">👥 Profissionais</TabsTrigger>
+              <TabsTrigger value="professionals" className="text-xs md:text-sm px-2 py-2">
+                <span className="hidden md:inline">👥 Profissionais</span>
+                <span className="md:hidden">👥 Pros</span>
+              </TabsTrigger>
             )}
           </TabsList>
 
