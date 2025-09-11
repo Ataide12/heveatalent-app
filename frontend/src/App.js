@@ -1112,9 +1112,11 @@ const Dashboard = () => {
 
 // Employer Dashboard Component - Temporary minimal version
 const EmployerDashboard = ({ jobs, myJobs, onUpdate }) => {
-  return React.createElement('div', { className: 'space-y-4' },
-    React.createElement('h2', { className: 'text-2xl font-bold' }, 'Dashboard do Empregador'),
-    React.createElement('p', { className: 'text-gray-600' }, 'Funcionalidades em carregamento...')
+  return (
+    <div className="space-y-4">
+      <h2 className="text-2xl font-bold">Dashboard do Empregador</h2>
+      <p className="text-gray-600">Funcionalidades em carregamento...</p>
+    </div>
   );
 };
 
