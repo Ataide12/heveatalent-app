@@ -352,9 +352,9 @@ const LandingPage = () => {
             </Card>
           </div>
 
-          {/* Hero Images */}
-          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+          {/* Hero Images - Mobile Responsive */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-48 md:h-64">
               <img 
                 src="https://images.unsplash.com/photo-1679321750826-34c10afa2b7d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwxfHxydWJiZXIlMjBwbGFudGF0aW9ufGVufDB8fHx8MTc1NzI4OTc2MXww&ixlib=rb-4.1.0&q=85" 
                 alt="Coleta de látex" 
@@ -362,10 +362,10 @@ const LandingPage = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-semibold">Coleta Especializada</h3>
+                <h3 className="font-semibold text-base">Coleta Especializada</h3>
               </div>
             </div>
-            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-48 md:h-64">
               <img 
                 src="https://images.unsplash.com/photo-1679321750278-1606c0d1ec9e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzV8MHwxfHNlYXJjaHwzfHxydWJiZXIlMjBwbGFudGF0aW9ufGVufDB8fHx8MTc1NzI4OTc2MXww&ixlib=rb-4.1.0&q=85" 
                 alt="Profissionais trabalhando" 
@@ -373,10 +373,10 @@ const LandingPage = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-semibold">Equipe Qualificada</h3>
+                <h3 className="font-semibold text-base">Equipe Qualificada</h3>
               </div>
             </div>
-            <div className="relative overflow-hidden rounded-xl shadow-lg h-64">
+            <div className="relative overflow-hidden rounded-xl shadow-lg h-48 md:h-64">
               <img 
                 src="https://images.pexels.com/photos/9450008/pexels-photo-9450008.jpeg" 
                 alt="Coleta de látex com gestão profissional" 
@@ -384,7 +384,7 @@ const LandingPage = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
               <div className="absolute bottom-4 left-4 text-white">
-                <h3 className="font-semibold">Gestão Profissional</h3>
+                <h3 className="font-semibold text-base">Gestão Profissional</h3>
                 <p className="text-sm opacity-90">Técnicas avançadas</p>
               </div>
             </div>
