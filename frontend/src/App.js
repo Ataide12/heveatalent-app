@@ -1008,6 +1008,12 @@ const Dashboard = () => {
             </div>
           )}
 
+          {activeTab === 'community' && (
+            <div>
+              <CommunityTipsView />
+            </div>
+          )}
+
           {activeTab === 'plans' && (
             <div>
               <SubscriptionPlansView />
