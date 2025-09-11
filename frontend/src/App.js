@@ -708,15 +708,48 @@ const RegisterDialog = () => {
 
 // Dashboard for authenticated users
 const Dashboard = () => {
-  const { user } = useAuth();
-  
-  if (!user) {
-    return <div>Loading...</div>;
-  }
-
-  return <SimpleDashboard user={user} />;
-};
+  const { user, logout } = useAuth();
   const [jobs, setJobs] = useState([]);
+  const [workOffers, setWorkOffers] = useState([]);
+  const [myJobs, setMyJobs] = useState([]);
+  const [myOffers, setMyOffers] = useState([]);
+  const [marketplaceItems, setMarketplaceItems] = useState([]);
+  const [myMarketplaceItems, setMyMarketplaceItems] = useState([]);
+  const [activeTab, setActiveTab] = useState('jobs');
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      // Fetch jobs
+      const jobsRes = await axios.get(`${API}/jobs`);
+      setJobs(jobsRes.data);
+
+      // Fetch work offers
+      const workOffersRes = await axios.get(`${API}/work-offers`);
+      setWorkOffers(workOffersRes.data);
+
+      // Fetch my items based on user type
+      if (user.user_type === 'employer') {
+        const myJobsRes = await axios.get(`${API}/my-jobs`);
+        setMyJobs(myJobsRes.data);
+      } else {
+        const myOffersRes = await axios.get(`${API}/my-offers`);
+        setMyOffers(myOffersRes.data);
+      }
+
+      // Fetch marketplace items
+      const marketplaceRes = await axios.get(`${API}/marketplace-items`);
+      setMarketplaceItems(marketplaceRes.data);
+      
+      const myMarketplaceRes = await axios.get(`${API}/my-marketplace`);
+      setMyMarketplaceItems(myMarketplaceRes.data);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+    }
+  };
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
   const [myOffers, setMyOffers] = useState([]);
