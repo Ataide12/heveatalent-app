@@ -958,36 +958,46 @@ const Dashboard = () => {
         {/* Tab Content */}
         <div className="px-4">
 
-          <TabsContent value="jobs">
-            {user.user_type === 'employer' ? (
-              <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
-            ) : (
-              <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
-            )}
-          </TabsContent>
-
-          <TabsContent value="marketplace">
-            <MarketplaceDashboard 
-              items={marketplaceItems} 
-              myItems={myMarketplaceItems} 
-              onUpdate={fetchData} 
-            />
-          </TabsContent>
-
-          <TabsContent value="calendar">
-            <BleedingCalendarDashboard />
-          </TabsContent>
-
-          <TabsContent value="plans">
-            <SubscriptionPlansView />
-          </TabsContent>
-
-          {user?.user_type === 'employer' && (
-            <TabsContent value="professionals">
-              <ProfessionalsSearchView />
-            </TabsContent>
+        {/* Tab Content */}
+        <div className="px-4">
+          {activeTab === 'jobs' && (
+            <div>
+              {user.user_type === 'employer' ? (
+                <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
+              ) : (
+                <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
+              )}
+            </div>
           )}
-        </Tabs>
+
+          {activeTab === 'marketplace' && (
+            <div>
+              <MarketplaceDashboard 
+                items={marketplaceItems} 
+                myItems={myMarketplaceItems} 
+                onUpdate={fetchData} 
+              />
+            </div>
+          )}
+
+          {activeTab === 'calendar' && (
+            <div>
+              <BleedingCalendarDashboard />
+            </div>
+          )}
+
+          {activeTab === 'plans' && (
+            <div>
+              <SubscriptionPlansView />
+            </div>
+          )}
+
+          {user?.user_type === 'employer' && activeTab === 'professionals' && (
+            <div>
+              <ProfessionalsSearchView />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
