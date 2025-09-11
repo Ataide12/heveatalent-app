@@ -887,45 +887,66 @@ const Dashboard = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className={`grid w-full gap-2 p-1 ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
-            <TabsTrigger value="jobs" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
-              <span className="hidden md:inline">Central de Empregos</span>
-              <span className="md:hidden text-center">
-                <div className="text-lg">💼</div>
-                <div className="text-xs leading-tight">Empregos</div>
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="marketplace" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
-              <span className="hidden md:inline">Marketplace</span>
-              <span className="md:hidden text-center">
-                <div className="text-lg">🛒</div>
-                <div className="text-xs leading-tight">Market</div>
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="calendar" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
-              <span className="hidden md:inline">📅 Calendário Sangria</span>
-              <span className="md:hidden text-center">
-                <div className="text-lg">📅</div>
-                <div className="text-xs leading-tight">Calendário</div>
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="plans" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
-              <span className="hidden md:inline">💎 Planos</span>
-              <span className="md:hidden text-center">
-                <div className="text-lg">💎</div>
-                <div className="text-xs leading-tight">Planos</div>
-              </span>
-            </TabsTrigger>
-            {user?.user_type === 'employer' && (
-              <TabsTrigger value="professionals" className="text-xs md:text-sm px-1 md:px-3 py-3 min-h-[44px]">
-                <span className="hidden md:inline">👥 Profissionais</span>
-                <span className="md:hidden text-center">
-                  <div className="text-lg">👥</div>
-                  <div className="text-xs leading-tight">Pros</div>
+          <div className="w-full px-4 mb-6">
+            <TabsList className={`grid w-full gap-1 p-2 bg-white rounded-lg shadow-sm border ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
+              <TabsTrigger 
+                value="jobs" 
+                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              >
+                <span className="hidden md:flex">Central de Empregos</span>
+                <span className="flex md:hidden flex-col items-center">
+                  <div className="text-xl mb-1">💼</div>
+                  <div className="text-xs leading-tight">Empregos</div>
                 </span>
               </TabsTrigger>
-            )}
-          </TabsList>
+              
+              <TabsTrigger 
+                value="marketplace" 
+                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              >
+                <span className="hidden md:flex">Marketplace</span>
+                <span className="flex md:hidden flex-col items-center">
+                  <div className="text-xl mb-1">🛒</div>
+                  <div className="text-xs leading-tight">Market</div>
+                </span>
+              </TabsTrigger>
+              
+              <TabsTrigger 
+                value="calendar" 
+                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              >
+                <span className="hidden md:flex">📅 Calendário Sangria</span>
+                <span className="flex md:hidden flex-col items-center">
+                  <div className="text-xl mb-1">📅</div>
+                  <div className="text-xs leading-tight">Calendário</div>
+                </span>
+              </TabsTrigger>
+              
+              <TabsTrigger 
+                value="plans" 
+                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              >
+                <span className="hidden md:flex">💎 Planos</span>
+                <span className="flex md:hidden flex-col items-center">
+                  <div className="text-xl mb-1">💎</div>
+                  <div className="text-xs leading-tight">Planos</div>
+                </span>
+              </TabsTrigger>
+              
+              {user?.user_type === 'employer' && (
+                <TabsTrigger 
+                  value="professionals" 
+                  className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+                >
+                  <span className="hidden md:flex">👥 Profissionais</span>
+                  <span className="flex md:hidden flex-col items-center">
+                    <div className="text-xl mb-1">👥</div>
+                    <div className="text-xs leading-tight">Pros</div>
+                  </span>
+                </TabsTrigger>
+              )}
+            </TabsList>
+          </div>
 
           <TabsContent value="jobs">
             {user.user_type === 'employer' ? (
