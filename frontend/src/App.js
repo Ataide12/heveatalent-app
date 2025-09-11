@@ -1010,13 +1010,29 @@ const Dashboard = () => {
         {/* Traditional Tabs for Desktop */}
         <div className="hidden md:block">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
-              <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
-              <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
-              <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
-              <TabsTrigger value="plans">💎 Planos</TabsTrigger>
+            {/* Mobile optimized TabsList */}
+            <TabsList className={`grid w-full gap-1 p-1 ${user?.user_type === 'employer' ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
+              <TabsTrigger value="jobs" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
+                <span className="hidden sm:inline">Central de Empregos</span>
+                <span className="sm:hidden">💼 Empregos</span>
+              </TabsTrigger>
+              <TabsTrigger value="marketplace" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
+                <span className="hidden sm:inline">Marketplace</span>
+                <span className="sm:hidden">🛒 Market</span>
+              </TabsTrigger>
+              <TabsTrigger value="calendar" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
+                <span className="hidden sm:inline">📅 Calendário Sangria</span>
+                <span className="sm:hidden">📅 Calendário</span>
+              </TabsTrigger>
+              <TabsTrigger value="plans" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
+                <span className="hidden sm:inline">💎 Planos</span>
+                <span className="sm:hidden">💎 Planos</span>
+              </TabsTrigger>
               {user?.user_type === 'employer' && (
-                <TabsTrigger value="professionals">👥 Profissionais</TabsTrigger>
+                <TabsTrigger value="professionals" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px] col-span-2 sm:col-span-1">
+                  <span className="hidden sm:inline">👥 Profissionais</span>
+                  <span className="sm:hidden">👥 Profissionais</span>
+                </TabsTrigger>
               )}
             </TabsList>
 
