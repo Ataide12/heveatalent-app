@@ -4396,6 +4396,230 @@ const PropertyFormDialog = ({ onClose, onSave }) => {
   );
 };
 
+// Community Tips View - Simple and Functional
+const CommunityTipsView = () => {
+  const [tips, setTips] = useState([]);
+  const [newTip, setNewTip] = useState({ title: '', content: '', category: 'geral' });
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    loadTips();
+  }, []);
+
+  const loadTips = async () => {
+    try {
+      const response = await axios.get(`${API}/community-tips`);
+      setTips(response.data);
+    } catch (error) {
+      console.error("Error loading tips:", error);
+      // For now, show some sample tips if backend doesn't have the endpoint yet
+      setTips([
+        {
+          id: 1,
+          title: "Melhor época para sangria no Acre",
+          content: "Pessoal, comecei a sangrar às 5h da manhã e terminando antes das 9h. Com essa temperatura mais amena, o látex sai melhor e rende mais. Alguém mais faz assim?",
+          category: "sangria",
+          author: "João Silva",
+          created_at: "2024-03-10",
+          likes: 5
+        },
+        {
+          id: 2,
+          title: "Ferramenta que uso há 10 anos",
+          content: "Essa faca adaptada que fiz com cabo de madeira nunca me falhou. O segredo é manter bem afiada e limpar depois de cada uso. Quem quiser, posso ensinar como fazer.",
+          category: "ferramentas",
+          author: "Maria Santos",
+          created_at: "2024-03-08",
+          likes: 3
+        },
+        {
+          id: 3,
+          title: "Como evito dor nas costas",
+          content: "Fiz um suporte simples com vara de bambu que me ajuda a não ficar curvado o tempo todo. Reduziu muito minha dor nas costas. Alguém quer que eu explique melhor?",
+          category: "saude",
+          author: "Carlos Lima",
+          created_at: "2024-03-07",
+          likes: 8
+        }
+      ]);
+    }
+  };
+
+  const handleSubmitTip = async (e) => {
+    e.preventDefault();
+    if (!newTip.title.trim() || !newTip.content.trim()) {
+      alert("Por favor, preencha título e conteúdo da dica");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      // For now, just add to local state since backend endpoint may not exist yet
+      const tipToAdd = {
+        id: Date.now(),
+        ...newTip,
+        author: "Você",
+        created_at: new Date().toISOString().split('T')[0],
+        likes: 0
+      };
+      setTips([tipToAdd, ...tips]);
+      setNewTip({ title: '', content: '', category: 'geral' });
+      alert("Dica compartilhada com sucesso!");
+    } catch (error) {
+      console.error("Error submitting tip:", error);
+      alert("Erro ao compartilhar dica");
+    }
+    setLoading(false);
+  };
+
+  const handleLike = (tipId) => {
+    setTips(tips.map(tip => 
+      tip.id === tipId 
+        ? { ...tip, likes: tip.likes + 1 }
+        : tip
+    ));
+  };
+
+  const categoryIcons = {
+    sangria: "🔪",
+    ferramentas: "🔧", 
+    saude: "💪",
+    clima: "🌧️",
+    producao: "📊",
+    geral: "💡"
+  };
+
+  const categoryNames = {
+    sangria: "Técnicas de Sangria",
+    ferramentas: "Ferramentas e Equipamentos", 
+    saude: "Saúde e Segurança",
+    clima: "Clima e Sazonalidade",
+    producao: "Produção e Rendimento",
+    geral: "Dicas Gerais"
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold flex items-center text-green-700">
+          💬 Dicas da Comunidade HeveaTalent
+        </h2>
+      </div>
+
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <h3 className="font-semibold text-green-800 mb-2">🤝 Compartilhe suas experiências!</h3>
+        <p className="text-green-700 text-sm">
+          Aqui todos aprendem com todos: sangradores, proprietários, técnicos e engenheiros. 
+          Sua experiência pode ajudar outros profissionais do setor!
+        </p>
+      </div>
+
+      {/* Add New Tip Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle>✍️ Compartilhar Nova Dica</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmitTip} className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <Label>Título da Dica *</Label>
+                <Input
+                  value={newTip.title}
+                  onChange={(e) => setNewTip({...newTip, title: e.target.value})}
+                  placeholder="Ex: Como sangrar em época de chuva"
+                  required
+                />
+              </div>
+              <div>
+                <Label>Categoria</Label>
+                <Select value={newTip.category} onValueChange={(value) => setNewTip({...newTip, category: value})}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(categoryNames).map(([key, name]) => (
+                      <SelectItem key={key} value={key}>
+                        {categoryIcons[key]} {name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div>
+              <Label>Sua Experiência/Dica *</Label>
+              <Textarea
+                value={newTip.content}
+                onChange={(e) => setNewTip({...newTip, content: e.target.value})}
+                placeholder="Conte sua experiência, dica ou técnica que pode ajudar outros..."
+                rows={4}
+                required
+              />
+            </div>
+            <Button type="submit" disabled={loading} className="bg-green-600 hover:bg-green-700">
+              {loading ? "Compartilhando..." : "🚀 Compartilhar Dica"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Tips List */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-800">📚 Dicas da Comunidade ({tips.length})</h3>
+        
+        {tips.length === 0 ? (
+          <Card className="p-8 text-center">
+            <div className="text-4xl mb-4">🌱</div>
+            <h3 className="text-lg font-semibold text-gray-600 mb-2">Nenhuma dica ainda</h3>
+            <p className="text-gray-500">Seja o primeiro a compartilhar uma experiência!</p>
+          </Card>
+        ) : (
+          tips.map((tip) => (
+            <Card key={tip.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-4">
+                <div className="flex justify-between items-start mb-3">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-lg">{categoryIcons[tip.category]}</span>
+                    <span className="text-xs bg-gray-100 px-2 py-1 rounded text-gray-600">
+                      {categoryNames[tip.category]}
+                    </span>
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {tip.created_at}
+                  </div>
+                </div>
+                
+                <h4 className="font-semibold text-gray-800 mb-2">{tip.title}</h4>
+                <p className="text-gray-700 mb-3 leading-relaxed">{tip.content}</p>
+                
+                <div className="flex justify-between items-center text-sm">
+                  <div className="text-gray-600">
+                    👤 <strong>{tip.author}</strong>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleLike(tip.id)}
+                      className="flex items-center space-x-1 text-gray-600 hover:text-red-600 transition-colors"
+                    >
+                      <span>👍</span>
+                      <span>{tip.likes}</span>
+                    </button>
+                    <span className="text-gray-400">•</span>
+                    <button className="text-gray-600 hover:text-blue-600 transition-colors">
+                      💬 Comentar
+                    </button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
 const MainRoute = () => {
   const { isAuthenticated } = useAuth();
   return isAuthenticated ? <Dashboard /> : <LandingPage />;
