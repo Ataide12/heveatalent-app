@@ -1300,7 +1300,32 @@ const WorkOfferForm = ({ onUpdate }) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await axios.post(`${API}/work-offers`, formData);
+      // Get token from localStorage
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert("❌ Você precisa fazer login para ofertar trabalho");
+        setLoading(false);
+        return;
+      }
+
+      // Configure headers with token
+      const config = {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      };
+
+      // Check plan limits first
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_work_offer`, config);
+      
+      if (!limitsResponse.data.allowed) {
+        alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
+        setLoading(false);
+        return;
+      }
+
+      await axios.post(`${API}/work-offers`, formData, config);
       setFormData({
         title: "", description: "", available_locations: "", expected_salary: "",
         skills: "", availability: "immediate"
@@ -1308,7 +1333,8 @@ const WorkOfferForm = ({ onUpdate }) => {
       onUpdate();
       alert("Oferta de trabalho criada com sucesso!");
     } catch (error) {
-      alert("Erro ao criar oferta");
+      console.error("Erro ao criar oferta:", error);
+      alert("Erro ao criar oferta: " + (error.response?.data?.detail || error.message));
     }
     setLoading(false);
   };
