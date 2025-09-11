@@ -1167,8 +1167,24 @@ const JobPostForm = ({ onUpdate }) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Get token from localStorage
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert("❌ Você precisa fazer login para publicar vagas");
+        setLoading(false);
+        return;
+      }
+
+      // Configure headers with token
+      const config = {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      };
+
       // Check plan limits first
-      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_job`);
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_job`, config);
       
       if (!limitsResponse.data.allowed) {
         alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
@@ -1176,7 +1192,7 @@ const JobPostForm = ({ onUpdate }) => {
         return;
       }
 
-      await axios.post(`${API}/jobs`, formData);
+      await axios.post(`${API}/jobs`, formData, config);
       setFormData({
         title: "", description: "", location: "", salary_range: "",
         requirements: "", job_type: "full-time"
@@ -1184,6 +1200,7 @@ const JobPostForm = ({ onUpdate }) => {
       onUpdate();
       alert("Vaga publicada com sucesso!");
     } catch (error) {
+      console.error("Erro ao publicar vaga:", error);
       alert("Erro ao publicar vaga: " + (error.response?.data?.detail || error.message));
     }
     setLoading(false);
