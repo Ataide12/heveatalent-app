@@ -3225,6 +3225,53 @@ const RecordFormDialog = ({ open, onClose, property, date, existingRecord, onUpd
             />
           </div>
 
+          {/* Internal Evaluation Section (Optional/Private) */}
+          <div className="border-t pt-4">
+            <div className="flex items-center space-x-2 mb-3">
+              <input
+                type="checkbox"
+                checked={formData.use_internal_evaluation}
+                onChange={(e) => setFormData({...formData, use_internal_evaluation: e.target.checked})}
+                className="w-4 h-4"
+                id="internal-eval-checkbox"
+              />
+              <Label htmlFor="internal-eval-checkbox" className="text-sm font-medium text-gray-700">
+                🔒 Controle Interno (Privado)
+              </Label>
+            </div>
+            <p className="text-xs text-gray-500 mb-3">
+              ⚠️ Informações visíveis apenas para administradores desta propriedade
+            </p>
+            
+            {formData.use_internal_evaluation && (
+              <div className="space-y-3 pl-4 border-l-2 border-gray-200 bg-gray-50 p-3 rounded">
+                <div>
+                  <Label className="text-sm">👥 Trabalhadores do Dia</Label>
+                  <Input
+                    type="text"
+                    value={formData.trabalhadores}
+                    onChange={(e) => setFormData({...formData, trabalhadores: e.target.value})}
+                    placeholder="Ex: João, Maria, Carlos..."
+                    className="text-sm"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm">📊 Avaliação Interna (1-10)</Label>
+                  <Input
+                    type="text"
+                    value={formData.avaliacao_interna}
+                    onChange={(e) => setFormData({...formData, avaliacao_interna: e.target.value})}
+                    placeholder="Ex: João: 8, Maria: 7, Carlos: 9..."
+                    className="text-sm"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">
+                    Para uso interno apenas - não será compartilhado publicamente
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Notes */}
           <div>
             <Label>📝 Observações</Label>
