@@ -1012,10 +1012,11 @@ const Dashboard = () => {
         {/* Traditional Tabs for Desktop */}
         <div className="hidden md:block">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
+            <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-6' : 'grid-cols-5'}`}>
               <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
               <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
               <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
+              <TabsTrigger value="community">💬 Dicas da Comunidade</TabsTrigger>
               <TabsTrigger value="plans">💎 Planos</TabsTrigger>
               {user?.user_type === 'employer' && (
                 <TabsTrigger value="professionals">👥 Profissionais</TabsTrigger>
