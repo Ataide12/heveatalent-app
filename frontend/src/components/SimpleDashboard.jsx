@@ -112,16 +112,16 @@ const SimpleDashboard = ({ user }) => {
           </div>
         </div>
 
-        {/* Navigation Tabs - Simple Mobile Design */}
+        {/* Navigation Tabs - FUNCIONAIS */}
         <div className="w-full mb-6">
           <div className="bg-white rounded-lg shadow-sm border p-2">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <button
                 onClick={() => setActiveTab('jobs')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all ${
+                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all touch-manipulation ${
                   activeTab === 'jobs' 
-                    ? 'bg-green-100 text-green-700 border border-green-200' 
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'bg-green-100 text-green-700 border border-green-200 shadow-sm' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 active:bg-gray-200'
                 }`}
               >
                 <div className="text-2xl mb-1">💼</div>
@@ -130,10 +130,10 @@ const SimpleDashboard = ({ user }) => {
               
               <button
                 onClick={() => setActiveTab('marketplace')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all ${
+                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all touch-manipulation ${
                   activeTab === 'marketplace' 
-                    ? 'bg-green-100 text-green-700 border border-green-200' 
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'bg-green-100 text-green-700 border border-green-200 shadow-sm' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 active:bg-gray-200'
                 }`}
               >
                 <div className="text-2xl mb-1">🛒</div>
@@ -142,10 +142,10 @@ const SimpleDashboard = ({ user }) => {
               
               <button
                 onClick={() => setActiveTab('calendar')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all ${
+                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all touch-manipulation ${
                   activeTab === 'calendar' 
-                    ? 'bg-green-100 text-green-700 border border-green-200' 
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'bg-green-100 text-green-700 border border-green-200 shadow-sm' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 active:bg-gray-200'
                 }`}
               >
                 <div className="text-2xl mb-1">📅</div>
@@ -154,10 +154,10 @@ const SimpleDashboard = ({ user }) => {
               
               <button
                 onClick={() => setActiveTab('plans')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all ${
+                className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all touch-manipulation ${
                   activeTab === 'plans' 
-                    ? 'bg-green-100 text-green-700 border border-green-200' 
-                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                    ? 'bg-green-100 text-green-700 border border-green-200 shadow-sm' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100 active:bg-gray-200'
                 }`}
               >
                 <div className="text-2xl mb-1">💎</div>
