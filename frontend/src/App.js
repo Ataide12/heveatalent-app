@@ -902,7 +902,7 @@ const Dashboard = () => {
         {/* Navigation Tabs - Mobile First Design */}
         <div className="w-full px-4 mb-6">
           <div className="bg-white rounded-lg shadow-sm border p-2">
-            <div className={`grid gap-2 ${user?.user_type === 'employer' ? 'grid-cols-2' : 'grid-cols-2'}`}>
+            <div className={`grid gap-2 ${user?.user_type === 'employer' ? 'grid-cols-3' : 'grid-cols-3'}`}>
               <button
                 onClick={() => setActiveTab('jobs')}
                 className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
@@ -940,6 +940,18 @@ const Dashboard = () => {
               </button>
               
               <button
+                onClick={() => setActiveTab('community')}
+                className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
+                  activeTab === 'community' 
+                    ? 'bg-green-100 text-green-700 border border-green-200' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                <div className="text-2xl mb-1">💬</div>
+                <div className="text-xs font-semibold">Comunidade</div>
+              </button>
+              
+              <button
                 onClick={() => setActiveTab('plans')}
                 className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
                   activeTab === 'plans' 
@@ -954,7 +966,7 @@ const Dashboard = () => {
               {user?.user_type === 'employer' && (
                 <button
                   onClick={() => setActiveTab('professionals')}
-                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all col-span-2 ${
+                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all col-span-3 ${
                     activeTab === 'professionals' 
                       ? 'bg-green-100 text-green-700 border border-green-200' 
                       : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
