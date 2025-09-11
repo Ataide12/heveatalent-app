@@ -846,42 +846,42 @@ const Dashboard = () => {
           <TodaysHabits user={user} />
         </div>
 
-        {/* Ações Rápidas */}
-        <div className="bg-white rounded-xl shadow-sm border border-green-100 p-6 mb-8 hevea-fade-in">
+        {/* Ações Rápidas - Mobile Responsive */}
+        <div className="bg-white rounded-xl shadow-sm border border-green-100 p-4 md:p-6 mb-8 hevea-fade-in">
           <h2 className="text-lg font-semibold mb-4" style={{color: 'var(--hevea-green)'}}>
             🎯 Ações Rápidas
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             <button 
               onClick={() => setActiveTab('calendar')}
-              className="hevea-btn-primary p-4 rounded-xl text-center hover:scale-105 transition-transform"
+              className="hevea-btn-primary p-3 md:p-4 rounded-xl text-center hover:scale-105 transition-transform"
             >
-              <div className="text-2xl mb-2">🔪</div>
-              <div className="text-sm font-medium">Sangria Hoje</div>
+              <div className="text-xl md:text-2xl mb-1 md:mb-2">🔪</div>
+              <div className="text-xs md:text-sm font-medium">Sangria Hoje</div>
             </button>
             
             <button 
               onClick={() => setActiveTab('marketplace')}
-              className="hevea-btn-primary p-4 rounded-xl text-center hover:scale-105 transition-transform"
+              className="hevea-btn-primary p-3 md:p-4 rounded-xl text-center hover:scale-105 transition-transform"
             >
-              <div className="text-2xl mb-2">➕</div>
-              <div className="text-sm font-medium">Novo Anúncio</div>
+              <div className="text-xl md:text-2xl mb-1 md:mb-2">➕</div>
+              <div className="text-xs md:text-sm font-medium">Novo Anúncio</div>
             </button>
             
             <button 
               onClick={() => setActiveTab('calendar')}
-              className="bg-white border border-green-200 text-green-700 p-4 rounded-xl text-center hover:bg-green-50 transition-colors"
+              className="bg-white border border-green-200 text-green-700 p-3 md:p-4 rounded-xl text-center hover:bg-green-50 transition-colors"
             >
-              <div className="text-2xl mb-2">📊</div>
-              <div className="text-sm font-medium">Ver Relatórios</div>
+              <div className="text-xl md:text-2xl mb-1 md:mb-2">📊</div>
+              <div className="text-xs md:text-sm font-medium">Ver Relatórios</div>
             </button>
             
             <button 
               onClick={() => setActiveTab('marketplace')}
-              className="hevea-btn-gold p-4 rounded-xl text-center hover:scale-105 transition-transform"
+              className="hevea-btn-gold p-3 md:p-4 rounded-xl text-center hover:scale-105 transition-transform"
             >
-              <div className="text-2xl mb-2">⭐</div>
-              <div className="text-sm font-medium">Destacar Item</div>
+              <div className="text-xl md:text-2xl mb-1 md:mb-2">⭐</div>
+              <div className="text-xs md:text-sm font-medium">Destacar Item</div>
             </button>
           </div>
         </div>
