@@ -1019,9 +1019,6 @@ const Dashboard = () => {
 
         {/* Tab Content */}
         <div className="px-4">
-
-        {/* Tab Content */}
-        <div className="px-4">
           {activeTab === 'jobs' && (
             <div>
               {user.user_type === 'employer' ? (
