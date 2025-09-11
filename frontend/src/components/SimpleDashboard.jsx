@@ -72,7 +72,7 @@ const SimpleDashboard = ({ user }) => {
           <TodaysHabits user={user} />
         </div>
 
-        {/* Quick Actions - Mobile Responsive */}
+        {/* Quick Actions - FUNCIONAIS */}
         <div className="bg-white rounded-xl shadow-sm border border-green-100 p-4 md:p-6 mb-8">
           <h2 className="text-lg font-semibold mb-4 text-green-800">
             🎯 Ações Rápidas
@@ -80,7 +80,7 @@ const SimpleDashboard = ({ user }) => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
             <button 
               onClick={() => setActiveTab('calendar')}
-              className="bg-green-600 text-white p-3 md:p-4 rounded-xl text-center hover:bg-green-700 transition-colors"
+              className="bg-green-600 text-white p-3 md:p-4 rounded-xl text-center hover:bg-green-700 active:bg-green-800 transition-colors touch-manipulation"
             >
               <div className="text-xl md:text-2xl mb-1 md:mb-2">🔪</div>
               <div className="text-xs md:text-sm font-medium">Sangria Hoje</div>
@@ -88,7 +88,7 @@ const SimpleDashboard = ({ user }) => {
             
             <button 
               onClick={() => setActiveTab('marketplace')}
-              className="bg-green-600 text-white p-3 md:p-4 rounded-xl text-center hover:bg-green-700 transition-colors"
+              className="bg-green-600 text-white p-3 md:p-4 rounded-xl text-center hover:bg-green-700 active:bg-green-800 transition-colors touch-manipulation"
             >
               <div className="text-xl md:text-2xl mb-1 md:mb-2">➕</div>
               <div className="text-xs md:text-sm font-medium">Novo Anúncio</div>
@@ -96,7 +96,7 @@ const SimpleDashboard = ({ user }) => {
             
             <button 
               onClick={() => setActiveTab('calendar')}
-              className="bg-white border border-green-200 text-green-700 p-3 md:p-4 rounded-xl text-center hover:bg-green-50 transition-colors"
+              className="bg-white border border-green-200 text-green-700 p-3 md:p-4 rounded-xl text-center hover:bg-green-50 active:bg-green-100 transition-colors touch-manipulation"
             >
               <div className="text-xl md:text-2xl mb-1 md:mb-2">📊</div>
               <div className="text-xs md:text-sm font-medium">Ver Relatórios</div>
@@ -104,7 +104,7 @@ const SimpleDashboard = ({ user }) => {
             
             <button 
               onClick={() => setActiveTab('plans')}
-              className="bg-yellow-500 text-white p-3 md:p-4 rounded-xl text-center hover:bg-yellow-600 transition-colors"
+              className="bg-yellow-500 text-white p-3 md:p-4 rounded-xl text-center hover:bg-yellow-600 active:bg-yellow-700 transition-colors touch-manipulation"
             >
               <div className="text-xl md:text-2xl mb-1 md:mb-2">⭐</div>
               <div className="text-xs md:text-sm font-medium">Ver Planos</div>
