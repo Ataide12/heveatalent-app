@@ -397,6 +397,10 @@ class BleedingDayRecordUpdate(BaseModel):
     chuva_mm: Optional[float] = None
     producao_kg: Optional[float] = None
     observacoes: Optional[str] = None
+    # Campos opcionais para controle interno (privado)
+    trabalhadores: Optional[str] = None
+    avaliacao_interna: Optional[str] = None
+    use_internal_evaluation: Optional[bool] = None
 
 # Subscription Plans Models
 class SubscriptionPlan(BaseModel):
