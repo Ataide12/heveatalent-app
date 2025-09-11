@@ -716,6 +716,10 @@ const Dashboard = () => {
 
   return <SimpleDashboard user={user} />;
 };
+
+// Main Dashboard Component with Tabs
+const MainDashboard = () => {
+  const { user, logout } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
