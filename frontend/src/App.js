@@ -1738,43 +1738,43 @@ const CommunityTipsView = () => {
   const fetchCommunityTips = async () => {
     try {
       setLoading(true);
-      // For now, we'll use static data. In the future, this could come from an API
+      // Community Tips - Static content for now (will be replaced by API later)
       const staticTips = [
         {
           id: 1,
           title: "🌱 Melhor época para sangria",
           content: "A sangria deve ser feita preferencialmente nas primeiras horas da manhã, quando a pressão do látex está mais alta.",
           author: "João Silva",
-          category: "Técnicas",
+          category: "sangria",
           likes: 15,
-          date: "2024-01-15"
+          created_at: "2024-01-15"
         },
         {
           id: 2,
           title: "🔧 Manutenção de ferramentas",
           content: "Mantenha suas facas sempre afiadas e limpas. Uma ferramenta bem cuidada aumenta a produtividade e reduz danos à árvore.",
           author: "Maria Santos",
-          category: "Equipamentos",
+          category: "ferramentas",
           likes: 23,
-          date: "2024-01-14"
+          created_at: "2024-01-14"
         },
         {
           id: 3,
           title: "📊 Controle de produção",
           content: "Registre diariamente a produção de cada árvore. Isso ajuda a identificar padrões e otimizar o manejo.",
           author: "Carlos Oliveira",
-          category: "Gestão",
+          category: "producao",
           likes: 18,
-          date: "2024-01-13"
+          created_at: "2024-01-13"
         },
         {
           id: 4,
           title: "🌧️ Sangria em época chuvosa",
           content: "Durante períodos chuvosos, ajuste o horário da sangria e use proteção adequada para evitar diluição do látex.",
           author: "Ana Costa",
-          category: "Clima",
+          category: "clima",
           likes: 12,
-          date: "2024-01-12"
+          created_at: "2024-01-12"
         }
       ];
       setTips(staticTips);
