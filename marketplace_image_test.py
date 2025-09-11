@@ -4,7 +4,7 @@ from datetime import datetime
 import json
 
 class MarketplaceImageVideoTester:
-    def __init__(self, base_url="https://heveatalent-app.preview.emergentagent.com"):
+    def __init__(self, base_url="https://rubber-market.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.user_token = None
@@ -638,8 +638,8 @@ class MarketplaceImageVideoTester:
         # Test with different request headers to check CORS
         headers_test = {
             'Content-Type': 'application/json',
-            'Origin': 'https://heveatalent-app.preview.emergentagent.com',
-            'Referer': 'https://heveatalent-app.preview.emergentagent.com/'
+            'Origin': 'https://rubber-market.preview.emergentagent.com',
+            'Referer': 'https://rubber-market.preview.emergentagent.com/'
         }
         
         if self.user_token:

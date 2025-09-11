@@ -11,7 +11,7 @@ from datetime import datetime
 import json
 
 class SpecificProblemTester:
-    def __init__(self, base_url="https://heveatalent-app.preview.emergentagent.com"):
+    def __init__(self, base_url="https://rubber-market.preview.emergentagent.com"):
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.test_token = None
