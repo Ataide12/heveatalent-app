@@ -1856,9 +1856,6 @@ async def get_feature_info(item_id: str, current_user_id: str = Depends(get_curr
         "duration_days": 15
     }
 
-# Include the router in the main app
-app.include_router(api_router)
-
 # Add a root API endpoint for status/health check
 @api_router.get("/")
 async def api_root():
@@ -1879,6 +1876,9 @@ async def api_root():
         },
         "status": "operational"
     }
+
+# Include the router in the main app
+app.include_router(api_router)
 
 app.add_middleware(
     CORSMiddleware,
