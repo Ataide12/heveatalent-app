@@ -3443,9 +3443,6 @@ const ImageManager = ({ images = [], onImagesChange }) => {
     </div>
   );
 };
-    </div>
-  );
-};
 
 // Simple Rating Component
 const SimpleRating = ({ professionalId, onRated }) => {
