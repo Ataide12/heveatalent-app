@@ -221,21 +221,14 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Post-frontend fix comprehensive testing - COMPLETED"
-  stuck_tasks: []
-  test_all: true
-  test_priority: "post_frontend_fix_verification_completed"
-  user_reported_problems: "tested_and_fixed"
-  expanded_talhao_lote_system: "tested_and_working"
-  marketplace_images_videos: "tested_and_working"
-  dashboard_quick_actions: "tested_and_working"
-  achievements_system_frontend: "tested_and_working"
-  comprehensive_backend_documentation: "completed"
-  all_systems_status: "fully_functional"
-  production_readiness: "confirmed"
-  post_frontend_fix_verification: "completed_successfully"
-  all_8_systems_tested: "100_percent_functional"
-  no_functionality_lost: "confirmed"
+    - "Implementação completa do EmployerDashboard"
+  stuck_tasks:
+    - "Implementação completa do EmployerDashboard"
+  test_all: false
+  test_priority: "critical_employer_dashboard_fix"
+  user_reported_problems: "confirmed_dashboard_incomplete"
+  critical_issue_identified: "employer_dashboard_minimal_implementation"
+  user_feedback_validated: "only_view_preview_works_confirmed"
 
 backend:
   - task: "Corrigir campo talhão/lote ausente"
