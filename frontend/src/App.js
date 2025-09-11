@@ -886,67 +886,77 @@ const Dashboard = () => {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="w-full px-4 mb-6">
-            <TabsList className={`grid w-full gap-1 p-2 bg-white rounded-lg shadow-sm border ${user?.user_type === 'employer' ? 'grid-cols-2 md:grid-cols-5' : 'grid-cols-2 md:grid-cols-4'}`}>
-              <TabsTrigger 
-                value="jobs" 
-                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+        {/* Navigation Tabs - Mobile First Design */}
+        <div className="w-full px-4 mb-6">
+          <div className="bg-white rounded-lg shadow-sm border p-2">
+            <div className={`grid gap-2 ${user?.user_type === 'employer' ? 'grid-cols-2' : 'grid-cols-2'}`}>
+              <button
+                onClick={() => setActiveTab('jobs')}
+                className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
+                  activeTab === 'jobs' 
+                    ? 'bg-green-100 text-green-700 border border-green-200' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
               >
-                <span className="hidden md:flex">Central de Empregos</span>
-                <span className="flex md:hidden flex-col items-center">
-                  <div className="text-xl mb-1">💼</div>
-                  <div className="text-xs leading-tight">Empregos</div>
-                </span>
-              </TabsTrigger>
+                <div className="text-2xl mb-1">💼</div>
+                <div className="text-xs font-semibold">Empregos</div>
+              </button>
               
-              <TabsTrigger 
-                value="marketplace" 
-                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              <button
+                onClick={() => setActiveTab('marketplace')}
+                className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
+                  activeTab === 'marketplace' 
+                    ? 'bg-green-100 text-green-700 border border-green-200' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
               >
-                <span className="hidden md:flex">Marketplace</span>
-                <span className="flex md:hidden flex-col items-center">
-                  <div className="text-xl mb-1">🛒</div>
-                  <div className="text-xs leading-tight">Market</div>
-                </span>
-              </TabsTrigger>
+                <div className="text-2xl mb-1">🛒</div>
+                <div className="text-xs font-semibold">Marketplace</div>
+              </button>
               
-              <TabsTrigger 
-                value="calendar" 
-                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              <button
+                onClick={() => setActiveTab('calendar')}
+                className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
+                  activeTab === 'calendar' 
+                    ? 'bg-green-100 text-green-700 border border-green-200' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
               >
-                <span className="hidden md:flex">📅 Calendário Sangria</span>
-                <span className="flex md:hidden flex-col items-center">
-                  <div className="text-xl mb-1">📅</div>
-                  <div className="text-xs leading-tight">Calendário</div>
-                </span>
-              </TabsTrigger>
+                <div className="text-2xl mb-1">📅</div>
+                <div className="text-xs font-semibold">Calendário</div>
+              </button>
               
-              <TabsTrigger 
-                value="plans" 
-                className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+              <button
+                onClick={() => setActiveTab('plans')}
+                className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all ${
+                  activeTab === 'plans' 
+                    ? 'bg-green-100 text-green-700 border border-green-200' 
+                    : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
               >
-                <span className="hidden md:flex">💎 Planos</span>
-                <span className="flex md:hidden flex-col items-center">
-                  <div className="text-xl mb-1">💎</div>
-                  <div className="text-xs leading-tight">Planos</div>
-                </span>
-              </TabsTrigger>
+                <div className="text-2xl mb-1">💎</div>
+                <div className="text-xs font-semibold">Planos</div>
+              </button>
               
               {user?.user_type === 'employer' && (
-                <TabsTrigger 
-                  value="professionals" 
-                  className="flex flex-col items-center justify-center px-2 py-3 min-h-[60px] text-xs font-medium rounded-md transition-all hover:bg-gray-100 data-[state=active]:bg-green-100 data-[state=active]:text-green-700"
+                <button
+                  onClick={() => setActiveTab('professionals')}
+                  className={`flex flex-col items-center justify-center p-3 rounded-lg transition-all col-span-2 ${
+                    activeTab === 'professionals' 
+                      ? 'bg-green-100 text-green-700 border border-green-200' 
+                      : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                  }`}
                 >
-                  <span className="hidden md:flex">👥 Profissionais</span>
-                  <span className="flex md:hidden flex-col items-center">
-                    <div className="text-xl mb-1">👥</div>
-                    <div className="text-xs leading-tight">Pros</div>
-                  </span>
-                </TabsTrigger>
+                  <div className="text-2xl mb-1">👥</div>
+                  <div className="text-xs font-semibold">Profissionais</div>
+                </button>
               )}
-            </TabsList>
+            </div>
           </div>
+        </div>
+
+        {/* Tab Content */}
+        <div className="px-4">
 
           <TabsContent value="jobs">
             {user.user_type === 'employer' ? (
