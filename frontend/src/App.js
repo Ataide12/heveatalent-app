@@ -712,18 +712,7 @@ const RegisterDialog = () => {
 
 
 
-const ProfessionalsSearchView = () => {
-  return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold">👥 Buscar Profissionais</h2>
-      <p className="text-gray-600">Encontre profissionais qualificados</p>
-      <div className="bg-gray-50 p-8 rounded-lg text-center">
-        <div className="text-4xl mb-4">🔍</div>
-        <p className="text-gray-500">Sistema de busca de profissionais será ativado em breve</p>
-      </div>
-    </div>
-  );
-};
+
 
 // Dashboard for authenticated users
 const Dashboard = () => {
