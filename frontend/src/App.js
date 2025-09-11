@@ -2218,8 +2218,24 @@ const MarketplaceForm = ({ onUpdate }) => {
     e.preventDefault();
     setLoading(true);
     try {
+      // Get token from localStorage
+      const token = localStorage.getItem('token');
+      if (!token) {
+        alert("❌ Você precisa fazer login para anunciar produtos");
+        setLoading(false);
+        return;
+      }
+
+      // Configure headers with token
+      const config = {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      };
+
       // Check plan limits first
-      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_marketplace_item`);
+      const limitsResponse = await axios.get(`${API}/check-plan-limits/create_marketplace_item`, config);
       
       if (!limitsResponse.data.allowed) {
         alert(`❌ ${limitsResponse.data.message}\n\nConsidere fazer upgrade do seu plano na aba "Planos".`);
@@ -2233,7 +2249,7 @@ const MarketplaceForm = ({ onUpdate }) => {
         images: Array.isArray(formData.images) ? formData.images : 
                (formData.images ? formData.images.split('\n').filter(url => url.trim()) : [])
       };
-      await axios.post(`${API}/marketplace`, submitData);
+      await axios.post(`${API}/marketplace`, submitData, config);
       setFormData({
         title: "", description: "", category: "", price: "", location: "",
         contact_info: "", condition: "novo", images: []
