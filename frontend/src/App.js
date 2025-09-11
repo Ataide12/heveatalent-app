@@ -1725,6 +1725,129 @@ const CurrentPlanBanner = () => {
   );
 };
 
+// Community Tips View Component
+const CommunityTipsView = () => {
+  const [tips, setTips] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  useEffect(() => {
+    fetchCommunityTips();
+  }, []);
+
+  const fetchCommunityTips = async () => {
+    try {
+      setLoading(true);
+      // For now, we'll use static data. In the future, this could come from an API
+      const staticTips = [
+        {
+          id: 1,
+          title: "🌱 Melhor época para sangria",
+          content: "A sangria deve ser feita preferencialmente nas primeiras horas da manhã, quando a pressão do látex está mais alta.",
+          author: "João Silva",
+          category: "Técnicas",
+          likes: 15,
+          date: "2024-01-15"
+        },
+        {
+          id: 2,
+          title: "🔧 Manutenção de ferramentas",
+          content: "Mantenha suas facas sempre afiadas e limpas. Uma ferramenta bem cuidada aumenta a produtividade e reduz danos à árvore.",
+          author: "Maria Santos",
+          category: "Equipamentos",
+          likes: 23,
+          date: "2024-01-14"
+        },
+        {
+          id: 3,
+          title: "📊 Controle de produção",
+          content: "Registre diariamente a produção de cada árvore. Isso ajuda a identificar padrões e otimizar o manejo.",
+          author: "Carlos Oliveira",
+          category: "Gestão",
+          likes: 18,
+          date: "2024-01-13"
+        },
+        {
+          id: 4,
+          title: "🌧️ Sangria em época chuvosa",
+          content: "Durante períodos chuvosos, ajuste o horário da sangria e use proteção adequada para evitar diluição do látex.",
+          author: "Ana Costa",
+          category: "Clima",
+          likes: 12,
+          date: "2024-01-12"
+        }
+      ];
+      setTips(staticTips);
+    } catch (error) {
+      console.error("Error fetching community tips:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-8">Carregando dicas da comunidade...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="text-center">
+        <h2 className="text-2xl font-bold text-green-800 mb-2">💬 Dicas da Comunidade</h2>
+        <p className="text-gray-600">Compartilhe conhecimento e aprenda com outros profissionais</p>
+      </div>
+
+      {/* Tips Grid */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {tips.map((tip) => (
+          <Card key={tip.id} className="hover:shadow-md transition-shadow">
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="text-lg">{tip.title}</CardTitle>
+                  <div className="flex items-center space-x-2 text-sm text-gray-500 mt-1">
+                    <span>Por {tip.author}</span>
+                    <span>•</span>
+                    <span>{new Date(tip.date).toLocaleDateString('pt-BR')}</span>
+                  </div>
+                </div>
+                <Badge variant="outline">{tip.category}</Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-700 mb-4">{tip.content}</p>
+              <div className="flex items-center justify-between">
+                <Button variant="ghost" size="sm" className="text-green-600 hover:text-green-700">
+                  👍 {tip.likes} curtidas
+                </Button>
+                <Button variant="ghost" size="sm">
+                  💬 Comentar
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Add Tip Button */}
+      <div className="text-center">
+        <Button className="bg-green-600 hover:bg-green-700">
+          ➕ Compartilhar uma dica
+        </Button>
+      </div>
+
+      {/* Coming Soon Notice */}
+      <Card className="bg-blue-50 border-blue-200">
+        <CardContent className="text-center py-6">
+          <h3 className="font-semibold text-blue-800 mb-2">🚀 Em breve</h3>
+          <p className="text-blue-600 text-sm">
+            Sistema completo de comunidade com comentários, votação e categorias avançadas!
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
 // Subscription Plans View Component
 const SubscriptionPlansView = () => {
   const [plans, setPlans] = useState([]);
