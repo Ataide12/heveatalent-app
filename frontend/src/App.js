@@ -313,38 +313,39 @@ const LandingPage = () => {
             {t('heroDescription')}
           </p>
           
-          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12">
-            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                  <Briefcase className="w-6 h-6 text-blue-600" />
+          {/* Feature Cards - Mobile Responsive */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12">
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300 p-2">
+              <CardHeader className="text-center pb-4">
+                <div className="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Briefcase className="w-8 h-8 text-blue-600" />
                 </div>
-                <CardTitle className="text-green-800">{t('jobCenter')}</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-green-800 text-lg mb-2">{t('jobCenter')}</CardTitle>
+                <CardDescription className="text-sm text-gray-600 leading-relaxed">
                   {t('publishJobs')}
                 </CardDescription>
               </CardHeader>
             </Card>
             
-            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                  <Users className="w-6 h-6 text-green-600" />
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300 p-2">
+              <CardHeader className="text-center pb-4">
+                <div className="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <Users className="w-8 h-8 text-green-600" />
                 </div>
-                <CardTitle className="text-green-800">{t('certifiedProfessionals')}</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-green-800 text-lg mb-2">{t('certifiedProfessionals')}</CardTitle>
+                <CardDescription className="text-sm text-gray-600 leading-relaxed">
                   {t('offerServices')}
                 </CardDescription>
               </CardHeader>
             </Card>
 
-            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
-                  <ShoppingCart className="w-6 h-6 text-orange-600" />
+            <Card className="bg-white/60 backdrop-blur-sm border-green-200 hover:shadow-lg transition-all duration-300 p-2">
+              <CardHeader className="text-center pb-4">
+                <div className="w-16 h-16 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <ShoppingCart className="w-8 h-8 text-orange-600" />
                 </div>
-                <CardTitle className="text-green-800">{t('agriculturalMarketplace')}</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-green-800 text-lg mb-2">{t('agriculturalMarketplace')}</CardTitle>
+                <CardDescription className="text-sm text-gray-600 leading-relaxed">
                   {t('buyAndSell')}
                 </CardDescription>
               </CardHeader>
