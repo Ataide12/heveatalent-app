@@ -708,31 +708,7 @@ const RegisterDialog = () => {
 
 // Forward declaration removed - components defined later with full functionality
 
-const MarketplaceDashboard = ({ items, myItems, onUpdate }) => {
-  return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold">Marketplace</h2>
-      <p className="text-gray-600">Marketplace de produtos - Em desenvolvimento</p>
-      <div className="bg-gray-50 p-8 rounded-lg text-center">
-        <div className="text-4xl mb-4">🛒</div>
-        <p className="text-gray-500">Sistema de marketplace com todas as funcionalidades será ativado em breve</p>
-      </div>
-    </div>
-  );
-};
-
-const BleedingCalendarDashboard = () => {
-  return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-bold">📅 Calendário de Sangria</h2>
-      <p className="text-gray-600">Gerencie suas atividades de heveicultura</p>
-      <div className="bg-gray-50 p-8 rounded-lg text-center">
-        <div className="text-4xl mb-4">🔪</div>
-        <p className="text-gray-500">Calendário de sangria completo será ativado em breve</p>
-      </div>
-    </div>
-  );
-};
+// Dashboard components are defined later with full functionality
 
 const SubscriptionPlansView = () => {
   return (
