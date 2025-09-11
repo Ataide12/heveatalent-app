@@ -377,6 +377,10 @@ class BleedingDayRecordCreate(BaseModel):
     chuva_mm: float = 0.0
     producao_kg: float = 0.0
     observacoes: Optional[str] = None
+    # Campos opcionais para controle interno (privado)
+    trabalhadores: Optional[str] = None
+    avaliacao_interna: Optional[str] = None
+    use_internal_evaluation: bool = False
 
 class BleedingDayRecordUpdate(BaseModel):
     sangria: Optional[bool] = None
