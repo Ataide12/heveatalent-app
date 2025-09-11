@@ -708,18 +708,14 @@ const RegisterDialog = () => {
 
 // Dashboard for authenticated users
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   
   if (!user) {
     return <div>Loading...</div>;
   }
 
-  return <SimpleDashboard user={user} />;
-};
-
-// Main Dashboard Component with Tabs
-const MainDashboard = () => {
-  const { user, logout } = useAuth();
+  // If user prefers simple dashboard, use SimpleDashboard
+  // Otherwise use the full dashboard with tabs
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
