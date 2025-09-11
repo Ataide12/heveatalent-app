@@ -3302,13 +3302,36 @@ const ImageManager = ({ images = [], onImagesChange }) => {
   const [imageUrls, setImageUrls] = useState(images);
   const [newImageUrl, setNewImageUrl] = useState('');
 
-  const addImage = () => {
-    if (newImageUrl.trim()) {
-      const updatedImages = [...imageUrls, newImageUrl.trim()];
-      setImageUrls(updatedImages);
-      onImagesChange(updatedImages);
-      setNewImageUrl('');
+  // Sync with parent when images prop changes
+  useEffect(() => {
+    setImageUrls(images);
+  }, [images]);
+
+  const isValidUrl = (url) => {
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
     }
+  };
+
+  const addImage = () => {
+    const url = newImageUrl.trim();
+    if (!url) {
+      alert('Por favor, insira uma URL válida');
+      return;
+    }
+
+    if (!isValidUrl(url)) {
+      alert('URL inválida. Verifique se começou com http:// ou https://');
+      return;
+    }
+
+    const updatedImages = [...imageUrls, url];
+    setImageUrls(updatedImages);
+    onImagesChange(updatedImages);
+    setNewImageUrl('');
   };
 
   const removeImage = (index) => {
@@ -3322,6 +3345,13 @@ const ImageManager = ({ images = [], onImagesChange }) => {
     onImagesChange([]);
   };
 
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addImage();
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Add New Image */}
@@ -3331,7 +3361,8 @@ const ImageManager = ({ images = [], onImagesChange }) => {
           <Input
             value={newImageUrl}
             onChange={(e) => setNewImageUrl(e.target.value)}
-            placeholder="Cole a URL da imagem ou vídeo aqui"
+            onKeyPress={handleKeyPress}
+            placeholder="https://exemplo.com/imagem.jpg"
             className="flex-1"
           />
           <Button 
@@ -3343,7 +3374,7 @@ const ImageManager = ({ images = [], onImagesChange }) => {
           </Button>
         </div>
         <p className="text-xs text-gray-500 mt-1">
-          💡 Use Google Fotos, Imgur, YouTube ou qualquer URL de imagem/vídeo
+          💡 Use URLs completas: Google Fotos, Imgur, ou qualquer link de imagem/vídeo
         </p>
       </div>
 
@@ -3381,20 +3412,10 @@ const ImageManager = ({ images = [], onImagesChange }) => {
                       alt={`Imagem ${index + 1}`}
                       className="w-full h-full object-cover"
                       onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.nextSibling.style.display = 'flex';
+                        e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjNmNGY2Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzY2NzI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkVycm8gYW8gY2FycmVnYXI8L3RleHQ+PC9zdmc+';
                       }}
                     />
                   )}
-                  <div 
-                    className="w-full h-full flex items-center justify-center bg-red-100 text-red-600"
-                    style={{ display: 'none' }}
-                  >
-                    <div className="text-center">
-                      <div className="text-xl mb-1">❌</div>
-                      <div className="text-xs">Erro ao carregar</div>
-                    </div>
-                  </div>
                 </div>
                 <button
                   type="button"
@@ -3404,7 +3425,7 @@ const ImageManager = ({ images = [], onImagesChange }) => {
                   ×
                 </button>
                 <p className="text-xs text-gray-500 mt-1 truncate" title={url}>
-                  {url.substring(0, 30)}...
+                  {url.length > 40 ? url.substring(0, 40) + '...' : url}
                 </p>
               </div>
             ))}
@@ -3414,11 +3435,14 @@ const ImageManager = ({ images = [], onImagesChange }) => {
 
       {imageUrls.length === 0 && (
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-          <ShoppingCart className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+          <div className="text-4xl mb-2">📷</div>
           <p className="text-gray-500">Nenhuma imagem adicionada ainda</p>
           <p className="text-xs text-gray-400">Cole URLs de imagens no campo acima</p>
         </div>
       )}
+    </div>
+  );
+};
     </div>
   );
 };
