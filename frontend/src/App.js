@@ -402,33 +402,34 @@ const LandingPage = () => {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            <Card className="text-center hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="text-2xl mb-2">🤝</div>
-                <CardTitle className="text-sm">Bem-vindo</CardTitle>
-                <CardDescription className="text-xs">Primeiro acesso</CardDescription>
+          {/* Achievement Cards - Mobile Responsive */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            <Card className="text-center hover:shadow-lg transition-all duration-300 p-3">
+              <CardHeader className="pb-2">
+                <div className="text-3xl mb-2">🤝</div>
+                <CardTitle className="text-sm font-semibold">Bem-vindo</CardTitle>
+                <CardDescription className="text-xs text-gray-500">Primeiro acesso</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="text-2xl mb-2">⭐</div>
-                <CardTitle className="text-sm">Primeira Avaliação</CardTitle>
-                <CardDescription className="text-xs">Feedback positivo</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300 p-3">
+              <CardHeader className="pb-2">
+                <div className="text-3xl mb-2">⭐</div>
+                <CardTitle className="text-sm font-semibold">Primeira Avaliação</CardTitle>
+                <CardDescription className="text-xs text-gray-500">Feedback positivo</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="text-2xl mb-2">🏆</div>
-                <CardTitle className="text-sm">Profissional Ativo</CardTitle>
-                <CardDescription className="text-xs">5+ trabalhos concluídos</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300 p-3">
+              <CardHeader className="pb-2">
+                <div className="text-3xl mb-2">🏆</div>
+                <CardTitle className="text-sm font-semibold">Profissional Ativo</CardTitle>
+                <CardDescription className="text-xs text-gray-500">5+ trabalhos concluídos</CardDescription>
               </CardHeader>
             </Card>
-            <Card className="text-center hover:shadow-lg transition-all duration-300">
-              <CardHeader>
-                <div className="text-2xl mb-2">👑</div>
-                <CardTitle className="text-sm">Experiente</CardTitle>
-                <CardDescription className="text-xs">1 ano na plataforma</CardDescription>
+            <Card className="text-center hover:shadow-lg transition-all duration-300 p-3">
+              <CardHeader className="pb-2">
+                <div className="text-3xl mb-2">👑</div>
+                <CardTitle className="text-sm font-semibold">Experiente</CardTitle>
+                <CardDescription className="text-xs text-gray-500">1 ano na plataforma</CardDescription>
               </CardHeader>
             </Card>
           </div>
