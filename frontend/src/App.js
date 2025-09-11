@@ -708,7 +708,14 @@ const RegisterDialog = () => {
 
 // Dashboard for authenticated users
 const Dashboard = () => {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
+  return <SimpleDashboard user={user} />;
+};
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
@@ -716,10 +723,6 @@ const Dashboard = () => {
   const [marketplaceItems, setMarketplaceItems] = useState([]);
   const [myMarketplaceItems, setMyMarketplaceItems] = useState([]);
   const [activeTab, setActiveTab] = useState('jobs');
-  
-  if (!user) {
-    return <div>Loading...</div>;
-  }
 
   useEffect(() => {
     fetchData();
@@ -744,36 +747,6 @@ const Dashboard = () => {
         setMyOffers(myOffersRes.data);
       }
 
-      const myMarketplaceRes = await axios.get(`${API}/my-marketplace`);
-      setMyMarketplaceItems(myMarketplaceRes.data);
-    } catch (error) {
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    try {
-      // Fetch jobs
-      const jobsRes = await axios.get(`${API}/jobs`);
-      setJobs(jobsRes.data);
-
-      // Fetch work offers
-      const workOffersRes = await axios.get(`${API}/work-offers`);
-      setWorkOffers(workOffersRes.data);
-
-      // Fetch my items based on user type
-      if (user.user_type === 'employer') {
-        const myJobsRes = await axios.get(`${API}/my-jobs`);
-        setMyJobs(myJobsRes.data);
-      } else {
-        const myOffersRes = await axios.get(`${API}/my-offers`);
-        setMyOffers(myOffersRes.data);
-      }
-
-      // Fetch marketplace items
-      const marketplaceRes = await axios.get(`${API}/marketplace-items`);
-      setMarketplaceItems(marketplaceRes.data);
-      
       const myMarketplaceRes = await axios.get(`${API}/my-marketplace`);
       setMyMarketplaceItems(myMarketplaceRes.data);
     } catch (error) {
@@ -1037,29 +1010,13 @@ const Dashboard = () => {
         {/* Traditional Tabs for Desktop */}
         <div className="hidden md:block">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            {/* Mobile optimized TabsList */}
-            <TabsList className={`grid w-full gap-1 p-1 ${user?.user_type === 'employer' ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-2 sm:grid-cols-4'}`}>
-              <TabsTrigger value="jobs" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
-                <span className="hidden sm:inline">Central de Empregos</span>
-                <span className="sm:hidden">💼 Empregos</span>
-              </TabsTrigger>
-              <TabsTrigger value="marketplace" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
-                <span className="hidden sm:inline">Marketplace</span>
-                <span className="sm:hidden">🛒 Market</span>
-              </TabsTrigger>
-              <TabsTrigger value="calendar" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
-                <span className="hidden sm:inline">📅 Calendário Sangria</span>
-                <span className="sm:hidden">📅 Calendário</span>
-              </TabsTrigger>
-              <TabsTrigger value="plans" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px]">
-                <span className="hidden sm:inline">💎 Planos</span>
-                <span className="sm:hidden">💎 Planos</span>
-              </TabsTrigger>
+            <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
+              <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
+              <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+              <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
+              <TabsTrigger value="plans">💎 Planos</TabsTrigger>
               {user?.user_type === 'employer' && (
-                <TabsTrigger value="professionals" className="text-xs sm:text-sm px-1 sm:px-3 py-2 min-h-[40px] col-span-2 sm:col-span-1">
-                  <span className="hidden sm:inline">👥 Profissionais</span>
-                  <span className="sm:hidden">👥 Profissionais</span>
-                </TabsTrigger>
+                <TabsTrigger value="professionals">👥 Profissionais</TabsTrigger>
               )}
             </TabsList>
 
