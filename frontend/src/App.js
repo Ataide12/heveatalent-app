@@ -709,13 +709,6 @@ const RegisterDialog = () => {
 // Dashboard for authenticated users
 const Dashboard = () => {
   const { user, logout } = useAuth();
-  
-  if (!user) {
-    return <div>Loading...</div>;
-  }
-
-  // If user prefers simple dashboard, use SimpleDashboard
-  // Otherwise use the full dashboard with tabs
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
@@ -723,6 +716,10 @@ const Dashboard = () => {
   const [marketplaceItems, setMarketplaceItems] = useState([]);
   const [myMarketplaceItems, setMyMarketplaceItems] = useState([]);
   const [activeTab, setActiveTab] = useState('jobs');
+  
+  if (!user) {
+    return <div>Loading...</div>;
+  }
 
   useEffect(() => {
     fetchData();
