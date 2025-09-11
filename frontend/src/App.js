@@ -998,6 +998,51 @@ const Dashboard = () => {
             </div>
           )}
         </div>
+        
+        {/* Traditional Tabs for Desktop */}
+        <div className="hidden md:block">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <TabsList className={`grid w-full ${user?.user_type === 'employer' ? 'grid-cols-5' : 'grid-cols-4'}`}>
+              <TabsTrigger value="jobs">Central de Empregos</TabsTrigger>
+              <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+              <TabsTrigger value="calendar">📅 Calendário Sangria</TabsTrigger>
+              <TabsTrigger value="plans">💎 Planos</TabsTrigger>
+              {user?.user_type === 'employer' && (
+                <TabsTrigger value="professionals">👥 Profissionais</TabsTrigger>
+              )}
+            </TabsList>
+
+            <TabsContent value="jobs">
+              {user.user_type === 'employer' ? (
+                <EmployerDashboard jobs={jobs} myJobs={myJobs} onUpdate={fetchData} />
+              ) : (
+                <ProfessionalDashboard workOffers={workOffers} myOffers={myOffers} onUpdate={fetchData} />
+              )}
+            </TabsContent>
+
+            <TabsContent value="marketplace">
+              <MarketplaceDashboard 
+                items={marketplaceItems} 
+                myItems={myMarketplaceItems} 
+                onUpdate={fetchData} 
+              />
+            </TabsContent>
+
+            <TabsContent value="calendar">
+              <BleedingCalendarDashboard />
+            </TabsContent>
+
+            <TabsContent value="plans">
+              <SubscriptionPlansView />
+            </TabsContent>
+
+            {user?.user_type === 'employer' && (
+              <TabsContent value="professionals">
+                <ProfessionalsSearchView />
+              </TabsContent>
+            )}
+          </Tabs>
+        </div>
       </div>
     </div>
   );
