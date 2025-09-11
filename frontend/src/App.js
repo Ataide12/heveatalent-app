@@ -715,7 +715,7 @@ const Dashboard = () => {
   }
 
   return <SimpleDashboard user={user} />;
-  const { user, logout } = useAuth();
+};
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
   const [myJobs, setMyJobs] = useState([]);
