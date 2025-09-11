@@ -708,6 +708,13 @@ const RegisterDialog = () => {
 
 // Dashboard for authenticated users
 const Dashboard = () => {
+  const { user } = useAuth();
+  
+  if (!user) {
+    return <div>Loading...</div>;
+  }
+
+  return <SimpleDashboard user={user} />;
   const { user, logout } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [workOffers, setWorkOffers] = useState([]);
